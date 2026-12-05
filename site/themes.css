@@ -1,0 +1,411 @@
+/* ============================================================
+   白天教室主题预览
+   默认（无 data-theme）保持现状；
+   通过 index.html?theme=day / stage / hybrid / paper 切换。
+   ============================================================ */
+
+html[data-theme="day"]{
+  --page:#E6EDF5;
+  --text:#0B1220;
+  --muted:#4C5B6E;
+  --accent:#B45309;
+  --data:#0E7490;
+  --success:#15803D;
+  --danger:#B42318;
+  --line:rgba(15,23,42,.16);
+  --line-soft:rgba(15,23,42,.08);
+  --glass-bg:rgba(255,255,255,.68);
+  --car:#233A57;
+}
+html[data-theme="paper"]{
+  --page:#F3F0E9;
+  --text:#1F2933;
+  --muted:#5B6470;
+  --accent:#B45309;
+  --data:#0F766E;
+  --success:#15803D;
+  --danger:#B42318;
+  --line:rgba(61,52,40,.16);
+  --line-soft:rgba(61,52,40,.08);
+  --glass-bg:rgba(255,252,246,.74);
+  --car:#3B4A5A;
+}
+html[data-theme="hybrid"]{
+  --page:#E6EDF5;
+  --text:#0B1220;
+  --muted:#4C5B6E;
+  --accent:#B45309;
+  --data:#0E7490;
+  --success:#15803D;
+  --danger:#B42318;
+  --line:rgba(15,23,42,.16);
+  --line-soft:rgba(15,23,42,.08);
+  --glass-bg:rgba(255,255,255,.66);
+  --car:#233A57;
+}
+html[data-theme="stage"]{
+  --page:#0B1220;
+  --text:#F7FAFF;
+  --muted:#B6C3D4;
+  --accent:#FFC857;
+  --data:#72D6E6;
+  --success:#65C18C;
+  --danger:#E06C75;
+  --line:rgba(244,247,251,.16);
+  --line-soft:rgba(244,247,251,.09);
+  --glass-bg:rgba(18,26,40,.58);
+  --car:#8FA8C4;
+}
+
+/* ---------------- 浅色主题：页面与导航 ---------------- */
+html[data-theme="day"] body,
+html[data-theme="paper"] body,
+html[data-theme="hybrid"] body{background:var(--page);}
+html[data-theme="day"] .stage,
+html[data-theme="paper"] .stage,
+html[data-theme="hybrid"] .stage{background:transparent;}
+html[data-theme="day"] .stage::before,
+html[data-theme="hybrid"] .stage::before{
+  background:linear-gradient(180deg,
+    rgba(248,250,253,.96) 0%,
+    rgba(248,250,253,.62) 8%,
+    rgba(248,250,253,0) 24%);
+}
+html[data-theme="paper"] .stage::before{
+  background:linear-gradient(180deg,
+    rgba(247,244,238,.96) 0%,
+    rgba(247,244,238,.62) 8%,
+    rgba(247,244,238,0) 24%);
+}
+html[data-theme="day"] .chrome,
+html[data-theme="hybrid"] .chrome{
+  background:linear-gradient(180deg,rgba(233,238,245,.96),rgba(233,238,245,0));
+  border-bottom-color:rgba(15,23,42,.08);
+}
+html[data-theme="paper"] .chrome{
+  background:linear-gradient(180deg,rgba(243,240,233,.96),rgba(243,240,233,0));
+  border-bottom-color:rgba(61,52,40,.08);
+}
+html[data-theme="day"] .brand-en,
+html[data-theme="day"] .chrome-page,
+html[data-theme="paper"] .brand-en,
+html[data-theme="paper"] .chrome-page,
+html[data-theme="hybrid"] .brand-en,
+html[data-theme="hybrid"] .chrome-page{color:var(--muted);}
+html[data-theme="day"] .ghost-btn,
+html[data-theme="paper"] .ghost-btn,
+html[data-theme="hybrid"] .ghost-btn{
+  background:rgba(255,255,255,.62);
+  border-color:var(--line);
+  color:var(--muted);
+}
+html[data-theme="day"] .ghost-btn:hover,
+html[data-theme="paper"] .ghost-btn:hover,
+html[data-theme="hybrid"] .ghost-btn:hover{
+  background:rgba(255,255,255,.92);
+  color:var(--text);
+}
+html[data-theme="day"] .s-foot,
+html[data-theme="paper"] .s-foot,
+html[data-theme="hybrid"] .s-foot{
+  color:var(--muted);
+  border-top-color:var(--line-soft);
+}
+html[data-theme="day"] .seg,
+html[data-theme="paper"] .seg,
+html[data-theme="hybrid"] .seg{background:var(--line);}
+html[data-theme="day"] .seg--act,
+html[data-theme="paper"] .seg--act,
+html[data-theme="hybrid"] .seg--act{background:var(--line-soft);}
+html[data-theme="day"] .seg.is-done,
+html[data-theme="paper"] .seg.is-done,
+html[data-theme="hybrid"] .seg.is-done{background:rgba(180,83,9,.42);}
+html[data-theme="day"] .rail-link,
+html[data-theme="paper"] .rail-link,
+html[data-theme="hybrid"] .rail-link{color:var(--muted);}
+
+/* ---------------- 高亮深空：把黑抬起一档 ---------------- */
+html[data-theme="stage"] body{
+  background:
+    radial-gradient(1200px 820px at 14% -8%, #1D2A3D 0%, rgba(29,42,61,0) 64%),
+    radial-gradient(1000px 700px at 96% 108%, rgba(85,199,216,.12), transparent 64%),
+    #0B1220;
+}
+html[data-theme="stage"] .stage::before{
+  background:linear-gradient(180deg,
+    rgba(7,11,18,.92) 0%,
+    rgba(7,11,18,.55) 8%,
+    rgba(7,11,18,0) 24%);
+}
+html[data-theme="stage"] .chrome{
+  background:linear-gradient(180deg,rgba(11,18,32,.82),rgba(11,18,32,0));
+  border-bottom-color:rgba(244,247,251,.08);
+}
+
+/* ---------------- 浅色主题：P4 流水线 ---------------- */
+html[data-theme="day"] .pl-track,
+html[data-theme="paper"] .pl-track{
+  background:
+    repeating-linear-gradient(90deg, rgba(15,23,42,.18) 0 2px, transparent 2px 22px),
+    linear-gradient(180deg,#B9C6D4,#DDE6EF);
+  border-top-color:rgba(15,23,42,.18);
+  border-bottom-color:rgba(255,255,255,.75);
+}
+html[data-theme="day"] .pl-track-fill,
+html[data-theme="paper"] .pl-track-fill{
+  background:linear-gradient(90deg,rgba(180,83,9,.95),rgba(217,119,6,.45));
+  box-shadow:0 0 18px rgba(180,83,9,.28);
+}
+html[data-theme="day"] .pl-stop::before,
+html[data-theme="paper"] .pl-stop::before{
+  background:#fff;
+  border-color:#8A9BAF;
+}
+html[data-theme="day"] .pl-stop b,
+html[data-theme="paper"] .pl-stop b{color:rgba(11,18,32,.58);}
+html[data-theme="day"] .pl-stop i,
+html[data-theme="paper"] .pl-stop i{color:var(--muted);}
+html[data-theme="day"] .pl-stop.is-active::before,
+html[data-theme="paper"] .pl-stop.is-active::before{
+  background:var(--accent);
+  border-color:var(--accent);
+  box-shadow:0 0 0 5px rgba(180,83,9,.10), 0 0 22px rgba(180,83,9,.35);
+}
+html[data-theme="day"] .pl-car,
+html[data-theme="paper"] .pl-car{
+  color:var(--car);
+  filter:drop-shadow(0 18px 24px rgba(15,23,42,.22));
+}
+html[data-theme="day"] .pl-status,
+html[data-theme="paper"] .pl-status{
+  color:var(--muted);
+  border-color:var(--line);
+}
+html[data-theme="day"] .pl-desc,
+html[data-theme="paper"] .pl-desc{color:var(--muted);}
+html[data-theme="day"] .pl-dl dd,
+html[data-theme="paper"] .pl-dl dd{color:var(--text);}
+html[data-theme="day"] .pl-quote,
+html[data-theme="paper"] .pl-quote{
+  color:var(--muted);
+  border-top-color:var(--line-soft);
+}
+html[data-theme="day"] .pl-quote span,
+html[data-theme="paper"] .pl-quote span{color:var(--accent);}
+html[data-theme="day"] .pl-fault,
+html[data-theme="paper"] .pl-fault{border-top-color:var(--line-soft);}
+html[data-theme="day"] .pl-fault-n,
+html[data-theme="paper"] .pl-fault-n{color:var(--muted);}
+html[data-theme="day"] .pl-stat,
+html[data-theme="paper"] .pl-stat{
+  background-color:var(--glass-bg);
+  box-shadow:inset 0 0 0 1px rgba(15,23,42,.09);
+}
+html[data-theme="day"] .pl-stat span,
+html[data-theme="paper"] .pl-stat span{color:var(--muted);}
+html[data-theme="day"] .solid-btn,
+html[data-theme="paper"] .solid-btn{
+  background:linear-gradient(180deg,#D97706,#B45309);
+  border-color:#B45309;
+  color:#fff;
+}
+html[data-theme="day"] .pl-alert p,
+html[data-theme="paper"] .pl-alert p{color:#B42318;}
+html[data-theme="day"] .pl-alert p b,
+html[data-theme="paper"] .pl-alert p b{color:#7F1D1D;}
+html[data-theme="day"] .pl-wait,
+html[data-theme="paper"] .pl-wait{color:#B42318;}
+
+/* ---------------- 浅底深卡：只让内容区变深 ---------------- */
+html[data-theme="hybrid"] .s-body{
+  --text:#F4F7FB;
+  --muted:#A8B6C6;
+  --accent:#F2B84B;
+  --data:#55C7D8;
+  --line:rgba(244,247,251,.14);
+  --line-soft:rgba(244,247,251,.08);
+  --glass-bg:rgba(10,11,15,.48);
+  --car:#6B8AA8;
+  background:rgba(10,11,15,.86);
+  border:1px solid rgba(15,23,42,.28);
+  border-radius:4px;
+  padding:16px 20px;
+  margin-top:22px;
+  color:var(--text);
+}
+html[data-theme="hybrid"] .s-body .pl-dl dd,
+html[data-theme="hybrid"] .s-body .pl-quote{color:var(--text);}
+html[data-theme="hybrid"] .s-body .pl-quote{color:var(--muted);}
+html[data-theme="hybrid"] .s-body .pl-stat{background-color:var(--glass-bg);}
+html[data-theme="hybrid"] .s-body .ghost-btn{
+  background:rgba(255,255,255,.05);
+  border-color:rgba(244,247,251,.22);
+  color:#D7E0EA;
+}
+html[data-theme="hybrid"] .s-body .ghost-btn:hover{
+  background:rgba(255,255,255,.09);
+  color:var(--text);
+}
+html[data-theme="hybrid"] .s-body .pl-track{
+  background:
+    repeating-linear-gradient(90deg, rgba(244,247,251,.14) 0 2px, transparent 2px 22px),
+    linear-gradient(180deg,#1A2C42,#0B1522);
+  border-top-color:rgba(244,247,251,.14);
+  border-bottom-color:rgba(0,0,0,.5);
+}
+
+/* ---------------- 深色卡片 1px 高光边 ---------------- */
+html[data-theme="hybrid"] .pl-stat{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);}
+
+
+/* ============================================================
+   深色提亮四档：night1–night4
+   只在 ?theme=night1…4 时生效，默认仍是 current
+   ============================================================ */
+html[data-theme="night1"]{
+  --page:#0D1828;
+  --text:#F4F7FB;
+  --muted:#AEBCCE;
+  --accent:#F2B84B;
+  --data:#62D2E4;
+  --line:rgba(244,247,251,.15);
+  --line-soft:rgba(244,247,251,.085);
+  --glass-bg:rgba(14,24,39,.52);
+  --car:#7E99B8;
+}
+html[data-theme="night2"]{
+  --page:#14243A;
+  --text:#F6F9FF;
+  --muted:#B6C4D6;
+  --accent:#FFC857;
+  --data:#6ED6E6;
+  --line:rgba(244,247,251,.16);
+  --line-soft:rgba(244,247,251,.09);
+  --glass-bg:rgba(20,34,54,.57);
+  --car:#8FA8C4;
+}
+html[data-theme="night3"]{
+  --page:#1A2E4A;
+  --text:#FFFFFF;
+  --muted:#C2CEE0;
+  --accent:#FFD166;
+  --data:#78E0F0;
+  --line:rgba(244,247,251,.18);
+  --line-soft:rgba(244,247,251,.10);
+  --glass-bg:rgba(26,44,68,.62);
+  --car:#A1B8D2;
+}
+html[data-theme="night4"]{
+  --page:#111C2C;
+  --text:#FFFFFF;
+  --muted:#C6D2E1;
+  --accent:#FFD166;
+  --data:#7EDCEC;
+  --line:rgba(244,247,251,.20);
+  --line-soft:rgba(244,247,251,.11);
+  --glass-bg:rgba(32,48,70,.64);
+  --car:#9DB3CA;
+}
+html[data-theme="night1"] body{
+  background:
+    radial-gradient(1000px 650px at 16% -8%, #17263A 0%, rgba(23,38,58,0) 66%),
+    var(--page);
+}
+html[data-theme="night2"] body{
+  background:
+    radial-gradient(1200px 800px at 16% -10%, #223650 0%, rgba(34,54,80,0) 66%),
+    var(--page);
+}
+html[data-theme="night3"] body{
+  background:
+    radial-gradient(1300px 850px at 16% -10%, #2A4160 0%, rgba(42,65,96,0) 66%),
+    var(--page);
+}
+html[data-theme="night4"] body{
+  background:
+    radial-gradient(1100px 750px at 50% -12%, #263B56 0%, rgba(38,59,86,0) 70%),
+    var(--page);
+}
+html[data-theme="night1"] .stage,
+html[data-theme="night2"] .stage,
+html[data-theme="night3"] .stage,
+html[data-theme="night4"] .stage{background:transparent;}
+html[data-theme="night1"] .stage::before,
+html[data-theme="night2"] .stage::before,
+html[data-theme="night3"] .stage::before,
+html[data-theme="night4"] .stage::before{
+  background:linear-gradient(180deg,
+    rgba(8,14,24,.88) 0%,
+    rgba(8,14,24,.48) 8%,
+    rgba(8,14,24,0) 24%);
+}
+html[data-theme="night1"] .chrome,
+html[data-theme="night2"] .chrome,
+html[data-theme="night3"] .chrome,
+html[data-theme="night4"] .chrome{
+  background:linear-gradient(180deg,rgba(8,14,24,.78),rgba(8,14,24,0));
+}
+html[data-theme="night1"] .pl-car,
+html[data-theme="night2"] .pl-car,
+html[data-theme="night3"] .pl-car,
+html[data-theme="night4"] .pl-car{color:var(--car);}
+html[data-theme="night1"] .pl-stat,
+html[data-theme="night2"] .pl-stat,
+html[data-theme="night3"] .pl-stat,
+html[data-theme="night4"] .pl-stat{
+  background-color:var(--glass-bg);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.075);
+}
+
+
+/* ============================================================
+   night4：选定的深色方案
+   - 静置卡片无边框，只保留半透明表面 + 柔和投影
+   - 暖白点阵 + 琥珀高光
+   ============================================================ */
+html[data-theme="night4"] .dc-front,
+html[data-theme="night4"] .dc-back,
+html[data-theme="night4"] .mech,
+html[data-theme="night4"] .risk,
+html[data-theme="night4"] .ledger,
+html[data-theme="night4"] .tier,
+html[data-theme="night4"] .cluster,
+html[data-theme="night4"] .gate,
+html[data-theme="night4"] .station,
+html[data-theme="night4"] .td-stage,
+html[data-theme="night4"] .td-readout,
+html[data-theme="night4"] .layer-readout,
+html[data-theme="night4"] .chain-demo,
+html[data-theme="night4"] .depart,
+html[data-theme="night4"] .quad,
+html[data-theme="night4"] .pl-stats,
+html[data-theme="night4"] .tr-metrics,
+html[data-theme="night4"] .m-back{
+  border:0 !important;
+  box-shadow:0 18px 46px rgba(0,0,0,.28);
+}
+html[data-theme="night4"] .pl-stat,
+html[data-theme="night4"] .tr-metric,
+html[data-theme="night4"] .station,
+html[data-theme="night4"] .quad-cell{
+  box-shadow:0 12px 30px rgba(0,0,0,.24);
+}
+html[data-theme="night4"] .dc-front::before{display:none;}
+html[data-theme="night4"] .station.is-active{
+  box-shadow:0 12px 30px rgba(0,0,0,.24), 0 0 26px rgba(242,184,75,.16);
+}
+html[data-theme="night4"] .station.is-fault{
+  box-shadow:0 12px 30px rgba(0,0,0,.24), 0 0 30px rgba(224,108,117,.20);
+}
+html[data-theme="night4"] .gate.is-open{
+  box-shadow:0 18px 46px rgba(0,0,0,.28), 0 0 34px rgba(255,209,102,.12);
+}
+
+
+html[data-theme="night4"] .cover-car{color:var(--car);}
+html[data-still="1"] .cover-car,
+html[data-still="1"] .cover-beam{
+  animation:none !important;
+  transform:translateX(360px);
+  opacity:1;
+}

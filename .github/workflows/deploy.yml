@@ -1,0 +1,52 @@
+name: 部署网页到 GitHub Pages
+
+# 什么时候跑：
+# 1) 有人往 main 分支推送了改动，且改到了 site/ 目录
+# 2) 在 Actions 页面手动点 “Run workflow”
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+# Pages 部署需要的权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个部署，后来的排队等前一个跑完
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 检查 site/index.html 是否存在
+        run: |
+          if [ ! -f site/index.html ]; then
+            echo "::error::site/index.html 不存在，无法部署。请先把整合好的成品放进 site/ 目录。"
+            exit 1
+          fi
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 打包 site/ 目录
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

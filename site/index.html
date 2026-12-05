@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="night4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>一辆车，如何装下一个国家的制造业？｜中国现场 · 体系化跃迁</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="themes.css">
+</head>
+<body>
+<canvas id="waveField" aria-hidden="true"></canvas>
+<div class="app is-cover" id="app">
+
+  <!-- ============ 舞台 ============ -->
+  <div class="stage" id="stage">
+
+    <svg class="defs" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="car-plan" viewBox="0 0 360 180">
+          <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+            <path d="M40 90C40 52 68 33 110 30h140c42 3 70 22 70 60s-28 57-70 60H110c-42-3-70-22-70-60Z"/>
+            <path d="M118 34l30 42h64l30-42"/>
+            <rect x="150" y="84" width="60" height="46" rx="10"/>
+            <path d="M42 78h12M42 102h12M306 78h12M306 102h12"/>
+          </g>
+          <g fill="currentColor">
+            <rect x="48" y="4" width="48" height="17" rx="8"/>
+            <rect x="48" y="159" width="48" height="17" rx="8"/>
+            <rect x="264" y="4" width="48" height="17" rx="8"/>
+            <rect x="264" y="159" width="48" height="17" rx="8"/>
+          </g>
+        </symbol>
+        <symbol id="car-side" viewBox="0 0 320 96">
+          <path d="M10 66V56c0-7 6-11 17-13l40-6c12-13 30-21 55-21h70c24 0 44 7 61 19l38 11c15 4 22 10 22 19v1H10Z" fill="currentColor"/>
+          <path d="M120 21h44v20h-62c4-9 10-15 18-20Zm54 0h30c14 0 25 4 35 12l12 8h-77V21Z" fill="#0B1220" opacity=".55"/>
+          <circle cx="82" cy="66" r="18" fill="currentColor"/>
+          <circle cx="244" cy="66" r="18" fill="currentColor"/>
+          <circle cx="82" cy="66" r="7" fill="#0B1220"/>
+          <circle cx="244" cy="66" r="7" fill="#0B1220"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- ============ 常驻台标 ============ -->
+    <header class="chrome">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-cn">中国现场</span>
+        <span class="brand-en">CHINA&nbsp;ON&nbsp;SITE</span>
+      </div>
+      <div class="chrome-right">
+        <span class="chrome-page" id="chromePage">P1 / 19</span>
+        <span class="chrome-clock" id="chromeClock" hidden>00:00</span>
+        <button class="ghost-btn" id="btnRundown" type="button" title="目录与导播台（O）">目录 <kbd>O</kbd></button>
+      </div>
+    </header>
+
+    <main class="deck" id="deck">
+
+      <!-- ================= P1 冷开场 ================= -->
+      <section class="slide slide--cover is-active" id="p1" data-kind="page" data-p="P1" data-owner="A" data-act="序章" data-sec="45"
+        data-title="APEC 冷开场" data-cue="A 说「镜头里是一辆驶过 APEC 会场的汽车」" data-next="停在循环车行动画；点击或滚轮切 P2">
+        <div class="cover-art" aria-hidden="true">
+          <div class="cover-sky"></div>
+          <div class="cover-sweep"></div>
+          <svg class="cover-skyline" viewBox="0 0 1920 640" preserveAspectRatio="none">
+            <defs>
+              <pattern id="win" width="14" height="16" patternUnits="userSpaceOnUse">
+                <rect width="14" height="16" fill="none"/>
+                <rect x="3" y="4" width="3" height="4" fill="#F2B84B" opacity=".55"/>
+                <rect x="9" y="4" width="3" height="4" fill="#F2B84B" opacity=".28"/>
+                <rect x="3" y="11" width="3" height="3" fill="#55C7D8" opacity=".3"/>
+              </pattern>
+              <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0B1220" stop-opacity="0"/>
+                <stop offset="1" stop-color="#0B1220"/>
+              </linearGradient>
+            </defs>
+            <g fill="#0A1019">
+              <rect x="60" y="330" width="120" height="310"/>
+              <rect x="196" y="410" width="86" height="230"/>
+              <rect x="298" y="286" width="140" height="354"/>
+              <rect x="454" y="372" width="96" height="268"/>
+              <rect x="566" y="240" width="172" height="400"/>
+              <rect x="754" y="356" width="110" height="284"/>
+              <rect x="880" y="300" width="150" height="340"/>
+              <rect x="1046" y="392" width="92" height="248"/>
+              <rect x="1154" y="266" width="166" height="374"/>
+              <rect x="1336" y="344" width="120" height="296"/>
+              <rect x="1472" y="230" width="182" height="410"/>
+              <rect x="1670" y="368" width="108" height="272"/>
+              <rect x="1794" y="310" width="96" height="330"/>
+            </g>
+            <g fill="url(#win)" opacity=".9">
+              <rect x="60" y="330" width="120" height="310"/>
+              <rect x="196" y="410" width="86" height="230"/>
+              <rect x="298" y="286" width="140" height="354"/>
+              <rect x="454" y="372" width="96" height="268"/>
+              <rect x="566" y="240" width="172" height="400"/>
+              <rect x="754" y="356" width="110" height="284"/>
+              <rect x="880" y="300" width="150" height="340"/>
+              <rect x="1046" y="392" width="92" height="248"/>
+              <rect x="1154" y="266" width="166" height="374"/>
+              <rect x="1336" y="344" width="120" height="296"/>
+              <rect x="1472" y="230" width="182" height="410"/>
+              <rect x="1670" y="368" width="108" height="272"/>
+              <rect x="1794" y="310" width="96" height="330"/>
+            </g>
+            <rect width="1920" height="640" fill="url(#skyFade)" opacity=".55"/>
+          </svg>
+          <div class="cover-road">
+            <span class="road-line"></span>
+            <span class="road-line road-line--2"></span>
+          </div>
+          <div class="cover-beam"></div>
+          <div class="cover-car" id="coverCar">
+            <svg viewBox="0 0 320 96" aria-hidden="true"><use href="#car-side"/></svg>
+          </div>
+          <div class="cover-haze"></div>
+        </div>
+
+        <div class="cover-body">
+          <h1 class="cover-title">一辆车，<br>如何装下一个国家的<br>制造业？</h1>
+        </div>
+      </section>
+
+      <!-- ================= P2 时间坐标 ================= -->
+      <section class="slide" id="p2" data-kind="page" data-p="P2" data-owner="E" data-act="序章" data-sec="35"
+        data-title="三个坐标" data-cue="E 说「先给出三个坐标」" data-next="三个节点依次出现，交回 A">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">E</span> 时间坐标</p>
+          <h2>先给出三个坐标</h2>
+          <p class="dek">规模只是结果。把十年放到一条线上，才看得见结构怎么变。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="timeline">
+            <div class="tl-axis" aria-hidden="true"></div>
+            <article class="tl-node tl-node--1">
+              <p class="tl-year">2014</p>
+              <p class="tl-tag">跟跑</p>
+              <p class="tl-num"><span data-count="2372.2" data-dec="1">0</span> <small>万辆</small></p>
+              <p class="tl-cap">年产 <b>2372.2</b> 万辆 · 销 <b>2349.1</b> 万辆</p>
+              <p class="tl-note">新能源还在起步，产品以燃油车为主。</p>
+            </article>
+            <article class="tl-node tl-node--2">
+              <p class="tl-year">2020</p>
+              <p class="tl-tag">转段</p>
+              <p class="tl-pol">《新能源汽车产业发展规划<br>（2021—2035年）》发布</p>
+              <p class="tl-cap">产业进入市场化发展的新阶段。</p>
+              <p class="tl-note">从补贴驱动，转向产品与市场驱动。</p>
+            </article>
+            <article class="tl-node tl-node--3">
+              <p class="tl-year">2024</p>
+              <p class="tl-tag">体系化</p>
+              <p class="tl-num"><span data-count="3128.2" data-dec="1">0</span> <small>万辆</small></p>
+              <p class="tl-cap">新能源汽车销量 <b>1286.6</b> 万辆，占新车 <b>40.9%</b></p>
+              <p class="tl-note">规模之上，结构、链条和技术一起变了。</p>
+            </article>
+          </div>
+        </div>
+
+        <p class="s-foot">数据：中国汽车工业协会年度统计（2014、2024）。口径与复核要求见「来源与口径」。</p>
+      </section>
+
+      <!-- ================= 第一幕 ================= -->
+      <section class="slide slide--act" id="act1" data-kind="act" data-p="转场" data-owner="A" data-act="第一幕" data-sec="10"
+        data-title="第一幕 · 拆开" data-cue="A 说「要理解结果，先看一辆车究竟由什么组成」" data-next="切 P3，B 从左侧向前一步">
+        <div class="act-body">
+          <p class="act-no" aria-hidden="true">01</p>
+          <p class="kicker"><span class="owner">A</span> 承上启下 · 约 10 秒</p>
+          <h2 class="act-title">拆开一辆车</h2>
+          <p class="act-quote">规模只能说明结果。<br>要理解结果，先看一辆车究竟由什么组成。</p>
+          <p class="act-sub">接下来　B ｜ 整车工厂 ｜ P3–P5 ｜ 约 2 分 40 秒</p>
+        </div>
+      </section>
+
+      <!-- ================= P3 拆解：五层 / 七系统 ================= -->
+      <section class="slide" id="p3" data-kind="page" data-p="P3" data-owner="B" data-act="第一幕" data-sec="55"
+        data-title="一辆车的两种拆法" data-cue="B 说「这辆车可以按能力分五层，也可以按系统拆成七块」" data-next="停在七系统爆炸图，逐块点开；再切回五层能力">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">B</span> 整车工厂 · 拆解</p>
+          <h2>一辆车，至少有两种拆法</h2>
+          <p class="dek">按能力分，是五层；按系统拆，是七块。两种拆法指向同一件事：车不是一件产品，而是许多行业被装进同一个壳里。</p>
+        </div>
+
+        <div class="s-body p3-body">
+          <div class="p3-tabs" role="tablist" aria-label="拆解视图">
+            <button class="p3-tab is-on" type="button" data-p3-view="systems" role="tab" aria-selected="true">
+              <b>系统拆解</b><span>7 个系统 · 爆炸视图</span>
+            </button>
+            <button class="p3-tab" type="button" data-p3-view="layers" role="tab" aria-selected="false">
+              <b>能力分层</b><span>5 层能力 · 对应产业</span>
+            </button>
+            <p class="p3-tab-note" id="p3TabNote">先拆系统，再看能力。点击部件，或按 1–7。</p>
+          </div>
+
+          <div class="p3-view is-on" data-p3-panel="systems">
+            <div class="td-stage">
+              <div class="td-head">
+                <span>整车爆炸视图 · 7 个系统</span>
+                <button class="ghost-btn ghost-btn--sm" id="tdExplode" type="button">组装视图</button>
+              </div>
+              <svg id="carSvg" class="td-svg is-exploded" viewBox="0 0 760 660" role="img" aria-label="汽车七系统爆炸视图">
+                <line class="td-ground" x1="40" y1="520" x2="720" y2="520"/>
+
+                <!-- 07 电子电气架构（神经系统） -->
+                <g class="td-part" data-group="eea" id="p-eea">
+                  <path class="td-eea-line" d="M120 330 L250 356 L380 326 L520 360 L650 332"/>
+                  <path class="td-eea-line" d="M200 384 L330 358 L470 386 L610 360"/>
+                  <path class="td-eea-line td-thin" d="M250 356 L330 358 M380 326 L470 386 M520 360 L610 360"/>
+                  <circle class="td-node" cx="120" cy="330" r="5"/><circle class="td-node" cx="250" cy="356" r="5"/>
+                  <circle class="td-node" cx="380" cy="326" r="5"/><circle class="td-node" cx="520" cy="360" r="5"/>
+                  <circle class="td-node" cx="650" cy="332" r="5"/><circle class="td-node" cx="200" cy="384" r="5"/>
+                  <circle class="td-node" cx="330" cy="358" r="5"/><circle class="td-node" cx="470" cy="386" r="5"/>
+                  <circle class="td-node" cx="610" cy="360" r="5"/>
+                  <circle class="td-pin" cx="600" cy="318" r="11"/><text class="td-pin-t" x="600" y="322">7</text>
+                </g>
+
+                <!-- 06 智能驾驶 -->
+                <g class="td-part" data-group="adas" id="p-adas">
+                  <rect class="td-sensor" x="366" y="204" width="48" height="18" rx="6"/>
+                  <circle class="td-lens" cx="380" cy="213" r="2.5"/><circle class="td-lens" cx="398" cy="213" r="2.5"/>
+                  <path class="td-beam" d="M366 213 L318 226 M414 213 L462 226"/>
+                  <circle class="td-pin" cx="446" cy="196" r="11"/><text class="td-pin-t" x="446" y="200">6</text>
+                </g>
+
+                <!-- 05 动力电池 -->
+                <g class="td-part" data-group="battery" id="p-battery">
+                  <rect class="td-pack" x="238" y="474" width="292" height="40" rx="10"/>
+                  <path class="td-cell" d="M268 482 V506 M298 482 V506 M328 482 V506 M358 482 V506 M388 482 V506 M418 482 V506 M448 482 V506 M478 482 V506 M508 482 V506"/>
+                  <rect class="td-pack-tab" x="250" y="470" width="18" height="6"/>
+                  <rect class="td-pack-tab" x="500" y="470" width="18" height="6"/>
+                  <circle class="td-pin" cx="510" cy="494" r="11"/><text class="td-pin-t" x="510" y="498">5</text>
+                </g>
+
+                <!-- 04 电驱电控 -->
+                <g class="td-part" data-group="edrive" id="p-motor">
+                  <circle class="td-motor" cx="262" cy="438" r="30"/>
+                  <circle class="td-motor-in" cx="262" cy="438" r="13"/>
+                  <rect class="td-gearbox" x="292" y="422" width="48" height="32" rx="4"/>
+                  <path class="td-fin" d="M250 414 v-8 M262 414 v-8 M274 414 v-8"/>
+                  <circle class="td-pin" cx="262" cy="430" r="11"/><text class="td-pin-t" x="262" y="434">4</text>
+                </g>
+
+                <!-- 03 底盘（含车轮） -->
+                <g class="td-part" data-group="chassis" id="p-chassis">
+                  <path class="td-rail" d="M150 456 H620"/>
+                  <path class="td-rail" d="M150 444 H620"/>
+                  <path class="td-cross" d="M240 444 V458 M380 444 V458 M520 444 V458"/>
+                  <path class="td-arm" d="M170 462 L240 452 M600 462 L530 452"/>
+                  <circle class="td-pin" cx="350" cy="450" r="11"/><text class="td-pin-t" x="350" y="454">3</text>
+                </g>
+                <g class="td-part td-wheels" data-group="chassis" id="p-wheels">
+                  <g class="td-wheel">
+                    <circle class="td-tire" cx="170" cy="466" r="52"/>
+                    <circle class="td-rim" cx="170" cy="466" r="31"/>
+                    <circle class="td-hub" cx="170" cy="466" r="9"/>
+                    <path class="td-spoke" d="M170 437 V495 M141 466 H199 M149 445 L191 487 M191 445 L149 487"/>
+                  </g>
+                  <g class="td-wheel">
+                    <circle class="td-tire" cx="600" cy="466" r="52"/>
+                    <circle class="td-rim" cx="600" cy="466" r="31"/>
+                    <circle class="td-hub" cx="600" cy="466" r="9"/>
+                    <path class="td-spoke" d="M600 437 V495 M571 466 H629 M579 445 L621 487 M621 445 L579 487"/>
+                  </g>
+                </g>
+
+                <!-- 02 智能座舱 -->
+                <g class="td-part" data-group="cockpit" id="p-cockpit">
+                  <rect class="td-seat-back" x="352" y="356" width="26" height="78" rx="12"/>
+                  <rect class="td-seat-base" x="352" y="426" width="64" height="18" rx="8"/>
+                  <rect class="td-seat-back" x="500" y="384" width="22" height="52" rx="10"/>
+                  <rect class="td-seat-base" x="446" y="426" width="76" height="18" rx="8"/>
+                  <circle class="td-wheel-s" cx="336" cy="390" r="10"/>
+                  <rect class="td-screen" x="404" y="346" width="34" height="20" rx="3"/>
+                  <circle class="td-pin" cx="456" cy="404" r="11"/><text class="td-pin-t" x="456" y="408">2</text>
+                </g>
+
+                <!-- 01 车身 -->
+                <g class="td-part" data-group="body" id="p-body">
+                  <path class="td-shell" d="M62 468 L65 378 Q67 338 102 326 L212 300 L294 236 Q308 224 332 223 L498 223 Q522 223 538 238 L608 302 L670 316 Q704 324 706 362 L708 468 L656 468 A56 56 0 0 0 544 468 L226 468 A56 56 0 0 0 114 468 Z"/>
+                  <path class="td-glass" d="M312 296 L344 238 L430 238 L430 296 Z"/>
+                  <path class="td-glass" d="M444 238 L500 238 L534 248 L556 296 L444 296 Z"/>
+                  <path class="td-seam" d="M340 300 V462 M444 300 V462"/>
+                  <path class="td-seam td-thin" d="M96 404 H690"/>
+                  <path class="td-lamp" d="M66 356 l24-4 v14 l-24 4 Z"/>
+                  <path class="td-lamp td-red" d="M694 352 l12 2 v16 l-12-2 Z"/>
+                  <path class="td-handle" d="M368 372 h26 M470 372 h26"/>
+                  <circle class="td-pin" cx="660" cy="350" r="11"/><text class="td-pin-t" x="660" y="354">1</text>
+                </g>
+              </svg>
+              <p class="td-foot">点击图中部件，或使用右侧列表　·　编号 1–7 对应七个系统</p>
+            </div>
+
+            <div class="td-side">
+              <ol class="td-list" id="partList">
+                <li><button class="td-item" type="button" data-group="body"><i>1</i><span>车身与覆盖件</span><em>结构</em></button></li>
+                <li><button class="td-item" type="button" data-group="cockpit"><i>2</i><span>智能座舱</span><em>交互</em></button></li>
+                <li><button class="td-item" type="button" data-group="chassis"><i>3</i><span>底盘与悬架</span><em>行驶</em></button></li>
+                <li><button class="td-item" type="button" data-group="edrive"><i>4</i><span>电驱与电控</span><em>动力</em></button></li>
+                <li><button class="td-item" type="button" data-group="battery"><i>5</i><span>动力电池</span><em>能量</em></button></li>
+                <li><button class="td-item" type="button" data-group="adas"><i>6</i><span>智能驾驶</span><em>感知</em></button></li>
+                <li><button class="td-item" type="button" data-group="eea"><i>7</i><span>电子电气架构</span><em>神经</em></button></li>
+              </ol>
+              <div class="td-readout" id="partDetail">
+                <p class="td-kicker" id="partIndex">01 / 07 · 结构</p>
+                <h3 id="partName">车身与覆盖件</h3>
+                <dl class="td-dl">
+                  <div><dt>关键部件</dt><dd id="partParts">高强钢、铝合金、一体化压铸后底板</dd></div>
+                  <div><dt>中国位置</dt><dd id="partChina">材料与压铸装备进入全球一线；轻量化设计仍在追赶。</dd></div>
+                  <div class="td-ai"><dt>AI 落点</dt><dd id="partAi">冲压件表面缺陷视觉检测、尺寸公差预测。</dd></div>
+                </dl>
+                <p class="td-note">每一个编号，都是一条供应链的入口。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p3-view" data-p3-panel="layers">
+            <div class="iso-wrap">
+              <div class="iso" id="iso">
+                <div class="iso-floor" aria-hidden="true"></div>
+                <button class="iso-layer" type="button" data-layer="1" style="--i:4;--c:#8FA6C4" aria-label="第一层：材料与车身">
+                  <svg viewBox="0 0 360 180" aria-hidden="true"><use href="#car-plan"/></svg>
+                  <span class="plate-no">01</span>
+                </button>
+                <button class="iso-layer" type="button" data-layer="2" style="--i:3;--c:#F2B84B" aria-label="第二层：能源与动力">
+                  <svg viewBox="0 0 360 180" aria-hidden="true"><use href="#car-plan"/></svg>
+                  <span class="plate-no">02</span>
+                </button>
+                <button class="iso-layer" type="button" data-layer="3" style="--i:2;--c:#55C7D8" aria-label="第三层：电子与感知">
+                  <svg viewBox="0 0 360 180" aria-hidden="true"><use href="#car-plan"/></svg>
+                  <span class="plate-no">03</span>
+                </button>
+                <button class="iso-layer" type="button" data-layer="4" style="--i:1;--c:#A78BFA" aria-label="第四层：软件与 AI">
+                  <svg viewBox="0 0 360 180" aria-hidden="true"><use href="#car-plan"/></svg>
+                  <span class="plate-no">04</span>
+                </button>
+                <button class="iso-layer" type="button" data-layer="5" style="--i:0;--c:#65C18C" aria-label="第五层：全生命周期">
+                  <svg viewBox="0 0 360 180" aria-hidden="true"><use href="#car-plan"/></svg>
+                  <span class="plate-no">05</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="layer-panel">
+              <ol class="layer-list" id="layerList">
+                <li><button class="layer-row is-on" type="button" data-layer="1"><span class="lnum">01</span><span><b>材料与车身</b><i>冲压 · 焊装 · 涂装</i></span></button></li>
+                <li><button class="layer-row" type="button" data-layer="2"><span class="lnum">02</span><span><b>能源与动力</b><i>电池 · 电机 · 电控 · 热管理</i></span></button></li>
+                <li><button class="layer-row" type="button" data-layer="3"><span class="lnum">03</span><span><b>电子与感知</b><i>芯片 · 传感器 · 雷达 · 线束</i></span></button></li>
+                <li><button class="layer-row" type="button" data-layer="4"><span class="lnum">04</span><span><b>软件与 AI</b><i>操作系统 · 座舱 · 辅助驾驶 · OTA</i></span></button></li>
+                <li><button class="layer-row" type="button" data-layer="5"><span class="lnum">05</span><span><b>全生命周期</b><i>充电 · 维修 · 诊断 · 回收</i></span></button></li>
+              </ol>
+              <div class="layer-readout" id="layerReadout">
+                <p class="lr-kicker">01 / 材料与车身</p>
+                <p class="lr-desc">钢铁、铝合金、复合材料，经过冲压、焊装、涂装变成车身。它决定重量、刚性和碰撞安全。</p>
+                <p class="lr-conn">连着：冶金 · 化工 · 装备 · 模具</p>
+                <div class="lr-chips"><span>高强钢</span><span>铝合金</span><span>一体化压铸</span><span>涂装线</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="s-foot">结构示意，不指代具体车型与平台。五层是能力视角，七系统是工程视角；两种拆法都不是零件清单。　点击层或按 <kbd>1</kbd>–<kbd>5</kbd> 切层，按 <kbd>7</kbd> 切到系统视图。</p>
+      </section>
+
+      <!-- ================= P4 流水线 ================= -->
+      <section class="slide" id="p4" data-kind="page" data-p="P4" data-owner="B" data-act="第一幕" data-sec="60"
+        data-title="五道工序" data-cue="B 说「决定胜负的不是某一道工序，是整条线的节拍」" data-next="逐站讲完，停在总装；可注入一次断供">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">B</span> 整车工厂 · 流水线</p>
+          <h2>下线一台车，要穿过五道工序</h2>
+          <p class="dek">冲压、焊装、涂装、总装、检测。任何一道停下来，整条线都在等。真正的能力，是每 60 秒稳定下线一台，还能在同一条线上换一种车。</p>
+        </div>
+
+        <div class="s-body pl-body">
+          <div class="pl-main">
+            <div class="pl-topline">
+              <span class="pl-chip">五道工序 · 一条节拍</span>
+              <span class="pl-status" id="plStatus">待机</span>
+            </div>
+
+            <div class="pl-widget">
+              <div class="pl-rail" id="plRail">
+                <div class="pl-track"><i class="pl-track-fill" id="plFill"></i></div>
+                <div class="pl-stops" id="plStops">
+                  <button class="pl-stop" type="button" data-stop="0"><b>01</b><span>冲压</span><i>钢板成件</i></button>
+                  <button class="pl-stop" type="button" data-stop="1"><b>02</b><span>焊装</span><i>车身成形</i></button>
+                  <button class="pl-stop" type="button" data-stop="2"><b>03</b><span>涂装</span><i>防腐上色</i></button>
+                  <button class="pl-stop" type="button" data-stop="3"><b>04</b><span>总装</span><i>装成整车</i></button>
+                  <button class="pl-stop" type="button" data-stop="4"><b>05</b><span>检测</span><i>下线验证</i></button>
+                </div>
+                <div class="pl-car" id="plCar" aria-hidden="true">
+                  <svg viewBox="0 0 320 96"><use href="#car-side"/></svg>
+                </div>
+              </div>
+
+              <div class="pl-alert" id="plAlert" hidden>
+                <span class="pl-alert-dot" aria-hidden="true"></span>
+                <p><b>涂装线等件。</b>车身在缓冲区排队，后面的工位只能等。停得越久，交付越晚。</p>
+                <span class="pl-wait" id="plWait">等待 00:00</span>
+              </div>
+            </div>
+
+            <div class="pl-stats">
+              <div class="pl-stat"><b>30<small>小时</small></b><span>一辆车从钢板到下线</span></div>
+              <div class="pl-stat"><b>上千<small>道</small></b><span>工序与检验节点</span></div>
+              <div class="pl-stat"><b>60<small>秒</small></b><span>总装线典型节拍</span></div>
+              <div class="pl-stat"><b>90<small>%+</small></b><span>焊装自动化率</span></div>
+            </div>
+          </div>
+
+          <aside class="pl-side">
+            <p class="pl-index" id="plIndex">01 / 05</p>
+            <h3 id="plName">冲压</h3>
+            <p class="pl-desc" id="plDesc">钢卷开卷、落料、冲压成型，做出车门、翼子板与顶盖。</p>
+            <dl class="pl-dl">
+              <div><dt>关键指标</dt><dd id="plMetric">高速冲压线 12–15 次/分；模具精度决定覆盖件之间的间隙。</dd></div>
+              <div><dt>中国位置</dt><dd id="plChina">万吨级压铸机正在替代部分冲压与焊装，把后底板数十个零件合成一件。</dd></div>
+              <div class="pl-ai"><dt>AI 落点</dt><dd id="plAi">冲压件表面缺陷视觉检测、尺寸公差预测。</dd></div>
+            </dl>
+            <p class="pl-quote"><span>一句</span>每一道工序，都在给下一道工序定误差。</p>
+
+            <div class="pl-actions">
+              <button class="ghost-btn ghost-btn--sm" id="plPrev" type="button">上一道</button>
+              <button class="solid-btn" id="plPlay" type="button">播放流程</button>
+              <button class="ghost-btn ghost-btn--sm" id="plNext" type="button">下一道</button>
+            </div>
+
+            <div class="pl-fault">
+              <p class="pl-fault-k">压力测试</p>
+              <p class="pl-fault-n">在涂装工位停一次线，看节拍怎样把问题传下去。</p>
+              <div class="pl-fault-btns">
+                <button class="danger-btn" id="plFault" type="button">注入断供</button>
+                <button class="ghost-btn ghost-btn--sm" id="plRecover" type="button" disabled>恢复供应</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <p class="s-foot">流程示意，不代表任何一家工厂的布局与节拍。节拍、自动化率为行业典型值；工序数量为公开资料常见区间。真正的节拍由订单、工艺、设备和人员共同决定。</p>
+      </section>
+
+      <!-- ================= P5 组织能力 ================= -->
+      <section class="slide" id="p5" data-kind="page" data-p="P5" data-owner="B" data-act="第一幕" data-sec="45"
+        data-title="组织能力" data-cue="B 说「复杂系统的组织能力」" data-next="停在五个词上，交回 A">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">B</span> 整车工厂 · 总装之后</p>
+          <h2>整车厂真正做的，是组织一个复杂系统</h2>
+          <p class="dek">把零件装在一起只是最后一步。更难的是让上万个零件按同一套语言、同一个节拍、同一条安全底线交付。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="ring-wrap">
+            <div class="ring-center">
+              <p class="rc-k">一辆车</p>
+              <p class="rc-v">复杂系统的<br>组织能力</p>
+            </div>
+            <div class="ring">
+              <div class="ring-node" style="--a:0deg"><b>架构</b><i>定义平台与接口</i></div>
+              <div class="ring-node" style="--a:60deg"><b>标准</b><i>统一供应商的语言</i></div>
+              <div class="ring-node" style="--a:120deg"><b>质量</b><i>验证到每一颗螺栓</i></div>
+              <div class="ring-node" style="--a:180deg"><b>成本</b><i>在规模里挤出空间</i></div>
+              <div class="ring-node" style="--a:240deg"><b>交付</b><i>把节拍排到每一天</i></div>
+              <div class="ring-node" style="--a:300deg"><b>安全</b><i>对最终上路负责</i></div>
+            </div>
+          </div>
+          <p class="p5-line">一个零部件延迟，可能让整条线停摆；<br>一个软件缺陷，可能让一批车返修。</p>
+        </div>
+
+        <p class="s-foot">汽车只是入口。真正要讲的，是一个国家把材料、技术、劳动、市场和制度组织起来的能力。</p>
+      </section>
+
+      <!-- ================= 第二幕 ================= -->
+      <section class="slide slide--act" id="act2" data-kind="act" data-p="转场" data-owner="A" data-act="第二幕" data-sec="10"
+        data-title="第二幕 · 追链" data-cue="A 说「不是一座工厂，而是一张跨区域的供应链」" data-next="切 P6，D 站到讲台中部偏右">
+        <div class="act-body">
+          <p class="act-no" aria-hidden="true">02</p>
+          <p class="kicker"><span class="owner">A</span> 承上启下 · 约 10 秒</p>
+          <h2 class="act-title">追一张网</h2>
+          <p class="act-quote">一辆车已经在工厂里被拆开。<br>但真正让它下线的，不是一座工厂，而是一张跨区域的供应链。</p>
+          <p class="act-sub">接下来　D ｜ 产业链 ｜ P6–P8 ｜ 约 2 分 20 秒</p>
+        </div>
+      </section>
+
+      <!-- ================= P6 链主与供应商 ================= -->
+      <section class="slide" id="p6" data-kind="page" data-p="P6" data-owner="D" data-act="第二幕" data-sec="60"
+        data-title="链主与四级供应" data-cue="D 说「整车企业像链主」" data-next="层级图逐级出现，再讲集群">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">D</span> 产业链 · 谁在共同造车</p>
+          <h2>谁在共同造车？</h2>
+          <p class="dek">整车企业像链主：定架构、定标准、定节奏。往下，是一级、二级、三级供应商，一层层把整车拆成可交付的部件。</p>
+        </div>
+
+        <div class="s-body p6-body">
+          <div class="tiers" id="tiers">
+            <button class="tier tier--1 is-on" type="button" data-tier="1" style="--w:50%">
+              <span class="tier-k">链主</span><span class="tier-n">整车企业</span>
+              <span class="tier-tags">架构 · 标准 · 质量 · 交付</span>
+            </button>
+            <button class="tier tier--2" type="button" data-tier="2" style="--w:66%">
+              <span class="tier-k">一级</span><span class="tier-n">系统供应商</span>
+              <span class="tier-tags">电池 · 电驱 · 座舱 · 底盘</span>
+            </button>
+            <button class="tier tier--3" type="button" data-tier="3" style="--w:84%">
+              <span class="tier-k">二级</span><span class="tier-n">部件与材料</span>
+              <span class="tier-tags">电芯 · 芯片 · 传感器 · 结构件</span>
+            </button>
+            <button class="tier tier--4" type="button" data-tier="4" style="--w:100%">
+              <span class="tier-k">三级</span><span class="tier-n">材料与装备</span>
+              <span class="tier-tags">钢材 · 铝材 · 化工 · 机床 · 工业软件</span>
+            </button>
+          </div>
+
+          <aside class="tier-readout" id="tierReadout">
+            <p class="tr-k">链主 / 整车企业</p>
+            <p class="tr-role">把整车的架构、标准、质量和交付节奏定下来，对最终产品负责。</p>
+            <p class="tr-fear"><span>它最怕</span>架构判断失误，或一次召回把整条链拖进停摆。</p>
+          </aside>
+        </div>
+
+        <p class="s-foot">四级供应为结构示意，不标企业数量、不写「全国第一」。具体企业名单与份额需以官方统计和公开披露为准。</p>
+      </section>
+
+      <!-- ================= P7 产业集群 ================= -->
+      <section class="slide" id="p7" data-kind="page" data-p="P7" data-owner="D" data-act="第二幕" data-sec="45"
+        data-title="产业集群" data-cue="D 说「形成较完整的产业集群」" data-next="只标区域与环节，不标数量">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">D</span> 产业链 · 空间</p>
+          <h2>产业不是散点，是一片一片长出来的</h2>
+          <p class="dek">研发、试样、量产、物流被压缩到更近的距离里。集群降低沟通和物流成本，也让一个节点的波动传得更快。</p>
+        </div>
+
+        <div class="s-body p7-body">
+          <div class="clusters">
+            <article class="cluster cluster--a">
+              <p class="cl-k">长三角</p>
+              <p class="cl-t">整车 · 零部件 · 动力电池</p>
+              <p class="cl-d">从整车到电池、模具、软件，配套密度高，试样与量产的往返次数多。</p>
+            </article>
+            <article class="cluster cluster--b">
+              <p class="cl-k">珠三角</p>
+              <p class="cl-t">电子 · 电池 · 软件</p>
+              <p class="cl-d">消费电子和软件能力外溢到车上，座舱、传感器、电控的迭代更快。</p>
+            </article>
+            <article class="cluster cluster--c">
+              <p class="cl-k">京津冀</p>
+              <p class="cl-t">整车 · 研发 · 装备</p>
+              <p class="cl-d">整车基地、研发机构与装备制造相邻，适合做平台和前瞻验证。</p>
+            </article>
+            <article class="cluster cluster--d">
+              <p class="cl-k">成渝</p>
+              <p class="cl-t">整车 · 电池 · 配套</p>
+              <p class="cl-d">整车与动力电池的产能布局向西延伸，配套企业跟着订单走。</p>
+            </article>
+            <div class="cluster-core">
+              <span class="cc-line"></span>
+              <p class="cc-k">一张网</p>
+              <p class="cc-v">研发 → 试样<br>→ 量产 → 物流</p>
+              <p class="cc-n">距离，就是迭代速度</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="s-foot">区域示意图，不代表地理边界、企业数量或产值排名。地图与数字如上台，须补来源。</p>
+      </section>
+
+      <!-- ================= P8 效率与韧性 ================= -->
+      <section class="slide" id="p8" data-kind="page" data-p="P8" data-owner="D" data-act="第二幕" data-sec="35"
+        data-title="效率与韧性" data-cue="D 说「供应链越集中」" data-next="停在三角关系，交回 A">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">D</span> 产业链 · 三角</p>
+          <h2>效率、韧性、备份：一条链的三角</h2>
+          <p class="dek">把成本压到最低，和在下一次断供里活下来，往往不是同一个答案。</p>
+        </div>
+
+        <div class="s-body p8-body">
+          <div class="chain-demo" id="chainDemo" data-mode="lean">
+            <div class="chain-row">
+              <div class="chain-node" data-n="1">材料</div>
+              <div class="chain-link" aria-hidden="true"></div>
+              <div class="chain-node" data-n="2">部件</div>
+              <div class="chain-link" aria-hidden="true"></div>
+              <div class="chain-node chain-node--key" data-n="3">关键件</div>
+              <div class="chain-link" aria-hidden="true"></div>
+              <div class="chain-node" data-n="4">总装</div>
+              <div class="chain-link" aria-hidden="true"></div>
+              <div class="chain-node" data-n="5">交付</div>
+            </div>
+            <div class="backup-row" aria-hidden="true">
+              <div class="backup-node">备份供应</div>
+              <div class="backup-line"></div>
+            </div>
+            <p class="chain-status" id="chainStatus">当前：单一来源，零缓冲。一次断供，整条链停。</p>
+          </div>
+
+          <div class="mode-panel">
+            <div class="mode-btns" role="group" aria-label="供应链策略">
+              <button class="mode-btn is-on" data-mode="lean" type="button">只压成本</button>
+              <button class="mode-btn" data-mode="buffer" type="button">留备份</button>
+            </div>
+            <ul class="mode-list" id="modeList">
+              <li>单一来源，价格最低</li>
+              <li>零库存，现金占用最少</li>
+              <li>关键件断供 → 整线等待</li>
+            </ul>
+            <p class="mode-note">成熟的产业链不是把所有环节压到最低成本，而是同时准备备份供应商、库存策略和替代方案。</p>
+          </div>
+        </div>
+
+        <p class="s-foot">最后拼的是整张网络的效率与韧性，而不是某一家企业的最低报价。</p>
+      </section>
+
+      <!-- ================= 第三幕 ================= -->
+      <section class="slide slide--act" id="act3" data-kind="act" data-p="转场" data-owner="A" data-act="第三幕" data-sec="10"
+        data-title="第三幕 · 迭代" data-cue="A 说「AI 能不能让这条链变得更聪明」" data-next="切 P9，C 从右侧向前一步">
+        <div class="act-body">
+          <p class="act-no" aria-hidden="true">03</p>
+          <p class="kicker"><span class="owner">A</span> 承上启下 · 约 10 秒</p>
+          <h2 class="act-title">让技术落地</h2>
+          <p class="act-quote">链条解决了「能不能造」。<br>另一个问题更关键：AI 能不能让这条链更聪明；车上了路，又能不能让一座城市更顺畅？</p>
+          <p class="act-sub">接下来　C ｜ AI · 路网 ｜ P9–P12 ｜ 约 3 分 25 秒</p>
+        </div>
+      </section>
+
+      <!-- ================= P9 AI 四场景 ================= -->
+      <section class="slide" id="p9" data-kind="page" data-p="P9" data-owner="C" data-act="第三幕" data-sec="50"
+        data-title="AI 四场景" data-cue="C 说「四个真实场景」" data-next="四象限依次亮起，收在服务端">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">C</span> AI · 真实场景</p>
+          <h2>AI 在汽车里，只有四个真实场景</h2>
+          <p class="dek">不是四个概念，是四个已经在发生、且能算清成本与收益的位置。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="quad">
+            <article class="quad-cell" data-q="1">
+              <p class="q-no">01</p>
+              <h3>研发</h3>
+              <p class="q-lead">用仿真替代一部分试验，用生成式设计缩短周期。</p>
+              <p class="q-ex">碰撞仿真 · 空气动力学 · 结构拓扑优化</p>
+            </article>
+            <article class="quad-cell" data-q="2">
+              <p class="q-no">02</p>
+              <h3>工厂</h3>
+              <p class="q-lead">机器视觉查焊点、漆面和装配，数据预测设备故障。</p>
+              <p class="q-ex">在线检测 · 预测性维护 · 排产优化</p>
+            </article>
+            <article class="quad-cell" data-q="3">
+              <p class="q-no">03</p>
+              <h3>产品</h3>
+              <p class="q-lead">语音座舱、主动安全、辅助驾驶、自动泊车改善体验。</p>
+              <p class="q-ex">语音交互 · AEB · 车道辅助 · 泊车</p>
+            </article>
+            <article class="quad-cell" data-q="4">
+              <p class="q-no">04</p>
+              <h3>服务</h3>
+              <p class="q-lead">电池健康预测、远程诊断、充电调度降低使用成本。</p>
+              <p class="q-ex">电池健康度（SOH） · 远程诊断 · 充电调度</p>
+            </article>
+            <div class="quad-core" aria-hidden="true"><span>AI</span></div>
+          </div>
+        </div>
+
+        <p class="s-foot">四个场景的共同点：都在解决具体的成本、质量或体验问题，而不是为了「看起来智能」。</p>
+      </section>
+
+      <!-- ================= P10 四道门槛 ================= -->
+      <section class="slide" id="p10" data-kind="page" data-p="P10" data-owner="C" data-act="第三幕" data-sec="50"
+        data-title="四道门槛" data-cue="C 说「能在台上演示」" data-next="四道门逐个打开，停在「过闸不等于无风险」">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">C</span> AI · 量产</p>
+          <h2>从演示到量产，要过四道门</h2>
+          <p class="dek">能在台上演示，不等于能稳定量产。四道门，缺一道就上不了车。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="gates" id="gates">
+            <button class="gate" type="button" data-gate="1">
+              <span class="gate-bar" aria-hidden="true"></span>
+              <span class="gate-no">01</span>
+              <b>稳定</b>
+              <i>不同光线、天气、道路都能工作</i>
+            </button>
+            <button class="gate" type="button" data-gate="2">
+              <span class="gate-bar" aria-hidden="true"></span>
+              <span class="gate-no">02</span>
+              <b>安全</b>
+              <i>出错时有兜底机制</i>
+            </button>
+            <button class="gate" type="button" data-gate="3">
+              <span class="gate-bar" aria-hidden="true"></span>
+              <span class="gate-no">03</span>
+              <b>成本</b>
+              <i>传感器和算力不能无限堆</i>
+            </button>
+            <button class="gate" type="button" data-gate="4">
+              <span class="gate-bar" aria-hidden="true"></span>
+              <span class="gate-no">04</span>
+              <b>信任</b>
+              <i>用户知道它能做什么、不能做什么</i>
+            </button>
+          </div>
+          <div class="gate-meter">
+            <div class="gm-head"><span>演示</span><span>量产</span></div>
+            <div class="gm-track"><div class="gm-fill" id="gateFill"></div></div>
+            <p class="gm-note" id="gateNote">点击四道门，逐一打开。全部打开，才谈得上量产。</p>
+          </div>
+        </div>
+
+        <p class="s-foot">过闸不等于无风险。边界、责任和运营，仍要一起跟上。</p>
+      </section>
+
+      <!-- ================= P11 边界 ================= -->
+      <section class="slide slide--boundary" id="p11" data-kind="page" data-p="P11" data-owner="C" data-act="第三幕" data-sec="30"
+        data-title="边界" data-cue="C 说「辅助驾驶不是完全自动驾驶」" data-next="红字边界停留；可播 V3 8–10 秒">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">C</span> AI · 边界</p>
+          <h2 class="bd-title">辅助驾驶<span class="bd-neq">≠</span><br>完全自动驾驶</h2>
+        </div>
+
+        <div class="s-body bd-body">
+          <div class="bd-col">
+            <p class="bd-k">系统能做的</p>
+            <ul>
+              <li>车道保持</li>
+              <li>自适应巡航</li>
+              <li>自动泊车</li>
+              <li>风险预警与紧急制动</li>
+            </ul>
+          </div>
+          <div class="bd-rule" aria-hidden="true"></div>
+          <div class="bd-col bd-col--risk">
+            <p class="bd-k">不能替你承担的</p>
+            <ul>
+              <li>法律责任</li>
+              <li>全部路况</li>
+              <li>突发场景</li>
+              <li>你的注意力</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="bd-std">按 GB/T 40429—2021《汽车驾驶自动化分级》，驾驶自动化分为 0—5 级。在售乘用车的辅助驾驶功能，不等于自动驾驶。</p>
+        <p class="s-foot">「AI 越强，越需要明确边界。」这句话要落在每一页产品宣传之前。</p>
+      </section>
+
+      <!-- ================= P12 智能交通沙盘 ================= -->
+      <section class="slide" id="p12" data-kind="page" data-p="P12" data-owner="C" data-act="第三幕" data-sec="75"
+        data-title="路网沙盘" data-cue="C 说「车上了路，才进入真正的考场」" data-next="依次切换基准、早高峰、事故、信号优化；停在「可优化，不可算尽」">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">C</span> 智能交通 · 路网</p>
+          <h2>一辆车上了路，才进入真正的考场</h2>
+          <p class="dek">把 12 个路口、几百辆车和四种场景放进同一个沙盘。单点优化可以让一个路口更快，也可能把拥堵推给下游。它分配的不只是时间，还有路权。</p>
+        </div>
+
+        <div class="s-body tr-body">
+          <div class="tr-stage">
+            <canvas id="trafficCanvas" width="1200" height="520" aria-label="城市路网交通沙盘动画"></canvas>
+            <div class="tr-overlay">
+              <span class="tr-live"><i></i>实时模拟</span>
+              <span class="tr-hint">简化模型 · 只说明变量关系</span>
+            </div>
+            <div class="tr-axis" aria-hidden="true"><span>一个路口的最优，可能是下游的灾难</span></div>
+          </div>
+
+          <aside class="tr-panel">
+            <div class="tr-block">
+              <p class="tr-label">场景</p>
+              <div class="tr-seg" role="group" aria-label="选择交通场景">
+                <button class="tr-seg-btn is-on" type="button" data-scene="base">基准</button>
+                <button class="tr-seg-btn" type="button" data-scene="peak">早高峰</button>
+                <button class="tr-seg-btn" type="button" data-scene="incident">事故</button>
+                <button class="tr-seg-btn" type="button" data-scene="adaptive">单点优化</button>
+              </div>
+            </div>
+
+            <div class="tr-metrics">
+              <div class="tr-metric"><span>在网车辆</span><b id="mCars">0</b></div>
+              <div class="tr-metric"><span>平均车速</span><b id="mSpeed">0<small>km/h</small></b></div>
+              <div class="tr-metric"><span>停车占比</span><b id="mStop">0<small>%</small></b></div>
+              <div class="tr-metric"><span>通行量</span><b id="mFlow">0<small>辆/分</small></b></div>
+            </div>
+
+            <div class="tr-controls">
+              <button class="solid-btn" id="trToggle" type="button">暂停</button>
+              <button class="ghost-btn ghost-btn--sm" id="trReset" type="button">重置</button>
+            </div>
+
+            <p class="tr-note" id="trNote">基准场景：固定配时，中等车流。</p>
+
+            <div class="tr-thesis">
+              <p class="tr-thesis-k">可优化 ≠ 可算尽</p>
+              <p>同一套算法，可以让一个路口更快，也可以把排队推给下游。效率之外，还要问公平、安全与谁承担代价。</p>
+              <div class="tr-chips"><span>效率</span><span>公平</span><span>安全</span><span>数据边界</span></div>
+            </div>
+          </aside>
+        </div>
+
+        <p class="s-foot">说明：自建简化仿真，车辆数与速度为模型输出，仅用于说明变量关系；不引用真实城市数据，也不代表任何一处真实路网的配时方案。</p>
+      </section>
+
+      <!-- ================= 第四幕 ================= -->
+      <section class="slide slide--act" id="act4" data-kind="act" data-p="转场" data-owner="A" data-act="第四幕" data-sec="10"
+        data-title="第四幕 · 验证" data-cue="A 说「技术是否真正落地，最终要看数据」" data-next="切 P13，E 开始播报">
+        <div class="act-body">
+          <p class="act-no" aria-hidden="true">04</p>
+          <p class="kicker"><span class="owner">A</span> 承上启下 · 约 10 秒</p>
+          <h2 class="act-title">把账算清</h2>
+          <p class="act-quote">技术是否落地，最终要看数据。<br>但数据说得清规模，说不清全部。</p>
+          <p class="act-sub">接下来　A / E ｜ 数据 · 机制 ｜ P13–P16 ｜ 约 5 分钟</p>
+        </div>
+      </section>
+
+      <!-- ================= P13 四组数据 ================= -->
+      <section class="slide" id="p13" data-kind="page" data-p="P13" data-owner="E" data-act="第四幕" data-sec="95"
+        data-title="四组数据" data-cue="E 说「第一组」" data-next="四张卡依次出现；只报事实与口径">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">E</span> 数据 · 播报</p>
+          <h2>四组数据，四种口径</h2>
+          <p class="dek">只报事实和口径，不展开原因。每张卡都能翻到背面，看你该拿它证明什么、不该拿它证明什么。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="data-grid" id="dataCards">
+            <button class="dcard" type="button" data-card="1">
+              <span class="dc-inner">
+                <span class="dc-front">
+                  <span class="dc-k">01 · 十年产销量</span>
+                  <span class="dc-v"><span data-count="3128.2" data-dec="1">0</span><small>万辆</small></span>
+                  <span class="dc-sub">2024 年产量　·　销量 3143.6 万辆</span>
+                  <span class="dc-cmp">2014 年：产量 2372.2 / 销量 2349.1</span>
+                  <span class="dc-flip">翻面看口径 ›</span>
+                </span>
+                <span class="dc-back">
+                  <span class="dc-bk">口径</span>
+                  <span class="dc-bp">中国汽车工业协会年度统计；产量、销量为批发口径，2014 与 2024 同源可比。</span>
+                  <span class="dc-bk">能说明</span>
+                  <span class="dc-bp">规模增长约三分之一，结构从燃油为主转向新能源规模化。</span>
+                  <span class="dc-bk">不能说明</span>
+                  <span class="dc-bp">利润水平、品牌溢价与全链技术自主程度。</span>
+                </span>
+              </span>
+            </button>
+
+            <button class="dcard" type="button" data-card="2">
+              <span class="dc-inner">
+                <span class="dc-front">
+                  <span class="dc-k">02 · 新能源结构</span>
+                  <span class="dc-v"><span data-count="1286.6" data-dec="1">0</span><small>万辆</small></span>
+                  <span class="dc-sub">2024 年新能源汽车销量</span>
+                  <span class="dc-cmp">占新车销量 40.9%</span>
+                  <span class="dc-flip">翻面看口径 ›</span>
+                </span>
+                <span class="dc-back">
+                  <span class="dc-bk">口径</span>
+                  <span class="dc-bp">中国汽车工业协会 2024 年汽车工业经济运行数据；占比为新能源销量 / 新车总销量。</span>
+                  <span class="dc-bk">能说明</span>
+                  <span class="dc-bp">新能源从示范产品进入大规模消费，市场接受度发生质变。</span>
+                  <span class="dc-bk">不能说明</span>
+                  <span class="dc-bp">技术全面领先，或每一家企业的盈利能力。</span>
+                </span>
+              </span>
+            </button>
+
+            <button class="dcard" type="button" data-card="3">
+              <span class="dc-inner">
+                <span class="dc-front">
+                  <span class="dc-k">03 · 出口结构</span>
+                  <span class="dc-v"><span data-count="585.9" data-dec="1">0</span><small>万辆</small></span>
+                  <span class="dc-sub">2024 年汽车出口</span>
+                  <span class="dc-cmp">其中新能源汽车出口 128.4 万辆</span>
+                  <span class="dc-flip">翻面看口径 ›</span>
+                </span>
+                <span class="dc-back">
+                  <span class="dc-bk">口径</span>
+                  <span class="dc-bp">中国汽车工业协会 2024 年出口数据；海关总署口径需另行区分，不混用。</span>
+                  <span class="dc-bk">能说明</span>
+                  <span class="dc-bp">出口规模扩大，产品进入更多海外市场。</span>
+                  <span class="dc-bk">不能说明</span>
+                  <span class="dc-bp">品牌力。海外售后、合规、本地化决定能不能长期站住。</span>
+                </span>
+              </span>
+            </button>
+
+            <button class="dcard" type="button" data-card="4">
+              <span class="dc-inner">
+                <span class="dc-front">
+                  <span class="dc-k">04 · 充电网络</span>
+                  <span class="dc-v"><span data-count="1281.8" data-dec="1">0</span><small>万台</small></span>
+                  <span class="dc-sub">截至 2024 年底，全国充电基础设施累计</span>
+                  <span class="dc-cmp">含公共与随车配建，口径见背面</span>
+                  <span class="dc-flip">翻面看口径 ›</span>
+                </span>
+                <span class="dc-back">
+                  <span class="dc-bk">口径</span>
+                  <span class="dc-bp">中国电动汽车充电基础设施促进联盟 2024 年年度数据；累计数量含公共与随车配建。</span>
+                  <span class="dc-bk">能说明</span>
+                  <span class="dc-bp">汽车产业依赖基础设施，不以单车为终点。</span>
+                  <span class="dc-bk">不能说明</span>
+                  <span class="dc-bp">使用效率。利用率、维护和电网协同才是体验。</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <p class="s-foot">数据：中国汽车工业协会、中国电动汽车充电基础设施促进联盟（2024）。正式展示前由 E 按官方最新口径复核。</p>
+      </section>
+
+      <!-- ================= P14 四个不等于 ================= -->
+      <section class="slide" id="p14" data-kind="page" data-p="P14" data-owner="A" data-act="第四幕" data-sec="80"
+        data-title="四个不等于" data-cue="A 说「但四个不等于必须同时讲」" data-next="逐条展开，停在「质量、盈利能力、全球治理」">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">A</span> 数据 · 解释</p>
+          <h2>四个不等于</h2>
+          <p class="dek">数据能证明规模和应用速度，不能自动证明质量、盈利能力和全球治理能力。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="neq-list" id="neqList">
+            <button class="neq-row" type="button" data-neq="1">
+              <span class="neq-left"><b>销量</b><span class="neq-sign">≠</span><b>利润</b></span>
+              <span class="neq-right"><i>要补的一课</i>价格竞争之下，规模要变成盈利能力和品牌溢价。</span>
+            </button>
+            <button class="neq-row" type="button" data-neq="2">
+              <span class="neq-left"><b>出口</b><span class="neq-sign">≠</span><b>品牌力</b></span>
+              <span class="neq-right"><i>要补的一课</i>海外售后、合规、本地化决定能不能长期站住。</span>
+            </button>
+            <button class="neq-row" type="button" data-neq="3">
+              <span class="neq-left"><b>新能源渗透率</b><span class="neq-sign">≠</span><b>技术全面领先</b></span>
+              <span class="neq-right"><i>要补的一课</i>核心芯片、工业软件、高端装备和基础材料仍需攻关。</span>
+            </button>
+            <button class="neq-row" type="button" data-neq="4">
+              <span class="neq-left"><b>充电桩数量</b><span class="neq-sign">≠</span><b>使用效率</b></span>
+              <span class="neq-right"><i>要补的一课</i>利用率、维护、支付与电网协同，才决定充电体验。</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="s-foot">这一页不是给成绩泼冷水，而是把成绩说完整。四项都要同时成立，规模才站得住。</p>
+      </section>
+
+      <!-- ================= P15 四种机制 ================= -->
+      <section class="slide" id="p15" data-kind="page" data-p="P15" data-owner="A" data-act="第四幕" data-sec="95"
+        data-title="四种机制" data-cue="A 说「为什么这套体系能够形成」" data-next="四个机制各对一处前面的证据；点开看反面">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">A</span> 解释 · 机制</p>
+          <h2>四种机制：这套体系为什么能形成</h2>
+          <p class="dek">每个机制都要回到前面出现过的一处证据。点开卡片，还能看到它的反面。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="mech-grid" id="mechGrid">
+            <button class="mech" type="button" data-mech="1">
+              <span class="m-k">机制 01</span>
+              <b>链主整合</b>
+              <span class="m-evi">证据 · P3–P5 工厂</span>
+              <span class="m-theory">系统观念；新型举国体制与市场机制协同</span>
+              <span class="m-back"><i>反面</i>链主过度压价会挤压供应商创新，供应链也可能过度集中。</span>
+            </button>
+            <button class="mech" type="button" data-mech="2">
+              <span class="m-k">机制 02</span>
+              <b>超大规模市场</b>
+              <span class="m-evi">证据 · P2 / P13 规模与结构</span>
+              <span class="m-theory">以人民为中心；超大规模市场优势</span>
+              <span class="m-back"><i>反面</i>只追规模会造成价格战和低水平重复建设。</span>
+            </button>
+            <button class="mech" type="button" data-mech="3">
+              <span class="m-k">机制 03</span>
+              <b>基础设施与政策连续性</b>
+              <span class="m-evi">证据 · P13 充电网络</span>
+              <span class="m-theory">有效市场与有为政府；统筹发展和安全</span>
+              <span class="m-back"><i>反面</i>重建设轻运营会降低效率，公共资源也要接受成本约束。</span>
+            </button>
+            <button class="mech" type="button" data-mech="4">
+              <span class="m-k">机制 04</span>
+              <b>充分竞争与开放供应链</b>
+              <span class="m-evi">证据 · P6–P8 多级供应</span>
+              <span class="m-theory">创新、开放；高质量发展</span>
+              <span class="m-back"><i>反面</i>开放不等于没有风险，关键环节仍需自主可控和备份能力。</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="s-foot">四个机制不是四个口号。每个机制都对应一个已经发生的现场，也各自带着反作用力。</p>
+      </section>
+
+      <!-- ================= P16 历史坐标 ================= -->
+      <section class="slide" id="p16" data-kind="page" data-p="P16" data-owner="E" data-act="第四幕" data-sec="30"
+        data-title="历史坐标回收" data-cue="E 说「最后回收三个时间点」" data-next="三点回扣新时代的历史方位，交回 A">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">E</span> 历史坐标 · 回收</p>
+          <h2>三个坐标，一次跃迁</h2>
+          <p class="dek">从跟跑到并跑，再到体系化。真正改变的不是曲线斜率，是组织方式。</p>
+        </div>
+
+        <div class="s-body p15-body">
+          <div class="hist" aria-label="三个历史节点">
+            <div class="hist-col hist-col--1">
+              <p class="hist-y">2014</p>
+              <div class="hist-bar" style="--h:140px"></div>
+              <p class="hist-l">跟跑</p>
+              <p class="hist-d">年产销约 2370 万辆，新能源起步。</p>
+            </div>
+            <div class="hist-col hist-col--2">
+              <p class="hist-y">2020</p>
+              <div class="hist-bar" style="--h:230px"></div>
+              <p class="hist-l">转段</p>
+              <p class="hist-d">产业规划发布，进入市场化阶段。</p>
+            </div>
+            <div class="hist-col hist-col--3">
+              <p class="hist-y">2024</p>
+              <div class="hist-bar" style="--h:350px"></div>
+              <p class="hist-l">体系化</p>
+              <p class="hist-d">产销超 3100 万辆，新能源占 40.9%。</p>
+            </div>
+            <div class="hist-next">
+              <p class="hn-k">下一个坐标</p>
+              <p class="hn-v">从「造得多」<br>到「造得强」</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="s-foot">时间点的选取服务于解释，不代替完整产业史。2014、2020、2024 三个节点均有公开政策与统计依据。</p>
+      </section>
+
+      <!-- ================= 第五幕 ================= -->
+      <section class="slide slide--act" id="act5" data-kind="act" data-p="转场" data-owner="A" data-act="第五幕" data-sec="10"
+        data-title="第五幕 · 追问" data-cue="A 说「成就报道也要有问题意识」" data-next="切 P17，主动讲短板">
+        <div class="act-body">
+          <p class="act-no" aria-hidden="true">05</p>
+          <p class="kicker"><span class="owner">A</span> 承上启下 · 约 10 秒</p>
+          <h2 class="act-title">还差什么</h2>
+          <p class="act-quote">把成就讲完整，也要把短板讲清楚。<br>规模领先，不等于全面领先。</p>
+          <p class="act-sub">接下来　A ｜ 短板 · 人 ｜ P17–P19 ｜ 约 4 分 25 秒</p>
+        </div>
+      </section>
+
+      <!-- ================= P17 短板 ================= -->
+      <section class="slide" id="p17" data-kind="page" data-p="P17" data-owner="A" data-act="第五幕" data-sec="115"
+        data-title="短板与风险" data-cue="A 说「成就报道也要有问题意识」" data-next="三张卡逐一展开，停在「从规模领先到质量、品牌、标准」">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">A</span> 反思 · 短板</p>
+          <h2>还差什么？</h2>
+          <p class="dek">短板不是附加题，而是深度报道的一部分。能造整车，不代表每一个关键工具都已经完全掌握。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="risk-grid">
+            <article class="risk">
+              <p class="risk-no">01</p>
+              <h3>关键技术</h3>
+              <p class="risk-q">「我们能造整车，不代表每一个关键工具都已经完全掌握。」</p>
+              <ul>
+                <li>部分汽车芯片仍依赖外部供应</li>
+                <li>工业软件、高端装备、基础材料存在单点依赖</li>
+                <li>单点突破不等于全链自主</li>
+              </ul>
+            </article>
+            <article class="risk">
+              <p class="risk-no">02</p>
+              <h3>质量与治理</h3>
+              <p class="risk-q">「AI 越强，越需要明确边界。」</p>
+              <ul>
+                <li>智能化迭代快，安全验证要同步跟上</li>
+                <li>数据治理、召回机制、责任划分仍在补</li>
+                <li>辅助驾驶不是完全自动驾驶</li>
+              </ul>
+            </article>
+            <article class="risk">
+              <p class="risk-no">03</p>
+              <h3>产业韧性</h3>
+              <p class="risk-q">「从规模领先走向质量、品牌、标准和全球服务，还有一段路。」</p>
+              <ul>
+                <li>价格竞争压缩利润与供应商创新空间</li>
+                <li>电池回收、海外合规、售后网络待补</li>
+                <li>供应链集中度带来新的脆弱性</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <p class="s-foot">讲短板不是否定成就。把风险说出来，才说明这套体系有能力继续修正自己。</p>
+      </section>
+
+      <!-- ================= P18 人民与绿色 ================= -->
+      <section class="slide" id="p18" data-kind="page" data-p="P18" data-owner="A" data-act="第五幕" data-sec="95"
+        data-title="人民与绿色" data-cue="A 说「产量之外，还要看生活成本」" data-next="三本账依次展开，落在全生命周期">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">A</span> 落点 · 人</p>
+          <h2>一本账，三个读法</h2>
+          <p class="dek">产量之外，还要看一个家庭的使用成本、一座城市的空间与电网、一个国家的就业与标准。</p>
+        </div>
+
+        <div class="s-body">
+          <div class="ledgers">
+            <article class="ledger">
+              <p class="ld-k">家庭账</p>
+              <dl>
+                <dt>得到</dt><dd>出行更便利，智能化降低驾驶负担，充电成本通常低于加油。</dd>
+                <dt>付出</dt><dd>购车、保险、维修、充电时间、数据与隐私成本。</dd>
+                <dt>待补</dt><dd>保值率、售后透明度、老旧小区充电条件。</dd>
+              </dl>
+            </article>
+            <article class="ledger">
+              <p class="ld-k">城市账</p>
+              <dl>
+                <dt>得到</dt><dd>尾气排放下降，公交与物流电动化，产业与就业集聚。</dd>
+                <dt>付出</dt><dd>道路与停车空间、配电网改造、电池回收与安全。</dd>
+                <dt>待补</dt><dd>充电桩利用率、维护责任、峰谷电价与电网协同。</dd>
+              </dl>
+            </article>
+            <article class="ledger">
+              <p class="ld-k">国家账</p>
+              <dl>
+                <dt>得到</dt><dd>高技能岗位、出口结构升级、标准与产业链话语权。</dd>
+                <dt>付出</dt><dd>关键环节的自主攻关、海外合规与本地化投入。</dd>
+                <dt>待补</dt><dd>核心芯片、工业软件、全球售后与循环利用体系。</dd>
+              </dl>
+            </article>
+          </div>
+          <p class="green-band"><b>绿色转型也要算全生命周期。</b>电动车减少尾气，但电力结构、材料来源、电池回收决定它到底有多低碳。<span>「电动」不等于「全生命周期低碳」。</span></p>
+        </div>
+
+        <p class="s-foot">人民不是结尾才出现的一句口号。真实道路、家庭出行、商业运输和公共充电需求，是产品继续迭代的反馈来源。</p>
+      </section>
+
+      <!-- ================= P19 青年与结尾 ================= -->
+      <section class="slide slide--closing" id="p19" data-kind="page" data-p="P19" data-owner="A" data-act="第五幕" data-sec="55"
+        data-title="青年与结尾" data-cue="A 说「感谢收看本期《中国现场》」" data-next="音乐起，全组谢幕；可按 R 重播发车动画">
+        <div class="s-head">
+          <p class="kicker"><span class="owner">A</span> 结尾 · 青年</p>
+          <h2>下一阶段，从「造得多」到「造得强」</h2>
+        </div>
+
+        <div class="s-body close-body">
+          <div class="shifts">
+            <p class="shift"><span>01</span><b>产品出口</b><i>→</i><b>品牌、标准与服务出海</b></p>
+            <p class="shift"><span>02</span><b>单点突破</b><i>→</i><b>全链自主与开放合作</b></p>
+            <p class="shift"><span>03</span><b>规模领先</b><i>→</i><b>质量、盈利与全球治理</b></p>
+            <p class="shift"><span>04</span><b>更智能</b><i>→</i><b>更安全、更省、更可持续</b></p>
+            <div class="doors">
+              <p class="doors-k">你从哪个门上车？</p>
+              <div class="door-chips">
+                <span>材料</span><span>机械</span><span>电子</span><span>计算机</span><span>软件</span><span>经管</span><span>法学</span><span>新闻传播</span><span>环境</span>
+              </div>
+            </div>
+
+            <div class="takeaways">
+              <p class="tk-k">带走三个问题</p>
+              <p><b>下线</b>一辆车下线，要多少座城市同时开工？</p>
+              <p><b>断供</b>一次停线，整条链能撑几天？</p>
+              <p><b>路权</b>一次优化，谁的时间被让渡？</p>
+            </div>
+          </div>
+
+          <div class="depart" id="depart">
+            <p class="dep-k">谢幕 · 五个人，一辆车</p>
+            <div class="depart-stage">
+              <div class="depart-car">
+                <svg viewBox="0 0 320 96" aria-hidden="true"><use href="#car-side"/></svg>
+                <span class="seat" style="--s:1"><b>A</b><i>主播</i></span>
+                <span class="seat" style="--s:2"><b>B</b><i>工厂</i></span>
+                <span class="seat" style="--s:3"><b>C</b><i>AI</i></span>
+                <span class="seat" style="--s:4"><b>D</b><i>链</i></span>
+                <span class="seat" style="--s:5"><b>E</b><i>数据</i></span>
+              </div>
+              <div class="depart-road" aria-hidden="true"></div>
+            </div>
+            <button class="ghost-btn ghost-btn--sm" id="btnDepart" type="button">重播发车</button>
+          </div>
+        </div>
+
+        <blockquote class="final-quote">
+          一辆车装不下一个国家，但它能让我们看见，<br>
+          <em>一个国家怎样把材料、技术、劳动、市场和制度组织到一起。</em>
+        </blockquote>
+        <p class="s-foot s-foot--thanks">感谢收看本期《中国现场》　·　新时代 · 新体系 · 新坐标</p>
+      </section>
+
+    </main>
+
+    <!-- ============ 进度轨 ============ -->
+    <nav class="rail" id="rail" aria-label="节目进度">
+      <div class="rail-top">
+        <button class="rail-link" id="btnSources" type="button">来源与口径 <kbd>S</kbd></button>
+      </div>
+      <div class="rail-bar" id="railBar"></div>
+    </nav>
+
+
+  </div><!-- /stage -->
+
+  <!-- ============ 目录 / 导播台 ============ -->
+  <div class="overlay" id="rundown" hidden>
+    <div class="overlay-panel overlay-panel--rundown" role="dialog" aria-modal="true" aria-label="目录与导播台">
+      <header class="ov-head">
+        <div>
+          <p class="ov-kicker">RUNDOWN · 导播台</p>
+          <h3>《一辆车，如何装下一个国家的制造业？》</h3>
+          <p class="ov-sub">20 分钟 · 五位成员 · A 主播 / B 工厂 / C AI / D 链 / E 数据</p>
+        </div>
+        <div class="ov-tools">
+          <div class="timer">
+            <span class="timer-k">全场计时</span>
+            <span class="timer-v" id="timerValue">20:00</span>
+          </div>
+          <button class="solid-btn" id="btnTimer" type="button">开始计时</button>
+          <button class="ghost-btn ghost-btn--sm" id="btnTimerReset" type="button">归零</button>
+          <button class="close-btn" id="btnCloseRundown" type="button" aria-label="关闭">×</button>
+        </div>
+      </header>
+      <div class="ov-tabs" role="tablist">
+        <button class="ov-tab is-on" data-tab="list" type="button">目录</button>
+        <button class="ov-tab" data-tab="sources" type="button">来源与口径</button>
+        <button class="ov-tab" data-tab="help" type="button">操作与验收</button>
+      </div>
+
+      <div class="ov-body">
+        <div class="ov-pane is-on" data-pane="list">
+          <div class="rundown-scroll" id="rundownList"></div>
+          <aside class="cue-card">
+            <p class="cue-k">当前</p>
+            <p class="cue-p" id="cuePage">P1</p>
+            <p class="cue-t" id="cueTitle">APEC 冷开场</p>
+            <dl class="cue-dl">
+              <dt>负责人</dt><dd id="cueOwner">A</dd>
+              <dt>目标时长</dt><dd id="cueSec">45 秒</dd>
+              <dt>触发句</dt><dd id="cueLine">—</dd>
+              <dt>下一步</dt><dd id="cueNext">—</dd>
+            </dl>
+            <p class="cue-note">按 <kbd>O</kbd> 或 <kbd>Esc</kbd> 关闭。点目录可跳页；正式放映时只由 A 操作。</p>
+          </aside>
+        </div>
+
+        <div class="ov-pane" data-pane="sources">
+          <div class="src-grid">
+            <article class="src">
+              <p class="src-k">数据卡 1 · 十年产销量</p>
+              <p>2014 年产量 <b>2372.2</b> 万辆、销量 <b>2349.1</b> 万辆；2024 年产量 <b>3128.2</b> 万辆、销量 <b>3143.6</b> 万辆。</p>
+              <p class="src-from">来源：中国汽车工业协会年度统计与 2025 年 1 月信息发布。</p>
+            </article>
+            <article class="src">
+              <p class="src-k">数据卡 2 · 新能源结构</p>
+              <p>2024 年新能源汽车销量 <b>1286.6</b> 万辆，占新车销量 <b>40.9%</b>。</p>
+              <p class="src-from">来源：中国汽车工业协会 2024 年汽车工业经济运行数据。</p>
+            </article>
+            <article class="src">
+              <p class="src-k">数据卡 3 · 出口结构</p>
+              <p>2024 年汽车出口 <b>585.9</b> 万辆，其中新能源汽车出口 <b>128.4</b> 万辆。</p>
+              <p class="src-from">来源：中国汽车工业协会 2024 年出口数据；海关总署口径需另行区分。</p>
+            </article>
+            <article class="src">
+              <p class="src-k">数据卡 4 · 充电网络</p>
+              <p>截至 2024 年底，全国充电基础设施累计 <b>1281.8</b> 万台。</p>
+              <p class="src-from">来源：中国电动汽车充电基础设施促进联盟 2024 年年度数据。</p>
+            </article>
+            <article class="src src--wide">
+              <p class="src-k">使用纪律</p>
+              <p>同一页只用同一口径；产量、销量、出口与充电设施不能混成一个总数。页面上的四个「不等于」，是这些数据必须带上的解释边界。</p>
+              <p class="src-from">正式展示前，由 E 按官方最新口径复核一次；如数字更新，页面与本面板同时改。</p>
+            </article>
+            <article class="src src--wide">
+              <p class="src-k">视频与音乐</p>
+              <p>封面为程序生成的循环车行动画，不再接入 V1。V2 工厂、V3 AI、V4 未来蒙太奇与 M1–M3 均未打包；需要时可用独立播放器或嵌入 PPT，保证断网可放。</p>
+              <p class="src-from">素材命名见 <code>README.md</code>。视频失败时自动退回封面，不出现黑屏。</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="ov-pane" data-pane="help">
+          <div class="help-grid">
+            <section>
+              <h4>键盘</h4>
+              <ul class="keys">
+                <li><kbd>→</kbd> / <kbd>Space</kbd> 下一页</li>
+                <li><kbd>←</kbd> 上一页</li>
+                <li><kbd>F</kbd> 全屏　<kbd>M</kbd> 静音</li>
+                <li><kbd>O</kbd> 目录　<kbd>S</kbd> 来源</li>
+                <li><kbd>1</kbd>–<kbd>7</kbd> 拆系统　<kbd>1</kbd>–<kbd>5</kbd> 切能力层</li>
+                <li><kbd>Home</kbd> / <kbd>End</kbd> 首尾页</li>
+                <li><kbd>Esc</kbd> 关闭浮层</li>
+              </ul>
+            </section>
+            <section>
+              <h4>现场</h4>
+              <ul>
+                <li>设计基准 1920×1080，等比缩放，1366×768 无溢出。</li>
+                <li>全部素材本地化；断网可打开，刷新回到 P1。</li>
+                <li>正式放映隐藏鼠标，4 秒无操作自动收起台标。</li>
+                <li>地址加 <code>#p3</code> 可直接跳到某页做检查；翻页后自动清除。</li>
+              </ul>
+            </section>
+            <section>
+              <h4>这份页面怎么来的</h4>
+              <ul>
+                <li>内容主线与 P1–P19 编号，来自《中国汽车产业_体系化跃迁_展示框架》。</li>
+                <li>舞台规范（16:9、色板、字号、键盘、离线）沿用《Demo 任务书》。</li>
+                <li>Demo 只要求做 W1；这次把 P1–P19 全部做成可放映页面，并把拆解、流水线与路网沙盘做成可操作的道具。</li>
+              </ul>
+            </section>
+            <section>
+              <h4>开演前 60 秒</h4>
+              <ul>
+                <li>按 <kbd>F</kbd> 全屏；确认投影为 16:9。</li>
+                <li>在目录里点「开始计时」。</li>
+                <li>P1 车行动画自动循环；点击空白处或滚轮切到 P2。</li>
+                <li>断网彩排一次；如用 V2–V4，准备独立播放器备份。</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="wave-field.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
