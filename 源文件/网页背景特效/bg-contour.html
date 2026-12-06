@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>等高线地形 · 背景</title>
+<style>
+  /* ── 亮度体系 ───────────────────────────────
+     四层一起决定"整体有多亮"，比例固定，别单独动其中一层：
+       底板   1.00   #131f35
+       角光   0.30   （左上靛蓝 / 右下珊瑚）
+       暗角   0.30   （圆心偏左上，所以右下最深）
+       线     0.72 / 0.96
+     想整体再亮/再暗，四层同乘一个系数；只改底板会被暗角吃掉。
+     ─────────────────────────────────────────── */
+  :root{
+    --bg:#131f35;
+    --ink:#e9ecf5;
+    --ink-2:#8d94a6;
+    --ink-3:#5a6172;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    /* 双色调的地基：左上靛蓝、右下珊瑚，只有两色 */
+    background:
+      radial-gradient(120% 95% at 16% -8%, rgba(77,99,200,.30), transparent 60%),
+      radial-gradient(130% 100% at 88% 106%, rgba(224,122,95,.24), transparent 62%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",
+      "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  #terrain{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:0; display:block;
+  }
+
+  /* 暗角：中心刻意偏向左上，所以右下角落得最深。
+     这比单独给右下角加一层黑要自然——暗角本来就是一笔，不该拆成两笔。 */
+  .vignette{
+    position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(130% 100% at 40% 36%,
+      transparent 36%, rgba(19,31,53,.30) 76%, var(--bg) 100%);
+  }
+  /* 右下角只留一点余温，不再当主光源 */
+  .dusk{
+    position:fixed; inset:0; z-index:1; pointer-events:none;
+    mix-blend-mode:screen;
+    background:
+      radial-gradient(58% 52% at 88% 96%, rgba(224,122,95,.16), transparent 72%);
+  }
+  /* 颗粒：去掉数码感 */
+  .grain{
+    position:fixed; inset:0; z-index:2; pointer-events:none;
+    opacity:.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  }
+
+  main{ position:relative; z-index:3; }
+  .hero{
+    min-height:100svh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding:0 24px;
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:.34em; color:var(--ink-3);
+    text-transform:uppercase; margin-bottom:22px;
+  }
+  h1{
+    margin:0; font-size:clamp(34px,5.2vw,62px); font-weight:600;
+    letter-spacing:-.03em; line-height:1.06;
+    background:linear-gradient(180deg,#fff 34%, #a8b2cc 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lede{
+    margin:24px auto 0; max-width:40ch; font-size:15px; line-height:1.8; color:var(--ink-2);
+  }
+  .meta{
+    margin-top:34px; display:flex; gap:26px; flex-wrap:wrap; justify-content:center;
+    font-size:11px; letter-spacing:.16em; color:var(--ink-3);
+    font-variant-numeric:tabular-nums;
+  }
+  .meta b{ color:var(--ink-2); font-weight:500; }
+
+  .card{
+    width:min(660px, calc(100% - 48px)); margin:0 auto 16vh;
+    padding:34px 36px; border-radius:20px;
+    background:rgba(14,22,38,.66);
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(14px) saturate(1.1);
+    box-shadow:0 30px 80px -40px rgba(0,0,0,.9);
+  }
+  .card h2{ margin:0 0 16px; font-size:18px; font-weight:600; letter-spacing:-.01em; }
+  .card p{ margin:0 0 12px; font-size:13.5px; line-height:1.9; color:var(--ink-2); }
+  .card p:last-child{ margin-bottom:0; }
+  .card b{ color:var(--ink); font-weight:600; }
+
+  @media (prefers-reduced-motion: reduce){ }
+  @media (max-width:760px){
+    .card{ padding:26px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="terrain"></canvas>
+<div class="vignette"></div>
+<div class="dusk"></div>
+<div class="grain"></div>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Background · Contour</div>
+    <h1>把海拔画成线</h1>
+    <p class="lede">一张假的地形图。等高距固定，每五条加粗一条，海拔以每秒 0.09 个等高距持续上涨，十一秒扫过一轮。颜色是一条靛蓝到珊瑚的渐变，灌在线上。</p>
+    <div class="meta">
+      <span>等高距 <b>0.067</b></span>
+      <span>层数 <b>15</b></span>
+      <span>色相 <b>2</b></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>让它像地图而不是装饰，只有三条规则</h2>
+    <p><b>一、等高距必须固定。</b>所有线之间代表同一个高度差，所以山陡的地方线密、平缓的地方线疏——这个密度差就是"地形"的全部信息。等高距一乱，画面立刻变成装饰画。</p>
+    <p><b>二、每五条加粗一条。</b>真实地图上叫计曲线，用来快速读数。它给了画面一个视觉节拍：五细一粗，重复出现，人眼会把它读成"有制度的图"。</p>
+    <p><b>三、地形由高度决定，不由随机数决定。</b>这里是域扭曲的 fbm：先用一层噪声算出偏移量，再把坐标推着走一段，所以会出现山脊线和河谷——不是均匀的疙瘩。</p>
+    <p><b>四、颜色不是画上去的，是灌进去的。</b>所有线先按纯白描一遍，再用 <code>source-in</code> 把一条对角渐变填进这些像素。所以每条线经过渐变带时自己变色，而线与线之间不会突然跳色。</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('terrain');
+  const ctx = canvas.getContext('2d');
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOBILE = window.innerWidth < 760;
+
+  const CFG = {
+    step: MOBILE ? 14 : 10,        // 采样网格边长（px）
+    levels: MOBILE ? 11 : 15,      // 屏幕上同时存在的等高线条数
+    scale: MOBILE ? 280 : 350,     // 地形特征尺度（px）：越小 = 视角越大 = 山越小越多
+    drift: MOBILE ? 0.06 : 0.09,   // 每秒上涨的等高距数（约 11 秒扫完一轮）
+    bold: 5,                       // 每几条加粗
+    blur: 2,                       // 高度场平滑次数，把尖点磨成弧
+    fps: 30,                       // 几何重建频率
+  };
+
+  let W = 0, H = 0, DPR = 1;
+  let gw = 0, gh = 0;              // 网格列/行数
+  let field = null;                // 高度场（Float32Array）
+  let cMin = null, cMax = null;    // 每个格子的极值，用来快速跳过无关格子
+  let hMin = 0, hMax = 1;
+
+  /* ── 噪声 ─────────────────────────────────── */
+  function hash(i, j) {
+    let n = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+  function noise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf);
+    const v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi);
+    const c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  }
+  // 两阶就够：阶数越多，等高线上越容易出现细小的尖齿
+  function fbm(x, y) {
+    return 0.65 * noise(x, y)
+         + 0.35 * noise(x * 2.03 + 11.3, y * 2.03 + 7.7);
+  }
+
+  // 域扭曲：偏移量控制在 1.7 以内。超过 2.5 地形会自己折叠出尖角，
+  // 那才是"锐角"的真正来源——不是网格不够细。
+  function height(x, y) {
+    const f = 1 / CFG.scale;
+    const qx = fbm(x * f, y * f);
+    const qy = fbm(x * f + 5.2, y * f + 1.3);
+    return fbm(x * f + 1.7 * qx, y * f + 1.7 * qy);
+  }
+
+  /* ── 构建高度场（只做一次） ───────────────── */
+  // 3×3 平滑：中心 4、正交 1、对角 0.5，权重和为 10
+  function blurInto(src, dst, w, h) {
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        const k = j * w + i;
+        const xl = i > 0 ? -1 : 0, xr = i < w - 1 ? 1 : 0;
+        const yu = j > 0 ? -w : 0, yd = j < h - 1 ? w : 0;
+        dst[k] = (
+          src[k] * 4 +
+          src[k + xl] + src[k + xr] + src[k + yu] + src[k + yd] +
+          (src[k + xl + yu] + src[k + xr + yu] + src[k + xl + yd] + src[k + xr + yd]) * 0.5
+        ) / 10;
+      }
+    }
+  }
+
+  function buildField() {
+    gw = Math.ceil(W / CFG.step) + 1;
+    gh = Math.ceil(H / CFG.step) + 1;
+    field = new Float32Array(gw * gh);
+
+    for (let j = 0; j < gh; j++) {
+      for (let i = 0; i < gw; i++) {
+        field[j * gw + i] = height(i * CFG.step, j * CFG.step);
+      }
+    }
+
+    // 平滑两遍：这一步是"要弧度不要锐角"的关键，
+    // 比把网格调细便宜得多，而且真的能去掉尖点。
+    const tmp = new Float32Array(field.length);
+    for (let p = 0; p < CFG.blur; p++) {
+      blurInto(field, tmp, gw, gh);
+      field.set(tmp);
+    }
+
+    let lo = Infinity, hi = -Infinity;
+    for (let k = 0; k < field.length; k++) {
+      if (field[k] < lo) lo = field[k];
+      if (field[k] > hi) hi = field[k];
+    }
+    const span = hi - lo || 1;
+    for (let k = 0; k < field.length; k++) field[k] = (field[k] - lo) / span;
+    hMin = 0; hMax = 1;
+
+    // 预计算每个格子的极值：等高线抽取时先用它筛一遍，
+    // 比每次现算 4 个角便宜一半，层数多的时候差别很明显。
+    const cw = gw - 1, chh = gh - 1;
+    cMin = new Float32Array(cw * chh);
+    cMax = new Float32Array(cw * chh);
+    for (let j = 0; j < chh; j++) {
+      for (let i = 0; i < cw; i++) {
+        const row = j * gw + i;
+        const va = field[row], vb = field[row + 1];
+        const vc = field[row + gw + 1], vd = field[row + gw];
+        let mn = va, mx = va;
+        if (vb < mn) mn = vb; if (vb > mx) mx = vb;
+        if (vc < mn) mn = vc; if (vc > mx) mx = vc;
+        if (vd < mn) mn = vd; if (vd > mx) mx = vd;
+        cMin[j * cw + i] = mn;
+        cMax[j * cw + i] = mx;
+      }
+    }
+  }
+
+  /* ── 等高线抽取（marching squares） ───────── */
+  // 每个格子找出四条边上的交点，按边序（上→右→下→左）收集再连接。
+  // 两个交点连一段，四个交点是鞍点，连两段。
+  function trace(level, path) {
+    const s = CFG.step;
+    const f = field, G = gw;
+    const px = [0, 0, 0, 0], py = [0, 0, 0, 0];
+    let any = false;
+
+    for (let j = 0; j < gh - 1; j++) {
+      const row = j * G;
+      const y0 = j * s, y1 = y0 + s;
+      for (let i = 0; i < G - 1; i++) {
+        // 先用预计算的格子极值筛一遍，绝大多数格子在这一步就被跳过
+        const ci = j * (G - 1) + i;
+        if (level < cMin[ci] || level > cMax[ci]) continue;
+
+        const va = f[row + i];
+        const vb = f[row + i + 1];
+        const vc = f[row + G + i + 1];
+        const vd = f[row + G + i];
+        const x0 = i * s, x1 = x0 + s;
+
+        let n = 0;
+
+        if ((va < level) !== (vb < level)) {                 // 上边
+          px[n] = x0 + (x1 - x0) * (level - va) / (vb - va); py[n] = y0; n++;
+        }
+        if ((vb < level) !== (vc < level)) {                 // 右边
+          px[n] = x1; py[n] = y0 + (y1 - y0) * (level - vb) / (vc - vb); n++;
+        }
+        if ((vd < level) !== (vc < level)) {                 // 下边
+          px[n] = x0 + (x1 - x0) * (level - vd) / (vc - vd); py[n] = y1; n++;
+        }
+        if ((va < level) !== (vd < level)) {                 // 左边
+          px[n] = x0; py[n] = y0 + (y1 - y0) * (level - va) / (vd - va); n++;
+        }
+
+        if (n === 2) {
+          path.moveTo(px[0], py[0]); path.lineTo(px[1], py[1]);
+          any = true;
+        } else if (n === 4) {
+          path.moveTo(px[0], py[0]); path.lineTo(px[1], py[1]);
+          path.moveTo(px[2], py[2]); path.lineTo(px[3], py[3]);
+          any = true;
+        }
+      }
+    }
+    return any;
+  }
+
+  /* ── 尺寸 ─────────────────────────────────── */
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildField();
+  }
+
+  /* ── 绘制 ─────────────────────────────────── */
+  // 双色调：整幅只有「靛蓝 → 珊瑚」两个色相。
+  // 做法不是逐条线上色，而是先用纯白描出所有等高线，
+  // 再用 source-in 把一条贯穿全屏的渐变灌进线条里——
+  // 每条线经过渐变带时自然变色，线之间也不会出现"标重点"式的跳色。
+  const COLD = [77, 99, 200];    // 靛蓝
+  const WARM = [224, 122, 95];   // 珊瑚
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+
+    // 海拔整体上涨：用绝对等高线序号 k 定位，线条从底部进入、顶部退出，
+    // 不会在循环边界处跳一下（这是"海拔漂移"最容易做错的地方）
+    const drift = REDUCED ? 0.35 : t * CFG.drift;
+    const step = (hMax - hMin) / CFG.levels;
+    const kLo = Math.floor(-drift) - 1;
+    const kHi = Math.ceil(CFG.levels - drift) + 1;
+
+    for (let k = kLo; k <= kHi; k++) {
+      const level = hMin + (k + drift) * step;
+      if (level <= hMin + 0.004 || level >= hMax - 0.004) continue;
+
+      const path = new Path2D();
+      if (!trace(level, path)) continue;
+
+      // 这里只区分粗细与透明度，颜色留给最后那一次渐变
+      const isBold = (((k % CFG.bold) + CFG.bold) % CFG.bold) === 0;
+
+      ctx.strokeStyle = isBold ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = isBold ? 1.5 : 0.7;
+      ctx.stroke(path);
+    }
+
+    // 渐变方向刻意和底色错开：底是左上靛蓝、右下珊瑚，
+    // 线就是左上珊瑚、右下靛蓝——交叉开才有对比，否则线会溶进底色。
+    ctx.globalCompositeOperation = 'source-in';
+    const grad = ctx.createLinearGradient(-W * 0.05, -H * 0.15, W * 1.05, H * 1.15);
+    grad.addColorStop(0, 'rgb(' + WARM[0] + ',' + WARM[1] + ',' + WARM[2] + ')');
+    grad.addColorStop(1, 'rgb(' + COLD[0] + ',' + COLD[1] + ',' + COLD[2] + ')');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ── 循环 ─────────────────────────────────── */
+  let t0 = performance.now();
+  let raf = 0;
+  let lastDraw = 0;
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    // 海拔漂移已经加快了，重建频率跟着提到 30fps，否则会看到线在"跳格"
+    if (now - lastDraw < 1000 / CFG.fps) return;
+    lastDraw = now;
+    draw((now - t0) / 1000);
+  }
+
+  resize();
+  raf = requestAnimationFrame(frame);
+
+  let rz = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rz);
+    rz = setTimeout(() => { resize(); draw(0); }, 150);
+  });
+})();
+</script>
+</body>
+</html>

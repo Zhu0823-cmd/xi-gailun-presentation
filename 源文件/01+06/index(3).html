@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雄安智慧交通｜五页展示</title>
+<style>
+  :root{
+    --u: min(calc(100vw / 1920), calc(100vh / 1080));
+    --ink:#F4F7FA;
+    --ink2:#B6C4D2;
+    --ink3:#7C8C9C;
+    --gold:#E6B45E;
+    --cyan:#63CBE8;
+    --green:#6FC98F;
+    --deep:#080C11;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;background:var(--deep);overflow:hidden;}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);-webkit-font-smoothing:antialiased;
+  }
+  .stage{
+    position:relative;overflow:hidden;
+    width:calc(var(--u) * 1920);height:calc(var(--u) * 1080);
+    background:var(--deep);
+  }
+  /* 全站暗角 */
+  .stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:60;
+    background:
+      radial-gradient(150% 110% at 50% -10%, rgba(255,255,255,.05), rgba(255,255,255,0) 46%),
+      radial-gradient(120% 120% at 50% 108%, rgba(0,0,0,.40), rgba(0,0,0,0) 62%),
+      linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.18));
+  }
+
+  .page{
+    position:absolute;inset:0;opacity:0;pointer-events:none;
+    transition:opacity .6s ease;
+  }
+  .page.active{opacity:1;pointer-events:auto;}
+
+  .bg{position:absolute;inset:0;overflow:hidden;}
+  .bg img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    transform:scale(1.02);
+  }
+  .page.active .bg img{animation:kb 26s ease-in-out infinite alternate;}
+  @keyframes kb{
+    from{transform:scale(1.02) translate3d(0,0,0);}
+    to{transform:scale(1.13) translate3d(-1.2%,-1%,0);}
+  }
+
+  /* ============ P1 标题 ============ */
+  #p1 .bg img{filter:saturate(1.04) contrast(1.05) brightness(1.04);}
+  #p1 .veil{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(68% 60% at 26% 40%, rgba(6,11,17,.90) 0%, rgba(6,11,17,.80) 40%, rgba(6,11,17,.52) 62%, rgba(6,11,17,.16) 82%, rgba(6,11,17,0) 92%),
+      linear-gradient(180deg, rgba(6,9,13,.34) 0%, rgba(6,9,13,.10) 20%, rgba(6,9,13,.02) 58%, rgba(6,9,13,.40) 100%),
+      linear-gradient(100deg, rgba(6,9,13,.30) 0%, rgba(6,9,13,.08) 34%, rgba(6,9,13,0) 58%);
+  }
+  .bp{
+    position:absolute;inset:0;pointer-events:none;opacity:.22;
+    background-image:
+      linear-gradient(90deg, rgba(150,200,235,.13) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(150,200,235,.09) 1px, transparent 1px);
+    background-size:calc(var(--u) * 120) calc(var(--u) * 120);
+    -webkit-mask-image:radial-gradient(60% 58% at 24% 36%, #000 0%, rgba(0,0,0,.4) 55%, transparent 80%);
+    mask-image:radial-gradient(60% 58% at 24% 36%, #000 0%, rgba(0,0,0,.4) 55%, transparent 80%);
+  }
+  .hero{
+    position:absolute;left:calc(var(--u) * 128);top:calc(var(--u) * 246);
+    padding-left:calc(var(--u) * 46);
+    display:flex;flex-direction:column;gap:calc(var(--u) * 8);
+  }
+  .hero::before{
+    content:"";position:absolute;left:0;top:calc(var(--u) * 14);bottom:calc(var(--u) * 14);
+    width:calc(var(--u) * 3);
+    background:linear-gradient(180deg, rgba(230,180,94,0), rgba(230,180,94,.95) 30%, rgba(230,180,94,.95) 70%, rgba(230,180,94,0));
+    opacity:0;transition:opacity 1.2s ease .5s;
+  }
+  .page.active .hero::before{opacity:.95;}
+  .hero .ln{
+    display:block;
+    font-size:calc(var(--u) * 106);
+    line-height:1.24;
+    font-weight:800;
+    letter-spacing:.015em;
+    text-shadow:0 calc(var(--u) * 10) calc(var(--u) * 40) rgba(0,0,0,.55);
+    opacity:0;transform:translateY(calc(var(--u) * 34));
+    transition:opacity 1s ease, transform 1s cubic-bezier(.2,.7,.3,1);
+  }
+  .page.active .hero .ln:nth-child(1){opacity:1;transform:none;transition-delay:.35s;}
+  .page.active .hero .ln:nth-child(2){opacity:1;transform:none;transition-delay:.62s;}
+  .hero .ln b{
+    font-weight:800;color:#FFFFFF;
+    text-shadow:0 calc(var(--u) * 4) calc(var(--u) * 26) rgba(0,0,0,.72);
+  }
+  /* 光带扫过 */
+  .sweep{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(100deg, transparent 38%, rgba(160,215,255,.10) 48%, rgba(160,215,255,.02) 53%, transparent 60%);
+    transform:translateX(-60%);
+  }
+  .page.active .sweep{animation:sweep 9s ease-in-out 1.6s infinite;}
+  @keyframes sweep{
+    0%{transform:translateX(-60%);}
+    55%,100%{transform:translateX(60%);}
+  }
+
+  /* ============ 通用区块 ============ */
+  .eyebrow{
+    display:flex;align-items:center;gap:calc(var(--u) * 14);
+    font-size:calc(var(--u) * 19);letter-spacing:.2em;color:var(--ink3);
+  }
+  .eyebrow::before{
+    content:"";display:block;width:calc(var(--u) * 30);height:calc(var(--u) * 2);
+    background:var(--gold);
+  }
+  .shade-b{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(6,9,13,.86) 0%, rgba(6,9,13,.20) 26%, rgba(6,9,13,.10) 55%, rgba(6,9,13,.78) 100%);
+  }
+  .shade-l{
+    position:absolute;inset:0;
+    background:linear-gradient(95deg, rgba(6,9,13,.92) 0%, rgba(6,9,13,.58) 40%, rgba(6,9,13,.05) 72%, rgba(6,9,13,.35) 100%);
+  }
+
+  /* ============ P2 ============ */
+  #p2 .bg img{filter:brightness(.55) saturate(.95);}
+  .p2-head{position:absolute;left:calc(var(--u) * 96);top:calc(var(--u) * 150);width:calc(var(--u) * 800);}
+  .p2-head h1{
+    font-size:calc(var(--u) * 84);font-weight:800;line-height:1.12;
+    margin-top:calc(var(--u) * 26);
+    opacity:0;filter:blur(calc(var(--u) * 8));
+    transition:opacity .85s ease .25s, filter .85s ease .25s;
+  }
+  .p2-head .sub{
+    margin-top:calc(var(--u) * 26);
+    font-size:calc(var(--u) * 30);color:var(--ink2);letter-spacing:.02em;
+    opacity:0;transform:translateY(calc(var(--u) * 16));
+    transition:all .8s cubic-bezier(.2,.7,.3,1) .42s;
+  }
+  .page.active .p2-head h1{opacity:1;filter:none;}
+  .page.active .p2-head .sub{opacity:1;transform:none;}
+  .p2-cards{
+    position:absolute;right:calc(var(--u) * 88);bottom:calc(var(--u) * 148);
+    display:flex;align-items:flex-end;gap:calc(var(--u) * 26);
+  }
+  .tcard{
+    position:relative;width:calc(var(--u) * 320);height:calc(var(--u) * 430);
+    border-radius:calc(var(--u) * 3);overflow:hidden;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 calc(var(--u) * 26) calc(var(--u) * 60) rgba(0,0,0,.45);
+    opacity:0;transform:translateY(calc(var(--u) * 60));
+    transition:opacity .85s ease, transform .85s cubic-bezier(.2,.7,.3,1);
+    background:#0d141c;
+  }
+  .tcard:nth-child(1){transition-delay:.55s;}
+  .tcard:nth-child(2){transition-delay:.7s;margin-bottom:calc(var(--u) * 56);}
+  .tcard:nth-child(3){transition-delay:.85s;margin-bottom:calc(var(--u) * 112);}
+  .page.active .tcard{opacity:1;transform:none;}
+  .tcard img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.3,1);filter:brightness(.86) contrast(1.03);}
+  .tcard:nth-child(2) img{filter:brightness(.62) saturate(.45) contrast(1.06);}
+  .tcard:nth-child(2) .ov{
+    background:linear-gradient(180deg, rgba(12,26,38,.52) 0%, rgba(10,18,26,.42) 38%, rgba(6,9,13,.72) 74%, rgba(6,9,13,.95) 100%);
+  }
+  .tcard:nth-child(3) img{object-position:62% 50%;}
+  .tcard:hover img{transform:scale(1.06);}
+  .tcard .ov{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(6,9,13,0) 40%, rgba(6,9,13,.55) 72%, rgba(6,9,13,.94) 100%);
+  }
+  .tcard .cap{position:absolute;left:calc(var(--u) * 24);right:calc(var(--u) * 24);bottom:calc(var(--u) * 30);}
+  .tcard .cap::before{
+    content:"";display:block;width:calc(var(--u) * 26);height:calc(var(--u) * 2);
+    background:var(--gold);opacity:.9;margin-bottom:calc(var(--u) * 12);
+  }
+  .tcard .cap b{
+    display:block;font-size:calc(var(--u) * 46);font-weight:800;letter-spacing:.05em;
+    margin-bottom:calc(var(--u) * 8);
+  }
+  .tcard .cap span{font-size:calc(var(--u) * 24);color:#D5E1EB;line-height:1.5;}
+  .tcard .idx{
+    position:absolute;top:calc(var(--u) * 18);left:calc(var(--u) * 20);
+    font-size:calc(var(--u) * 16);letter-spacing:.18em;color:rgba(255,255,255,.72);
+  }
+  /* 左下蓝图刻度 */
+  .p2-rule{display:none;}
+
+  /* ============ P3 ============ */
+  #p3{background:#0A0F15;}
+  #p3::before{
+    content:"";position:absolute;inset:calc(var(--u) * -40);
+    background:url("assets/img/r-grid.jpg") center 62% / cover no-repeat;
+    opacity:.20;filter:blur(calc(var(--u) * 6)) brightness(.85) saturate(.6);
+  }
+  #p3::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg, rgba(8,12,17,.92) 0%, rgba(8,12,17,.55) 42%, rgba(8,12,17,.86) 100%);
+  }
+  .p3-head{position:absolute;left:calc(var(--u) * 96);top:calc(var(--u) * 84);z-index:2;}
+  .p3-head h2{
+    font-size:calc(var(--u) * 64);font-weight:800;margin-top:calc(var(--u) * 22);line-height:1.15;
+    opacity:0;transform:translateY(calc(var(--u) * 16));
+    transition:all .8s cubic-bezier(.2,.7,.3,1) .22s;
+  }
+  .page.active .p3-head h2{opacity:1;transform:none;}
+  .tri{
+    position:absolute;left:calc(var(--u) * 96);right:calc(var(--u) * 96);
+    top:calc(var(--u) * 300);bottom:calc(var(--u) * 150);z-index:2;
+    display:flex;gap:calc(var(--u) * 30);align-items:stretch;
+  }
+  .pcard{
+    position:relative;flex:1;overflow:hidden;
+    border-radius:calc(var(--u) * 3);
+    border:1px solid rgba(255,255,255,.12);
+    opacity:0;transform:translateY(calc(var(--u) * 70));
+    transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.3,1);
+  }
+  .pcard:nth-child(1){transition-delay:.4s;}
+  .pcard:nth-child(2){transition-delay:.56s;margin-top:calc(var(--u) * 70);}
+  .pcard:nth-child(3){transition-delay:.72s;margin-top:calc(var(--u) * 34);}
+  .page.active .pcard{opacity:1;transform:none;}
+  .pcard img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.4s cubic-bezier(.2,.7,.3,1);}
+  .pcard:nth-child(2) img{object-position:50% 55%;filter:brightness(1.1) contrast(1.06) saturate(1.02);}
+  .pcard:hover img{transform:scale(1.05);}
+  .pcard .ov{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(6,9,13,.15) 0%, rgba(6,9,13,.05) 36%, rgba(6,9,13,.72) 72%, rgba(6,9,13,.96) 100%);
+  }
+  .pcard .num{
+    position:absolute;top:calc(var(--u) * 24);right:calc(var(--u) * 26);
+    font-size:calc(var(--u) * 88);font-weight:800;line-height:1;
+    color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.55);
+    letter-spacing:-.02em;
+  }
+  .pcard .cap{position:absolute;left:calc(var(--u) * 30);right:calc(var(--u) * 30);bottom:calc(var(--u) * 34);}
+  .pcard .cap b{
+    display:block;font-size:calc(var(--u) * 44);font-weight:800;margin-bottom:calc(var(--u) * 12);
+  }
+  .pcard .cap b i{
+    display:inline-block;width:calc(var(--u) * 22);height:calc(var(--u) * 2);
+    background:var(--gold);vertical-align:middle;margin-right:calc(var(--u) * 14);
+  }
+  .pcard .cap span{font-size:calc(var(--u) * 25);color:#D5E1EB;line-height:1.58;}
+  .p3-foot{
+    position:absolute;left:calc(var(--u) * 96);bottom:calc(var(--u) * 108);z-index:2;
+    font-size:calc(var(--u) * 25);color:#9FB0BE;
+    opacity:0;transition:opacity .8s ease 1s;
+  }
+  .page.active .p3-foot{opacity:1;}
+
+  /* ============ P4 ============ */
+  #p4{background:#0A0F15;}
+  .p4-head{position:absolute;left:calc(var(--u) * 96);top:calc(var(--u) * 78);}
+  .p4-head h2{
+    font-size:calc(var(--u) * 62);font-weight:800;margin-top:calc(var(--u) * 20);
+    opacity:0;transform:translateY(calc(var(--u) * 14));
+    transition:all .8s cubic-bezier(.2,.7,.3,1) .2s;
+  }
+  .page.active .p4-head h2{opacity:1;transform:none;}
+  .quad{
+    position:absolute;left:calc(var(--u) * 96);right:calc(var(--u) * 96);
+    top:calc(var(--u) * 262);bottom:calc(var(--u) * 118);
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+    gap:calc(var(--u) * 22);
+  }
+  .qcell{
+    position:relative;overflow:hidden;border-radius:calc(var(--u) * 3);
+    border:1px solid rgba(255,255,255,.10);
+    opacity:0;transform:translateY(calc(var(--u) * 50));
+    transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.3,1), box-shadow .3s ease;
+  }
+  .qcell:nth-child(1){transition-delay:.32s;}
+  .qcell:nth-child(2){transition-delay:.44s;}
+  .qcell:nth-child(3){transition-delay:.56s;}
+  .qcell:nth-child(4){transition-delay:.68s;}
+  .page.active .qcell{opacity:1;transform:none;}
+  .qcell img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.3,1);}
+  .qcell:nth-child(2) img{object-position:50% 40%;}
+  .qcell:nth-child(4) img{object-position:50% 45%;}
+  .qcell:hover img{transform:scale(1.06);}
+  .qcell .ov{
+    position:absolute;inset:0;
+    background:linear-gradient(100deg, rgba(6,9,13,.97) 0%, rgba(6,9,13,.90) 40%, rgba(6,9,13,.42) 72%, rgba(6,9,13,.10) 100%);
+  }
+  .qcell .txt{
+    position:absolute;left:calc(var(--u) * 36);top:calc(var(--u) * 26);
+    width:calc(var(--u) * 540);
+  }
+  .qcell .k{
+    font-size:calc(var(--u) * 16);letter-spacing:.2em;color:var(--gold);
+    margin-bottom:calc(var(--u) * 8);
+  }
+  .qcell h3{font-size:calc(var(--u) * 42);font-weight:800;margin-bottom:calc(var(--u) * 8);}
+  .qcell p{font-size:calc(var(--u) * 22);line-height:1.58;color:#D2DFE9;max-width:calc(var(--u) * 500);}
+  .qcell .hint{
+    position:static;left:auto;bottom:auto;opacity:1;transform:none;transition:none;
+    letter-spacing:normal;
+    margin-top:calc(var(--u) * 8);padding-top:calc(var(--u) * 8);
+    border-top:1px solid rgba(255,255,255,.14);
+    max-width:calc(var(--u) * 470);
+    font-size:calc(var(--u) * 17);color:#9DAFC0;line-height:1.5;
+  }
+  .qcell .hint b{color:var(--gold);font-weight:400;margin-right:calc(var(--u) * 6);}
+  .qcell .big{
+    position:absolute;right:calc(var(--u) * 26);top:calc(var(--u) * 10);
+    font-size:calc(var(--u) * 120);font-weight:800;line-height:1;
+    color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.38);
+  }
+  .qcell.hl{box-shadow:0 0 0 1px rgba(230,180,94,.55) inset, 0 calc(var(--u) * 16) calc(var(--u) * 40) rgba(0,0,0,.4);}
+
+  /* ============ P5 ============ */
+  #p5{background:#0A0F15;}
+  .p5-head{
+    position:absolute;left:calc(var(--u) * 96);top:calc(var(--u) * 74);z-index:3;
+  }
+  .p5-head::before{
+    content:"";position:absolute;left:calc(var(--u) * -260);top:calc(var(--u) * -160);
+    width:calc(var(--u) * 1180);height:calc(var(--u) * 560);
+    background:radial-gradient(closest-side, rgba(5,8,12,.78), rgba(5,8,12,.38) 55%, rgba(5,8,12,0));
+    z-index:-1;pointer-events:none;
+  }
+  .p5-head h2{
+    font-size:calc(var(--u) * 60);font-weight:800;margin-top:calc(var(--u) * 18);
+    text-shadow:0 calc(var(--u) * 6) calc(var(--u) * 24) rgba(0,0,0,.7);
+    opacity:0;transform:translateY(calc(var(--u) * 14));
+    transition:all .8s cubic-bezier(.2,.7,.3,1) .2s;
+  }
+  .page.active .p5-head h2{opacity:1;transform:none;}
+  .trio{
+    position:absolute;left:0;right:0;top:0;bottom:0;
+    display:flex;gap:calc(var(--u) * 3);background:#05080C;
+  }
+  .col{
+    position:relative;flex:1;overflow:hidden;
+    opacity:0;transform:translateY(calc(var(--u) * 90));
+    transition:opacity 1s ease, transform 1s cubic-bezier(.2,.7,.3,1);
+  }
+  .col:nth-child(1){transition-delay:.15s;}
+  .col:nth-child(2){transition-delay:.3s;}
+  .col:nth-child(3){transition-delay:.45s;}
+  .page.active .col{opacity:1;transform:none;}
+  .col img{width:100%;height:100%;object-fit:cover;display:block;}
+  .col:nth-child(3) img{object-position:50% 62%;filter:brightness(.58) saturate(.72) contrast(1.05) hue-rotate(-6deg);}
+  .col .ov{
+    position:absolute;inset:0;
+    background:
+      linear-gradient(180deg, rgba(6,9,13,.88) 0%, rgba(6,9,13,.34) 30%, rgba(6,9,13,.70) 68%, rgba(6,9,13,.97) 100%),
+      linear-gradient(90deg, rgba(6,9,13,.55) 0%, rgba(6,9,13,0) 22%, rgba(6,9,13,0) 78%, rgba(6,9,13,.55) 100%);
+  }
+  .col:nth-child(3) .ov{
+    background:
+      linear-gradient(180deg, rgba(6,9,13,.90) 0%, rgba(6,9,13,.55) 30%, rgba(6,9,13,.82) 68%, rgba(6,9,13,.98) 100%),
+      linear-gradient(90deg, rgba(6,9,13,.62) 0%, rgba(6,9,13,.18) 22%, rgba(6,9,13,.18) 78%, rgba(6,9,13,.62) 100%);
+  }
+  .col:nth-child(2) .ov{
+    background:
+      linear-gradient(180deg, rgba(6,9,13,.86) 0%, rgba(6,9,13,.28) 28%, rgba(6,9,13,.80) 60%, rgba(6,9,13,.98) 100%),
+      linear-gradient(90deg, rgba(6,9,13,.55) 0%, rgba(6,9,13,0) 22%, rgba(6,9,13,0) 78%, rgba(6,9,13,.55) 100%);
+  }
+  .col .cap{
+    position:absolute;left:calc(var(--u) * 54);right:calc(var(--u) * 54);bottom:calc(var(--u) * 246);
+  }
+  .col .tag{
+    display:inline-block;font-size:calc(var(--u) * 18);letter-spacing:.24em;
+    color:var(--ink2);border-left:calc(var(--u) * 2) solid var(--gold);
+    padding-left:calc(var(--u) * 12);margin-bottom:calc(var(--u) * 14);
+  }
+  .col .now{font-size:calc(var(--u) * 24);line-height:1.6;color:#A9BAC8;margin-bottom:calc(var(--u) * 10);text-shadow:0 calc(var(--u) * 2) calc(var(--u) * 10) rgba(0,0,0,.75);}
+  .col .then{font-size:calc(var(--u) * 31);line-height:1.5;color:#F4F7FA;font-weight:600;text-shadow:0 calc(var(--u) * 2) calc(var(--u) * 12) rgba(0,0,0,.8);}
+  .col .rail{
+    position:absolute;left:0;right:0;bottom:calc(var(--u) * 196);height:calc(var(--u) * 2);
+    background:linear-gradient(90deg, rgba(230,180,94,0), rgba(230,180,94,.7), rgba(230,180,94,0));
+    opacity:.42;
+  }
+  .p5-band{
+    position:absolute;left:0;right:0;bottom:calc(var(--u) * 150);height:calc(var(--u) * 1);
+    background:linear-gradient(90deg, transparent, rgba(160,215,255,.42), rgba(160,215,255,.42), transparent);
+  }
+  .p5-band::after{
+    content:"";position:absolute;top:calc(var(--u) * -1);left:0;
+    width:calc(var(--u) * 260);height:calc(var(--u) * 3);
+    background:linear-gradient(90deg, transparent, rgba(190,235,255,.9), transparent);
+    filter:blur(calc(var(--u) * 1));
+  }
+  .page.active .p5-band::after{animation:run 6s linear infinite;}
+  @keyframes run{
+    0%{transform:translateX(calc(var(--u) * -300));}
+    100%{transform:translateX(calc(var(--u) * 1920));}
+  }
+  .ending{
+    position:absolute;left:0;right:0;bottom:calc(var(--u) * 88);
+    display:flex;align-items:center;justify-content:center;gap:calc(var(--u) * 26);
+    opacity:0;transform:translateY(calc(var(--u) * 14));
+    transition:all .8s cubic-bezier(.2,.7,.3,1);
+    z-index:4;
+  }
+  .ending.show{opacity:1;transform:none;}
+  .ending::before{content:"";width:calc(var(--u) * 56);height:calc(var(--u) * 2);background:var(--gold);opacity:.8;}
+  .ending span{font-size:calc(var(--u) * 38);text-shadow:0 calc(var(--u) * 6) calc(var(--u) * 26) rgba(0,0,0,.8);}
+
+  /* ============ 导航 ============ */
+  .dots{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(var(--u) * 34);display:flex;gap:calc(var(--u) * 13);align-items:center;z-index:70;
+  }
+  .dot{
+    width:calc(var(--u) * 7);height:calc(var(--u) * 7);border-radius:99px;
+    background:rgba(255,255,255,.24);cursor:pointer;transition:all .3s ease;
+  }
+  .dot.on{width:calc(var(--u) * 26);background:rgba(255,255,255,.9);}
+  .pageno{
+    position:absolute;right:calc(var(--u) * 56);bottom:calc(var(--u) * 30);
+    font-size:calc(var(--u) * 15);color:rgba(255,255,255,.4);letter-spacing:.12em;z-index:70;
+  }
+  .arrow{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:70;
+    width:calc(var(--u) * 46);height:calc(var(--u) * 46);
+    display:flex;align-items:center;justify-content:center;
+    opacity:.14;cursor:pointer;transition:opacity .25s ease;color:#fff;
+  }
+  .arrow:hover{opacity:.75;}
+  .arrow.prev{left:calc(var(--u) * 14);}
+  .arrow.next{right:calc(var(--u) * 14);}
+  .arrow svg{width:calc(var(--u) * 20);height:calc(var(--u) * 20);}
+  .foot-hint{
+    position:absolute;left:calc(var(--u) * 56);bottom:calc(var(--u) * 30);
+    font-size:calc(var(--u) * 14);color:rgba(255,255,255,.38);letter-spacing:.1em;
+    opacity:0;transition:opacity .6s ease;z-index:70;
+  }
+  .foot-hint.show{opacity:1;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- ================= P1 标题 ================= -->
+  <section class="page active" id="p1">
+    <div class="bg"><img src="assets/img/p1-day.jpg" alt="白天的雄安容东片区城市道路"></div>
+    <div class="veil"></div>
+    <div class="bp"></div>
+    <div class="sweep"></div>
+    <h1 class="hero">
+      <span class="ln"><b>蓝图落笔在雄安</b></span>
+      <span class="ln"><b>路网铺展向未来</b></span>
+    </h1>
+  </section>
+
+  <!-- ================= P2 观察点 ================= -->
+  <section class="page" id="p2">
+    <div class="bg"><img src="assets/img/w1-city.jpg" alt="雄安容东片区"></div>
+    <div class="shade-l"></div>
+    <div class="shade-b"></div>
+
+    <div class="p2-head">
+      <div class="eyebrow">第一部分　观察点</div>
+      <h1>观察点：雄安</h1>
+      <div class="sub">从一辆车，到一条路，到一张网</div>
+    </div>
+
+    <div class="p2-rule"><i></i><i></i><i></i><i></i><i></i></div>
+
+    <div class="p2-cards">
+      <figure class="tcard">
+        <img src="assets/img/w1-bus.jpg" alt="智能网联巴士">
+        <div class="ov"></div>
+        <div class="cap"><b>车</b><span>在固定线路上常态运行</span></div>
+      </figure>
+      <figure class="tcard">
+        <img src="assets/img/w1-pole.jpg" alt="多功能信息杆柱">
+        <div class="ov"></div>
+        <div class="cap"><b>路</b><span>杆柱合一，信号跟着车流走</span></div>
+      </figure>
+      <figure class="tcard">
+        <img src="assets/img/r-grid.jpg" alt="城市路网">
+        <div class="ov"></div>
+        <div class="cap"><b>网</b><span>数字城市与现实城市同步生长</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= P3 对普通人 ================= -->
+  <section class="page" id="p3">
+    <div class="p3-head">
+      <div class="eyebrow">第五部分　人民生活</div>
+      <h2>对普通人，是三件事</h2>
+    </div>
+
+    <div class="tri">
+      <figure class="pcard">
+        <img src="assets/img/a-busstop.jpg" alt="清晨公交站">
+        <div class="ov"></div>
+        <div class="num">01</div>
+        <div class="cap"><b><i></i>时间可预期</b><span>不是让车更快，是让人知道堵在哪、堵多久。</span></div>
+      </figure>
+      <figure class="pcard">
+        <img src="assets/img/a-cross.jpg" alt="夜间智慧路口发光人行横道">
+        <div class="ov"></div>
+        <div class="num">02</div>
+        <div class="cap"><b><i></i>出门更安全</b><span>路口、学校、医院优先，急救车能不能快一分钟也靠它。</span></div>
+      </figure>
+      <figure class="pcard">
+        <img src="assets/img/a-elder.jpg" alt="老人乘坐低地板公交">
+        <div class="ov"></div>
+        <div class="num">03</div>
+        <div class="cap"><b><i></i>更多人能用</b><span>老人、孩子、不开车的人，靠公交、慢行和无障碍设施。</span></div>
+      </figure>
+    </div>
+
+    <div class="p3-foot">这三件事，没有一件能靠单项技术解决。</div>
+  </section>
+
+  <!-- ================= P4 四个特点 ================= -->
+  <section class="page" id="p4">
+    <div class="p4-head">
+      <div class="eyebrow">第五部分　城市逻辑</div>
+      <h2>对城市，是四个特点</h2>
+    </div>
+
+    <div class="quad">
+      <div class="qcell">
+        <img src="assets/img/a-model.jpg" alt="规划沙盘">
+        <div class="ov"></div>
+        <div class="big">01</div>
+        <div class="txt">
+          <div class="k">PLAN FIRST</div>
+          <h3>规划先行</h3>
+          <p>数字道路与城市同步规划、同步建设，道路、杆柱、管线、通信一次预留到位。</p>
+          <div class="hint"><b>难点</b>标准和预留要在城市成形前定下来，定早了怕错，定晚了改不动。</div>
+        </div>
+      </div>
+
+      <div class="qcell">
+        <img src="assets/img/a-center.jpg" alt="交通运行指挥中心">
+        <div class="ov"></div>
+        <div class="big">02</div>
+        <div class="txt">
+          <div class="k">SYSTEM WIDE</div>
+          <h3>系统协同</h3>
+          <p>车、路、信号、公交、云平台统一接入，路口不再各管一段。</p>
+          <div class="hint"><b>难点</b>不在技术，在行政。数据在谁手里、谁有权调用、谁负责。</div>
+        </div>
+      </div>
+
+      <div class="qcell">
+        <img src="assets/img/b-charge.jpg" alt="夜间充电">
+        <div class="ov"></div>
+        <div class="big">03</div>
+        <div class="txt">
+          <div class="k">LOW CARBON</div>
+          <h3>绿色低碳</h3>
+          <p>电动化、公交优先、慢行系统、充电网络一起推，看的是整座城市的用能结构。</p>
+          <div class="hint"><b>难点</b>车、路、电网、能源规划，任何一环单独优化，效果都有限。</div>
+        </div>
+      </div>
+
+      <div class="qcell">
+        <img src="assets/img/a-maint.jpg" alt="夜间检修">
+        <div class="ov"></div>
+        <div class="big">04</div>
+        <div class="txt">
+          <div class="k">RUN &amp; MAINTAIN</div>
+          <h3>长期运营</h3>
+          <p>设备有人修、数据有人管、规则有人定。建设是一次性投入，运营是长期支出。</p>
+          <div class="hint"><b>难点</b>建得起来、养不下去是普遍问题，这一条不属于技术，也最难。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= P5 三条线 ================= -->
+  <section class="page" id="p5">
+    <div class="trio">
+      <div class="col">
+        <img src="assets/img/a-energy.jpg" alt="风电与光伏">
+        <div class="ov"></div>
+        <div class="rail"></div>
+        <div class="cap">
+          <div class="tag">能源</div>
+          <div class="now">交通电动化把用能压力从石油转到电力，而石油很大一部分依靠进口。</div>
+          <div class="then">电从哪里来，决定这条路能走多远。</div>
+        </div>
+      </div>
+      <div class="col">
+        <img src="assets/img/r-port.jpg" alt="港口滚装船装载出口汽车">
+        <div class="ov"></div>
+        <div class="rail"></div>
+        <div class="cap">
+          <div class="tag">产业</div>
+          <div class="now">过去主要卖整车，现在开始输出系统、标准和运营经验。</div>
+          <div class="then">一套跑通的规则被更多城市采用，比多卖一批车更值钱。</div>
+        </div>
+      </div>
+      <div class="col">
+        <img src="assets/img/b-gov.jpg" alt="政务服务大厅">
+        <div class="ov"></div>
+        <div class="rail"></div>
+        <div class="cap">
+          <div class="tag">治理</div>
+          <div class="now">数据共享、责任划分、设施维护，各地都还在摸索。</div>
+          <div class="then">技术能不能落地，最后取决于有没有人负责。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p5-head">
+      <div class="eyebrow">第五部分　国家未来</div>
+      <h2>从一座城，看一个国家</h2>
+    </div>
+
+    <div class="p5-band"></div>
+    <div class="ending" id="ending"><span>未来不是等技术到来，而是由今天的选择组织出来。</span></div>
+  </section>
+
+  <div class="arrow prev" id="prev">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </div>
+  <div class="arrow next" id="next">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+  </div>
+
+  <div class="dots" id="dots">
+    <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+  <div class="pageno" id="pageno">1 / 5</div>
+  <div class="foot-hint" id="hint">→ 翻页　1—4 高亮　S 收束　F 全屏</div>
+</div>
+
+<script>
+(function(){
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var dots  = Array.prototype.slice.call(document.querySelectorAll('.dot'));
+  var pageno = document.getElementById('pageno');
+  var hint = document.getElementById('hint');
+  var ending = document.getElementById('ending');
+  var cells = Array.prototype.slice.call(document.querySelectorAll('.qcell'));
+
+  var cur = 0, timers = [];
+
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+  function show(n){
+    if (n < 0 || n > pages.length - 1) return;
+    clearTimers();
+    cur = n;
+    pages.forEach(function(p, i){ p.classList.toggle('active', i === n); });
+    dots.forEach(function(d, i){ d.classList.toggle('on', i === n); });
+    pageno.textContent = (n + 1) + ' / ' + pages.length;
+    history.replaceState(null, '', '#p' + (n + 1));
+    cells.forEach(function(c){ c.classList.remove('hl'); });
+    ending.classList.remove('show');
+
+    if (n === 4){
+      timers.push(setTimeout(function(){ if (cur === 4) ending.classList.add('show'); }, 22000));
+    }
+  }
+
+  function next(){ show(cur + 1); }
+  function prev(){ show(cur - 1); }
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  dots.forEach(function(d, i){ d.addEventListener('click', function(){ show(i); }); });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter'){ e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if (k === 'Home'){ e.preventDefault(); show(0); }
+    else if (k === 'f' || k === 'F'){
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    else if (k === 'r' || k === 'R'){
+      var c = cur; show((c + 1) % pages.length);
+      setTimeout(function(){ show(c); }, 30);
+    }
+    else if (k === 's' || k === 'S'){
+      if (cur === 4) ending.classList.toggle('show');
+    }
+    else if (k >= '1' && k <= '4'){
+      if (cur === 3){
+        var i = parseInt(k, 10) - 1;
+        cells.forEach(function(c, j){ c.classList.toggle('hl', j === i); });
+      }
+    }
+    else if (k === '0' || k === 'Escape'){
+      cells.forEach(function(c){ c.classList.remove('hl'); });
+    }
+  });
+
+  var sx = 0;
+  document.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 60){ dx < 0 ? next() : prev(); }
+  }, {passive:true});
+
+  hint.classList.add('show');
+  setTimeout(function(){ hint.classList.remove('show'); }, 4500);
+
+  var h = location.hash || '';
+  var start = 0;
+  var m = h.match(/^#p(\d)/);
+  if (m){ start = Math.min(4, Math.max(0, parseInt(m[1], 10) - 1)); }
+  show(start);
+  if (start === 4 && h.indexOf('-end') > 0){ ending.classList.add('show'); }
+})();
+</script>
+</body>
+</html>
+
+
+
+
