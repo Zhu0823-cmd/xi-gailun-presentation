@@ -410,3 +410,10 @@ body{background:#101a2e;}
 
 /* 有整屏背景时，等高线让位，避免线条压在照片上 */
 #contourField{transition:opacity .45s var(--ease);}
+
+/* 顶栏不要整条深色底：它在屏幕顶部会切出一条硬边，看起来像 16:9 边界 */
+.chrome{background:none;border:0;}
+.chrome-page,.chrome .ghost-btn{text-shadow:0 1px 3px rgba(0,0,0,.45);}
+
+/* themes.css 里按主题写死了 .chrome 的深色渐变，优先级更高，这里压掉 */
+html[data-theme] .chrome{background:none;border:0;}
