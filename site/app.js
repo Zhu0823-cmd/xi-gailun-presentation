@@ -23,6 +23,9 @@
     var x = (window.innerWidth - 1920 * s) / 2;
     var y = (window.innerHeight - 1080 * s) / 2;
     stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    // 顶栏/进度轨贴屏幕边，但按同一比例缩放，避免 4K 上太小、小屏上太大
+    var ui = Math.max(0.62, Math.min(2.2, s));
+    document.documentElement.style.setProperty('--ui', ui);
   }
   window.addEventListener('resize', fitStage);
   fitStage();
@@ -55,6 +58,58 @@
 
   var railTotal = $('#railTotal');
   if (railTotal) railTotal.textContent = '/ ' + mmss(totalSec);
+
+  /* ---------- 数据卡数字增长 ---------- */
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function prepareCounters() {
+    $$('.ig-stat .v').forEach(function (v) {
+      var first = v.firstChild;
+      if (!first || first.nodeType !== 3) return;
+      var text = first.textContent.trim();
+      var m = /^(\d+(?:\.\d+)?)/.exec(text);
+      if (!m) return;
+      var rest = text.slice(m[1].length);
+      // “5–10” 这类区间不动，避免只涨一半
+      if (/^[–-]\d/.test(rest)) return;
+      var dec = (m[1].split('.')[1] || '').length;
+      var span = document.createElement('span');
+      span.className = 'num';
+      span.dataset.count = m[1];
+      span.dataset.dec = dec;
+      span.textContent = dec ? (0).toFixed(dec) : '0';
+      first.textContent = rest;
+      v.insertBefore(span, v.firstChild);
+    });
+  }
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function runCounters(root) {
+    $$('[data-count]', root || document).forEach(function (el) {
+      var target = parseFloat(el.dataset.count);
+      var dec = +(el.dataset.dec || 0);
+      if (el._raf) cancelAnimationFrame(el._raf);
+      if (reduced) {
+        el.textContent = dec ? target.toFixed(dec) : String(Math.round(target));
+        return;
+      }
+      var t0 = 0;
+      var dur = 1100;
+      el.textContent = dec ? (0).toFixed(dec) : '0';
+      function frame(ts) {
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var v = target * easeOut(p);
+        el.textContent = dec ? v.toFixed(dec) : String(Math.round(v));
+        if (p < 1) el._raf = requestAnimationFrame(frame);
+        else el.textContent = dec ? target.toFixed(dec) : String(Math.round(target));
+      }
+      el._raf = requestAnimationFrame(frame);
+    });
+  }
+
+  prepareCounters();
 
   /* ---------- 交互页懒加载 + 隐藏其页面目录 ---------- */
   function skinEmbed(frame, src) {
@@ -171,6 +226,7 @@
 
     updateChrome();
     loadEmbed(s);
+    runCounters(s);
 
     try {
       history.replaceState(null, '', '#' + s.id);
@@ -250,4 +306,5 @@
   slides[idx].classList.add('is-active');
   updateChrome();
   loadEmbed(slides[idx]);
+  runCounters(slides[idx]);
 })();

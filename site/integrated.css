@@ -328,3 +328,49 @@ body{background:#101a2e;}
 .imgslot--bleed.filled{border-radius:0;}
 .imgslot--bleed.filled img{border-radius:0;}
 .ig-card.has-img .imgslot.filled{border-bottom:0;}
+/* ============================================================
+   全屏适配：顶栏/进度轨移到舞台外，贴屏幕边缘，随画面同比例缩放
+   ============================================================ */
+:root{--ui:1;}
+
+.chrome{
+  top:calc(18px * var(--ui));
+  height:calc(80px * var(--ui));
+  padding:0 calc(56px * var(--ui));
+  border-bottom:0;
+  background:linear-gradient(180deg, rgba(13,23,40,.66), rgba(13,23,40,0));
+}
+.chrome-page{font-size:calc(14px * var(--ui));}
+.chrome .ghost-btn{
+  font-size:calc(13px * var(--ui));
+  padding:calc(8px * var(--ui)) calc(16px * var(--ui));
+  border-radius:999px;
+}
+.chrome kbd{
+  font-size:calc(11px * var(--ui));
+  padding:calc(2px * var(--ui)) calc(5px * var(--ui));
+}
+
+.rail{
+  left:calc(56px * var(--ui));
+  right:calc(56px * var(--ui));
+  bottom:calc(14px * var(--ui));
+}
+.rail-top{font-size:calc(12px * var(--ui));gap:calc(14px * var(--ui));}
+.rail-time{font-size:calc(13px * var(--ui));}
+.rail-bar{margin-top:calc(8px * var(--ui));height:calc(8px * var(--ui));}
+.seg{height:calc(3px * var(--ui));}
+.seg.is-now{height:calc(8px * var(--ui));}
+.seg:hover{height:calc(8px * var(--ui));}
+
+/* 3D 页：底部细条 */
+.app.is-embed .rail{bottom:calc(5px * var(--ui));}
+.app.is-embed .rail-bar{height:calc(12px * var(--ui));padding-top:calc(5px * var(--ui));}
+.app.is-embed .seg{height:calc(4px * var(--ui));}
+.app.is-embed .seg.is-now{height:calc(8px * var(--ui));}
+
+/* 3D 页不再需要给舞台内让位，恢复满屏 */
+.slide--embed .s-body{padding-bottom:0;}
+
+/* 数字增长：目标值占位，动画由 app.js 驱动 */
+.ig-stat .v .num{font-variant-numeric:tabular-nums;}
