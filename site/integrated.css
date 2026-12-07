@@ -374,3 +374,39 @@ body{background:#101a2e;}
 
 /* 数字增长：目标值占位，动画由 app.js 驱动 */
 .ig-stat .v .num{font-variant-numeric:tabular-nums;}
+
+/* ============================================================
+   整屏背景层：照片页整屏铺图、3D 页整屏同色，消除 16:9 边界
+   ============================================================ */
+#backdrop{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  opacity:0;transition:opacity .45s var(--ease);
+}
+#backdrop.is-on{opacity:1;}
+#backdrop::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,
+    rgba(13,23,40,.90) 0%,
+    rgba(13,23,40,.78) 45%,
+    rgba(13,23,40,.92) 100%);
+}
+#backdrop.is-cover::after{
+  background:linear-gradient(100deg,
+    rgba(11,20,35,.95) 0%,
+    rgba(11,20,35,.86) 46%,
+    rgba(11,20,35,.55) 76%,
+    rgba(11,20,35,.22) 100%);
+}
+#backdrop.is-solid::after{display:none;}
+
+/* 舞台顶部原来的渐隐是给旧台标用的，现在台标在屏幕层，渐隐会切出一条硬边 */
+.stage::before{display:none;}
+
+/* 分层：等高线(0) < 整屏背景(1) < 舞台/内容(2) */
+#contourField{z-index:0;}
+#backdrop{z-index:1;}
+.app{z-index:2;}
+
+/* 有整屏背景时，等高线让位，避免线条压在照片上 */
+#contourField{transition:opacity .45s var(--ease);}

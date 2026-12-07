@@ -112,7 +112,7 @@
   prepareCounters();
 
   /* ---------- 交互页懒加载 + 隐藏其页面目录 ---------- */
-  function skinEmbed(frame, src) {
+  function skinEmbed(frame, src, s) {
     var doc;
     try { doc = frame.contentDocument; } catch (e) { return; }
     if (!doc || !doc.head) return;
@@ -167,6 +167,21 @@
     }
     try { frame.contentWindow.addEventListener('keydown', forward, true); } catch (e) {}
     doc.addEventListener('keydown', forward, true);
+
+    // 交互页自身的外框/圆角去掉，并把它真实底色交给整屏背景层，避免出现 16:9 矩形边界
+    try {
+      var st2 = doc.createElement('style');
+      st2.textContent = 'main.projection{border:0!important;border-radius:0!important;} .deck{border:0!important;border-radius:0!important;box-shadow:none!important;}';
+      doc.head.appendChild(st2);
+
+      var cs = doc.defaultView.getComputedStyle(doc.body);
+      var bg = cs.backgroundColor;
+      if (!bg || bg === 'rgba(0, 0, 0, 0)') bg = doc.defaultView.getComputedStyle(doc.documentElement).backgroundColor;
+      if (bg && bg !== 'rgba(0, 0, 0, 0)') {
+        s.dataset.solid = bg;
+        if (slides[idx] === s) updateBackdrop(s);
+      }
+    } catch (err) { /* 跨域时跳过 */ }
   }
 
   function loadEmbed(s) {
@@ -175,11 +190,11 @@
     var frame = $('iframe', wrap);
     var src = s.dataset.src;
     if (!frame || !src) return;
-    if (frame.dataset.loaded === '1') { skinEmbed(frame, src); return; }
+    if (frame.dataset.loaded === '1') { skinEmbed(frame, src, s); return; }
     frame.dataset.loaded = '1';
     frame.addEventListener('load', function () {
       wrap.classList.add('is-loaded');
-      skinEmbed(frame, src);
+      skinEmbed(frame, src, s);
     });
     frame.src = src;
   }
@@ -188,11 +203,36 @@
     if (e.data && e.data.deckNav) go(idx + e.data.deckNav);
   });
 
+  /* ---------- 整屏背景层 ---------- */
+  var backdrop = $('#backdrop');
+  var contour = $('#contourField');
+  function updateBackdrop(s) {
+    if (contour) contour.style.display = (s.dataset.bg || s.dataset.solid) ? 'none' : 'block';
+    var bg = s.dataset.bg;
+    var solid = s.dataset.solid;
+    backdrop.className = '';
+    if (bg) {
+      backdrop.style.backgroundImage = "url('" + bg + "')";
+      backdrop.style.backgroundColor = '';
+      backdrop.classList.add('is-on');
+      if (s.dataset.scrim === 'cover') backdrop.classList.add('is-cover');
+    } else if (solid) {
+      backdrop.style.backgroundImage = 'none';
+      backdrop.style.backgroundColor = solid;
+      backdrop.classList.add('is-on');
+      backdrop.classList.add('is-solid');
+    } else {
+      backdrop.style.backgroundImage = 'none';
+      backdrop.style.backgroundColor = '';
+    }
+  }
+
   /* ---------- 状态 ---------- */
   function updateChrome() {
     var s = slides[idx];
     app.classList.toggle('is-cover', s.id === 'p1');
     app.classList.toggle('is-embed', s.classList.contains('slide--embed'));
+    updateBackdrop(s);
     $('#chromePage').textContent = (s.dataset.kind === 'page')
       ? (s.dataset.p || '') + ' / ' + totalPages
       : '转场';

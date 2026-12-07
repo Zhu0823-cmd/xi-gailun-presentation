@@ -12,6 +12,7 @@
 </head>
 <body>
 <canvas id="contourField" aria-hidden="true"></canvas>
+<div id="backdrop" aria-hidden="true"></div>
 <div class="app is-cover" id="app">
     <header class="chrome">
       <div class="chrome-right">
@@ -25,10 +26,8 @@
     <main class="deck" id="deck">
 
       <!-- ================= 01 · 封面（原版：整幅实景图 + 标题） ================= -->
-      <section class="slide slide--cover" id="p1" data-kind="page" data-p="P1" data-sec="30"
+      <section class="slide slide--cover" id="p1" data-kind="page" data-p="P1" data-bg="assets/01/p1-day.jpg" data-scrim="cover" data-sec="30"
         data-act="序章 · 雄安" data-title="封面">
-        <div class="imgslot imgslot--bleed filled"><img src="assets/01/p1-day.jpg" alt="白天的雄安容东片区城市道路"></div>
-        <div class="pg-scrim pg-scrim--cover"></div>
         <div class="ig-cover">
           <p class="ig-eyebrow">习近平新时代中国特色社会主义思想概论 · 课程展示</p>
           <h1 class="ig-title">蓝图落笔在<b>雄安</b><br>路网铺展向未来</h1>
@@ -72,7 +71,7 @@
       </section>
 
       <!-- ================= 02 · 流水线（整页铺满） ================= -->
-      <section class="slide slide--embed" id="p3" data-kind="page" data-p="P3" data-sec="70"
+      <section class="slide slide--embed" id="p3" data-kind="page" data-p="P3" data-solid="#0b1220" data-sec="70"
         data-act="第二幕 · 造车" data-title="流水线" data-src="parts/02-pipeline/index.html">
         <div class="s-body">
           <div class="embed" data-embed>
@@ -83,7 +82,7 @@
       </section>
 
       <!-- ================= 03 · 拆解（整页铺满） ================= -->
-      <section class="slide slide--embed" id="p4" data-kind="page" data-p="P4" data-sec="70"
+      <section class="slide slide--embed" id="p4" data-kind="page" data-p="P4" data-solid="#070a0f" data-sec="70"
         data-act="第二幕 · 造车" data-title="汽车拆解" data-src="parts/03-teardown.html">
         <div class="s-body">
           <div class="embed" data-embed>
@@ -94,7 +93,7 @@
       </section>
 
       <!-- ================= 03 · 产业链（整页铺满） ================= -->
-      <section class="slide slide--embed" id="p5" data-kind="page" data-p="P5" data-sec="70"
+      <section class="slide slide--embed" id="p5" data-kind="page" data-p="P5" data-solid="#070a0f" data-sec="70"
         data-act="第二幕 · 造车" data-title="产业链" data-src="parts/03-supply.html">
         <div class="s-body">
           <div class="embed" data-embed>
@@ -105,7 +104,7 @@
       </section>
 
       <!-- ================= 04 · 3D 沙盘（整页铺满） ================= -->
-      <section class="slide slide--embed" id="p6" data-kind="page" data-p="P6" data-sec="60"
+      <section class="slide slide--embed" id="p6" data-kind="page" data-p="P6" data-solid="#07111a" data-sec="60"
         data-act="第二幕 · 造车" data-title="3D 沙盘" data-src="parts/04-sandbox/index.html">
         <div class="s-body">
           <div class="embed" data-embed>
@@ -116,10 +115,8 @@
       </section>
 
       <!-- ================= 05 · 封面（原版：满版背景照 + 标题 + 四个数字） ================= -->
-      <section class="slide slide--cover" id="p7" data-kind="page" data-p="P7" data-sec="45"
+      <section class="slide slide--cover" id="p7" data-kind="page" data-p="P7" data-bg="assets/05/p1-01.jpg" data-scrim="cover" data-sec="45"
         data-act="第三幕 · 城市" data-title="城市现代化">
-        <div class="pg-bg" style="background-image:url('assets/05/p1-01.jpg')"></div>
-        <div class="pg-scrim pg-scrim--cover"></div>
         <div class="ig-cover">
           <p class="ig-eyebrow">05 · 城市现代化 · 雄安现场</p>
           <h1 class="ig-title">当交通开始“会思考”<br><b>一座城市</b>会变成什么样</h1>
@@ -134,10 +131,8 @@
       </section>
 
       <!-- ================= 05 · 设问（原版：整页实景 + 一句话） ================= -->
-      <section class="slide" id="p8" data-kind="page" data-p="P8" data-sec="35"
+      <section class="slide" id="p8" data-kind="page" data-p="P8" data-bg="assets/05/p2-02.jpg"  data-sec="35"
         data-act="第三幕 · 城市" data-title="设问">
-        <div class="pg-bg" style="background-image:url('assets/05/p2-02.jpg')"></div>
-        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 设问 · The Question</p>
         </div>
@@ -151,10 +146,8 @@
       </section>
 
       <!-- ================= 05 · 三层能力（原版：路 / 城 / 人 三栏） ================= -->
-      <section class="slide" id="p9" data-kind="page" data-p="P9" data-sec="55"
+      <section class="slide" id="p9" data-kind="page" data-p="P9" data-bg="assets/05/p3-03.jpg"  data-sec="55"
         data-act="第三幕 · 城市" data-title="三层能力">
-        <div class="pg-bg" style="background-image:url('assets/05/p3-03.jpg')"></div>
-        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 核心结构 · 路 · 城 · 人</p>
           <h2>智能交通的三层能力，托起城市现代化的三个维度</h2>
@@ -195,10 +188,8 @@
       </section>
 
       <!-- ================= 05 · 效率（原版：数据带 + 两做法 + 编队照片） ================= -->
-      <section class="slide" id="p10" data-kind="page" data-p="P10" data-sec="55"
+      <section class="slide" id="p10" data-kind="page" data-p="P10" data-bg="assets/05/p4-04.jpg"  data-sec="55"
         data-act="第三幕 · 城市" data-title="效率｜一条路">
-        <div class="pg-bg" style="background-image:url('assets/05/p4-04.jpg')"></div>
-        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 第一层 · 效率｜一条路</p>
           <h2>让要素流得起来</h2>
@@ -240,10 +231,8 @@
       </section>
 
       <!-- ================= 05 · 治理（原版：大图 + 说明 + 四个数据） ================= -->
-      <section class="slide" id="p11" data-kind="page" data-p="P11" data-sec="50"
+      <section class="slide" id="p11" data-kind="page" data-p="P11" data-bg="assets/05/p5-06.jpg"  data-sec="50"
         data-act="第三幕 · 城市" data-title="治理｜一座城">
-        <div class="pg-bg" style="background-image:url('assets/05/p5-06.jpg')"></div>
-        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 第二层 · 治理｜一座城</p>
           <h2>“雄安之眼”：让治理跑在事情前面</h2>
@@ -272,10 +261,8 @@
       </section>
 
       <!-- ================= 05 · 生活（原版：说明 + 数据 + 巴士照片） ================= -->
-      <section class="slide" id="p12" data-kind="page" data-p="P12" data-sec="50"
+      <section class="slide" id="p12" data-kind="page" data-p="P12" data-bg="assets/05/p6-08.jpg"  data-sec="50"
         data-act="第三幕 · 城市" data-title="生活｜一个人">
-        <div class="pg-bg" style="background-image:url('assets/05/p6-08.jpg')"></div>
-        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 第三层 · 生活｜一个人</p>
           <h2>L4 级无人驾驶公交车：让每个普通人都能体面到达</h2>
@@ -305,10 +292,8 @@
       </section>
 
       <!-- ================= 05 · 京雄走廊（原版：数据带 + 两栏清单 + 收费站照片） ================= -->
-      <section class="slide" id="p13" data-kind="page" data-p="P13" data-sec="45"
+      <section class="slide" id="p13" data-kind="page" data-p="P13" data-bg="assets/05/p7-10.jpg"  data-sec="45"
         data-act="第三幕 · 城市" data-title="京雄一小时">
-        <div class="pg-bg" style="background-image:url('assets/05/p7-10.jpg')"></div>
-        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 第三层 · 生活｜跨城走廊</p>
           <h2>京雄一小时：城市之间的那段路</h2>
@@ -352,10 +337,8 @@
       </section>
 
       <!-- ================= 05 · 国家部署（原版：三个数字 + 四份文件） ================= -->
-      <section class="slide" id="p14" data-kind="page" data-p="P14" data-sec="50"
+      <section class="slide" id="p14" data-kind="page" data-p="P14" data-bg="assets/05/p8-12.jpg"  data-sec="50"
         data-act="第三幕 · 城市" data-title="国家部署">
-        <div class="pg-bg" style="background-image:url('assets/05/p8-12.jpg')"></div>
-        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 升华 · 国家的重视</p>
           <h2>从雄安的做法，到国家层面的部署</h2>
