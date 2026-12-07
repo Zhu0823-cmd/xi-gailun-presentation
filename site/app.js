@@ -56,24 +56,63 @@
   var railTotal = $('#railTotal');
   if (railTotal) railTotal.textContent = '/ ' + mmss(totalSec);
 
-  /* ---------- 交互页懒加载 ---------- */
+  /* ---------- 交互页懒加载 + 隐藏其页面目录 ---------- */
+  function embedHideSelectors(src) {
+    if (src.indexOf('02-pipeline') > -1) return 'footer.deck, #timeline';
+    if (src.indexOf('03-teardown') > -1) return '#layers, nav.layers';
+    if (src.indexOf('03-supply') > -1) return '#layers, nav.layers';
+    return '';
+  }
+
+  function skinEmbed(frame, src) {
+    var doc;
+    try { doc = frame.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.head) return;
+
+    var sel = embedHideSelectors(src);
+    if (sel) {
+      var st = doc.createElement('style');
+      st.textContent = sel + '{display:none !important;}';
+      doc.head.appendChild(st);
+    }
+
+    // 3D 页全屏后外框 UI 全隐藏，留一条暗门：Ctrl + ←/→ 转发给外框翻页
+    doc.addEventListener('keydown', function (e) {
+      if (!e.ctrlKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+          window.parent.postMessage({ deckNav: e.key === 'ArrowRight' ? 1 : -1 }, '*');
+        } catch (err) { /* 跨域时静默 */ }
+      }
+    }, true);
+  }
+
   function loadEmbed(s) {
     var wrap = $('[data-embed]', s);
     if (!wrap) return;
     var frame = $('iframe', wrap);
     var src = s.dataset.src;
-    if (!frame || !src || frame.dataset.loaded === '1') return;
+    if (!frame || !src) return;
+    if (frame.dataset.loaded === '1') { skinEmbed(frame, src); return; }
     frame.dataset.loaded = '1';
     frame.addEventListener('load', function () {
       wrap.classList.add('is-loaded');
+      skinEmbed(frame, src);
     });
     frame.src = src;
   }
+
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.deckNav) go(idx + e.data.deckNav);
+  });
 
   /* ---------- 状态 ---------- */
   function updateChrome() {
     var s = slides[idx];
     app.classList.toggle('is-cover', s.id === 'p1');
+    app.classList.toggle('is-embed', s.classList.contains('slide--embed'));
     $('#chromePage').textContent = (s.dataset.kind === 'page')
       ? (s.dataset.p || '') + ' / ' + totalPages
       : '转场';

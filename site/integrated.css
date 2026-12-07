@@ -305,3 +305,13 @@ body{background:#101a2e;}
 .ig-cols.grid22 .ig-card.has-img .ig-body h3{font-size:23px;}
 .ig-cols.grid22 .ig-card.has-img .ig-body p{font-size:13.5px;line-height:1.55;}
 .ig-cols.grid22 .ig-card.has-img .ig-body .ig-tag{font-size:11.5px;line-height:1.55;padding-top:8px;}
+
+/* 3D 交互页：外框 UI 全隐藏，只留 3D 画面
+   （离开方式：Ctrl+←/→，或在未点入页面时按 ←/→） */
+.app.is-embed .chrome,
+.app.is-embed .rail{
+  opacity:0;visibility:hidden;pointer-events:none;
+}
+
+/* 顶栏删掉品牌后，页码/全屏保持靠右 */
+.chrome{justify-content:flex-end;}
