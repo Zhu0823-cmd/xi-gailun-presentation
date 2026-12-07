@@ -232,6 +232,8 @@
     var s = slides[idx];
     app.classList.toggle('is-cover', s.id === 'p1');
     app.classList.toggle('is-embed', s.classList.contains('slide--embed'));
+    var act = s.dataset.act || '';
+    document.body.dataset.section = act.indexOf('第三幕') === 0 ? '05' : (act.indexOf('第四幕') === 0 ? '06' : '');
     updateBackdrop(s);
     $('#chromePage').textContent = (s.dataset.kind === 'page')
       ? (s.dataset.p || '') + ' / ' + totalPages
@@ -328,6 +330,8 @@
   var qs = new URLSearchParams(location.search);
   var theme = qs.get('theme');
   if (theme) document.documentElement.setAttribute('data-theme', theme);
+  var sec = qs.get('sec') || 'cream';
+  document.documentElement.setAttribute('data-sec', sec);
 
   // 给 3D 页 iframe 内部用：翻页暗门（Ctrl+←/→）
   window.__deckNav = function (dir) { go(idx + dir); };

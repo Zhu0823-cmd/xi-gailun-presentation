@@ -1,0 +1,189 @@
+/* ============================================================
+   05 城市现代化 / 06 回到国家：明亮色系
+   只在 ?sec=cyan|amber|mint|violet 时生效
+   ============================================================ */
+
+/* 基础：05/06 各自的变量 */
+html[data-sec="cyan"] body[data-section="05"]{--accent:#22D3EE;--data:#A5F3FC;}
+html[data-sec="cyan"] body[data-section="06"]{--accent:#2DD4BF;--data:#99F6E4;}
+html[data-sec="amber"] body[data-section="05"]{--accent:#FFB020;--data:#FFD166;}
+html[data-sec="amber"] body[data-section="06"]{--accent:#FF8A3D;--data:#FFC078;}
+html[data-sec="mint"] body[data-section="05"]{--accent:#34D399;--data:#A3E635;}
+html[data-sec="mint"] body[data-section="06"]{--accent:#84CC16;--data:#BEF264;}
+html[data-sec="violet"] body[data-section="05"]{--accent:#A78BFA;--data:#F0ABFC;}
+html[data-sec="violet"] body[data-section="06"]{--accent:#E879F9;--data:#C4B5FD;}
+
+/* 05/06 的小标题前加一条亮色短线，章节感更强 */
+html[data-sec] body[data-section="05"] .slide.is-active .s-head::before,
+html[data-sec] body[data-section="06"] .slide.is-active .s-head::before{
+  content:"";display:block;width:76px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--data));
+  box-shadow:0 0 18px color-mix(in srgb,var(--accent) 35%,transparent);
+  margin-bottom:18px;
+}
+html[data-sec] body[data-section="05"] .ig-eyebrow,
+html[data-sec] body[data-section="06"] .ig-eyebrow{color:var(--accent);}
+
+/* 05 照片页：给暗色 scrim 加色相，而不是简单压黑 */
+html[data-sec="cyan"] body[data-section="05"] #backdrop::after{
+  background:linear-gradient(100deg,rgba(3,26,38,.95) 0%,rgba(4,34,47,.86) 46%,rgba(4,45,58,.55) 76%,rgba(4,45,58,.20) 100%);
+}
+html[data-sec="amber"] body[data-section="05"] #backdrop::after{
+  background:linear-gradient(100deg,rgba(38,20,10,.95) 0%,rgba(44,25,13,.86) 46%,rgba(70,36,16,.55) 76%,rgba(70,36,16,.22) 100%);
+}
+html[data-sec="mint"] body[data-section="05"] #backdrop::after{
+  background:linear-gradient(100deg,rgba(5,29,23,.95) 0%,rgba(7,38,29,.86) 46%,rgba(10,56,40,.55) 76%,rgba(10,56,40,.20) 100%);
+}
+html[data-sec="violet"] body[data-section="05"] #backdrop::after{
+  background:linear-gradient(100deg,rgba(24,14,40,.95) 0%,rgba(30,18,48,.86) 46%,rgba(50,30,75,.55) 76%,rgba(50,30,75,.22) 100%);
+}
+
+/* 05 的数据卡与正文卡 */
+html[data-sec] body[data-section="05"] .ig-stat{
+  border-color:color-mix(in srgb,var(--accent) 32%,transparent);
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--accent) 14%,rgba(14,27,44,.78)),
+    rgba(11,22,38,.52));
+}
+html[data-sec] body[data-section="05"] .ig-stat .k b{color:var(--data);}
+html[data-sec] body[data-section="05"] .ig-card{
+  border-color:color-mix(in srgb,var(--accent) 20%,transparent);
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--accent) 10%,rgba(22,40,64,.65)),
+    rgba(12,25,42,.48));
+}
+
+/* 06 等高线页：用一层薄色光把深蓝底“点亮”，不盖住等高线 */
+html[data-sec] body[data-section="06"] .slide.is-active::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 84% 6%,color-mix(in srgb,var(--accent) 36%,transparent),transparent 64%),
+    radial-gradient(760px 560px at 6% 94%,color-mix(in srgb,var(--data) 18%,transparent),transparent 68%);
+}
+html[data-sec] body[data-section="06"] .ig-card{
+  border-color:color-mix(in srgb,var(--accent) 38%,transparent);
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--accent) 16%,rgba(22,40,64,.66)),
+    rgba(12,25,42,.50));
+}
+html[data-sec] body[data-section="06"] .ig-card .ig-no,
+html[data-sec] body[data-section="06"] .ig-tag b{color:var(--accent);}
+html[data-sec] body[data-section="06"] .ig-quote b{color:var(--accent);}
+
+html[data-sec] body[data-section="06"] .kicker .owner{
+  color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+}
+html[data-sec] body[data-section="06"] .s-head h2{
+  text-shadow:0 0 38px color-mix(in srgb,var(--accent) 26%,transparent);
+}
+
+/* ============================================================
+   奶油亮色：05/06 专用浅色方案
+   不改变 01–04；只在 ?sec=cream 时生效
+   ============================================================ */
+html[data-sec="cream"] body[data-section="05"],
+html[data-sec="cream"] body[data-section="06"]{
+  --page:#F4EAD9;
+  --text:#2A2118;
+  --muted:#6B5A48;
+  --accent:#B45309;
+  --data:#0F766E;
+  --line:rgba(80,60,40,.16);
+  --line-soft:rgba(80,60,40,.08);
+  background:#F4EAD9;
+}
+
+/* 05 照片页：奶油色 scrim，照片只作为暖调底 */
+html[data-sec="cream"] body[data-section="05"] #backdrop{
+  filter:saturate(.72) sepia(.16) brightness(1.02);
+}
+html[data-sec="cream"] body[data-section="05"] #backdrop::after,
+html[data-sec="cream"] body[data-section="05"] #backdrop.is-cover::after{
+  background:linear-gradient(100deg,
+    rgba(248,241,230,.90) 0%,
+    rgba(248,241,230,.86) 40%,
+    rgba(248,241,230,.68) 68%,
+    rgba(248,241,230,.30) 88%,
+    rgba(248,241,230,.14) 100%);
+}
+html[data-sec="cream"] body[data-section="05"] .stage::before,
+html[data-sec="cream"] body[data-section="06"] .stage::before{
+  background:linear-gradient(180deg,rgba(248,241,230,.96) 0%,rgba(248,241,230,.62) 8%,rgba(248,241,230,0) 22%);
+}
+html[data-sec="cream"] body[data-section="05"] .chrome,
+html[data-sec="cream"] body[data-section="06"] .chrome{
+  background:linear-gradient(180deg,rgba(248,241,230,.94),rgba(248,241,230,0));
+  border-bottom-color:rgba(80,60,40,.08);
+}
+html[data-sec="cream"] body[data-section="05"] .chrome-page,
+html[data-sec="cream"] body[data-section="06"] .chrome-page,
+html[data-sec="cream"] body[data-section="05"] .brand-en,
+html[data-sec="cream"] body[data-section="06"] .brand-en{color:#6B5A48;}
+html[data-sec="cream"] body[data-section="05"] .ghost-btn,
+html[data-sec="cream"] body[data-section="06"] .ghost-btn{
+  background:rgba(255,250,242,.58);
+  border-color:rgba(80,60,40,.18);
+  color:#5A4634;
+}
+html[data-sec="cream"] body[data-section="05"] .ghost-btn:hover,
+html[data-sec="cream"] body[data-section="06"] .ghost-btn:hover{
+  background:rgba(255,250,242,.9);
+  color:#2A2118;
+}
+
+/* 05/06 的标题与说明 */
+html[data-sec="cream"] body[data-section="05"] .s-head h2,
+html[data-sec="cream"] body[data-section="06"] .s-head h2{
+  color:#2A2118;
+  text-shadow:none;
+}
+html[data-sec="cream"] body[data-section="05"] .dek,
+html[data-sec="cream"] body[data-section="06"] .dek,
+html[data-sec="cream"] body[data-section="05"] .ig-sub,
+html[data-sec="cream"] body[data-section="06"] .ig-sub{color:#6B5A48;}
+html[data-sec="cream"] body[data-section="05"] .s-foot,
+html[data-sec="cream"] body[data-section="06"] .s-foot{color:#7A6A58;}
+html[data-sec="cream"] body[data-section="05"] .kicker,
+html[data-sec="cream"] body[data-section="06"] .kicker{color:#7A6A58;}
+html[data-sec="cream"] body[data-section="05"] .kicker .owner,
+html[data-sec="cream"] body[data-section="06"] .kicker .owner{color:#B45309;border-color:rgba(180,83,9,.45);}
+html[data-sec="cream"] body[data-section="05"] .ig-eyebrow,
+html[data-sec="cream"] body[data-section="06"] .ig-eyebrow{color:#B45309;}
+
+/* 05/06 的卡片：奶油纸面，不用深色玻璃 */
+html[data-sec="cream"] body[data-section="05"] .ig-stat,
+html[data-sec="cream"] body[data-section="06"] .ig-stat,
+html[data-sec="cream"] body[data-section="05"] .ig-card,
+html[data-sec="cream"] body[data-section="06"] .ig-card{
+  border-color:rgba(120,90,55,.16);
+  background:linear-gradient(180deg,rgba(255,250,242,.88),rgba(250,243,231,.64));
+  box-shadow:0 16px 42px rgba(95,68,38,.12);
+}
+html[data-sec="cream"] body[data-section="05"] .ig-stat .v,
+html[data-sec="cream"] body[data-section="06"] .ig-stat .v{color:#2A2118;}
+html[data-sec="cream"] body[data-section="05"] .ig-stat .k,
+html[data-sec="cream"] body[data-section="06"] .ig-stat .k{color:#6B5A48;}
+html[data-sec="cream"] body[data-section="05"] .ig-stat .k b,
+html[data-sec="cream"] body[data-section="06"] .ig-stat .k b{color:#0F766E;}
+html[data-sec="cream"] body[data-section="05"] .ig-card h3,
+html[data-sec="cream"] body[data-section="06"] .ig-card h3{color:#2A2118;}
+html[data-sec="cream"] body[data-section="05"] .ig-card p,
+html[data-sec="cream"] body[data-section="06"] .ig-card p,
+html[data-sec="cream"] body[data-section="05"] .ig-list li,
+html[data-sec="cream"] body[data-section="06"] .ig-list li{color:#4F4032;}
+html[data-sec="cream"] body[data-section="05"] .ig-card .ig-tag,
+html[data-sec="cream"] body[data-section="06"] .ig-card .ig-tag{color:#0F766E;border-top-color:rgba(120,90,55,.14);}
+html[data-sec="cream"] body[data-section="05"] .ig-card .ig-tag b,
+html[data-sec="cream"] body[data-section="06"] .ig-card .ig-tag b{color:#B45309;}
+
+/* 06 的等高线：反相成暖灰线，避免浅底上看不见 */
+html[data-sec="cream"] body[data-section="06"] #contourField{
+  filter:saturate(1.75) brightness(.74) contrast(1.08);
+  opacity:.84;
+}
+html[data-sec="cream"] body[data-section="06"] .slide.is-active::before{
+  background:
+    radial-gradient(900px 620px at 84% 6%,rgba(255,255,255,.35),transparent 64%),
+    radial-gradient(760px 560px at 6% 94%,rgba(180,83,9,.07),transparent 68%);
+}

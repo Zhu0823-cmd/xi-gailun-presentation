@@ -167,7 +167,20 @@
   var COLD = [77, 99, 200];
   var WARM = [224, 122, 95];
 
+  function creamPalette() {
+    if (document.documentElement.getAttribute('data-sec') !== 'cream' ||
+        document.body.dataset.section !== '06') {
+      WARM = [224, 122, 95];
+      COLD = [77, 99, 200];
+      return false;
+    }
+    WARM = [166, 62, 18];
+    COLD = [13, 122, 108];
+    return true;
+  }
+
   function draw(t) {
+    creamPalette();
     ctx.clearRect(0, 0, W, H);
     var drift = REDUCED ? 0.35 : t * CFG.drift;
     var step = (hMax - hMin) / CFG.levels;
