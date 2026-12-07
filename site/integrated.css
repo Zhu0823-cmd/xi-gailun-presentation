@@ -315,3 +315,10 @@ body{background:#101a2e;}
 
 /* 顶栏删掉品牌后，页码/全屏保持靠右 */
 .chrome{justify-content:flex-end;}
+
+/* 01/06 图片到位：占位框换成实图 */
+.imgslot.filled{border:0;background:none;padding:0;}
+.imgslot.filled img{width:100%;height:100%;object-fit:cover;display:block;border-radius:14px;}
+.imgslot--bleed.filled{border-radius:0;}
+.imgslot--bleed.filled img{border-radius:0;}
+.ig-card.has-img .imgslot.filled{border-bottom:0;}
