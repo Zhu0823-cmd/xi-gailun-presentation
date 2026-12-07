@@ -29,9 +29,13 @@
 
     <main class="deck" id="deck">
 
-      <!-- ================= 01 · 封面 ================= -->
+      <!-- ================= 01 · 封面（原版：整幅实景图 + 标题） ================= -->
       <section class="slide slide--cover" id="p1" data-kind="page" data-p="P1" data-sec="30"
         data-act="序章 · 雄安" data-title="封面">
+        <div class="imgslot imgslot--bleed">
+          <span class="sl"><b>assets/img/p1-day.jpg · 待补图</b>白天的雄安容东片区城市道路</span>
+        </div>
+        <div class="pg-scrim pg-scrim--cover"></div>
         <div class="ig-cover">
           <p class="ig-eyebrow">习近平新时代中国特色社会主义思想概论 · 课程展示</p>
           <h1 class="ig-title">蓝图落笔在<b>雄安</b><br>路网铺展向未来</h1>
@@ -44,115 +48,92 @@
         </div>
       </section>
 
-      <!-- ================= 01 · 观察点 ================= -->
+      <!-- ================= 01 · 观察点（原版：一张大图 + 车路网三行） ================= -->
       <section class="slide" id="p2" data-kind="page" data-p="P2" data-sec="50"
         data-act="序章 · 雄安" data-title="观察点：雄安">
         <div class="s-head">
-          <p class="kicker"><span class="owner">01</span> 观察点 · 雄安</p>
+          <p class="kicker"><span class="owner">01</span> 第一部分 · 观察点</p>
           <h2>观察点：雄安</h2>
           <p class="dek">从一辆车，到一条路，到一张网。三个尺度，看出同一种做事方法。</p>
         </div>
         <div class="s-body">
-          <div class="ig-cols c3">
-            <article class="ig-card">
-              <p class="ig-no">01</p>
-              <h3>车</h3>
-              <p>在固定线路上常态运行。不是展台上的演示，是每天到站、开门、再出发的公共交通。</p>
-              <p class="ig-tag">L4 级 · 901 路 · 已投放 22 辆</p>
-            </article>
-            <article class="ig-card">
-              <p class="ig-no">02</p>
-              <h3>路</h3>
-              <p>杆柱合一，信号跟着车流走。路自己会看、会算，也把数据交回给城市。</p>
-              <p class="ig-tag">数字道路 500+ km · 智慧灯杆 3700+ 根</p>
-            </article>
-            <article class="ig-card">
-              <p class="ig-no">03</p>
-              <h3>网</h3>
-              <p>数字城市与现实城市同步生长。地上建到什么程度，数据就通到什么程度。</p>
-              <p class="ig-tag">城市计算中心 · 汇聚 280 亿条运行数据</p>
-            </article>
+          <div class="ig-observe">
+            <div class="imgslot">
+              <span class="sl"><b>assets/img/w1-city.jpg · 待补图</b>雄安容东片区</span>
+            </div>
+            <div class="ig-obs-rows">
+              <div class="ig-obs-row">
+                <div class="imgslot"><span class="sl"><b>w1-bus.jpg</b>智能网联巴士</span></div>
+                <div class="t"><b>车</b><span>在固定线路上常态运行，不是展台上的演示。</span></div>
+              </div>
+              <div class="ig-obs-row">
+                <div class="imgslot"><span class="sl"><b>w1-pole.jpg</b>多功能信息杆柱</span></div>
+                <div class="t"><b>路</b><span>杆柱合一，信号跟着车流走。</span></div>
+              </div>
+              <div class="ig-obs-row">
+                <div class="imgslot"><span class="sl"><b>r-grid.jpg</b>城市路网</span></div>
+                <div class="t"><b>网</b><span>数字城市与现实城市同步生长。</span></div>
+              </div>
+            </div>
           </div>
         </div>
         <p class="s-foot">三个尺度不是三件事：车在跑、路在看、网在算，最后都落在同一座城上。</p>
       </section>
 
-      <!-- ================= 02 · 流水线（交互页） ================= -->
+      <!-- ================= 02 · 流水线（整页铺满） ================= -->
       <section class="slide slide--embed" id="p3" data-kind="page" data-p="P3" data-sec="70"
         data-act="第二幕 · 造车" data-title="流水线" data-src="parts/02-pipeline/index.html">
-        <div class="s-head">
-          <p class="kicker"><span class="owner">02</span> 流水线 · 从一辆车到一座城</p>
-          <h2>从一辆车，看一座未来之城</h2>
-          <p class="dek">五道工序、一条产线：把「造车」拆成可以逐站讲解的系统。</p>
-        </div>
         <div class="s-body">
           <div class="embed" data-embed>
             <div class="embed-ph">交互页载入中<b>·</b>首次打开约需几秒</div>
             <iframe title="智能汽车流水线演示" loading="lazy"></iframe>
           </div>
         </div>
-        <p class="s-foot">交互页：鼠标拖动查看、滚轮缩放；按 R 或 Esc 回到全景。翻页请先点页面空白处，再按 ← →。</p>
       </section>
 
-      <!-- ================= 03 · 拆解（交互页） ================= -->
+      <!-- ================= 03 · 拆解（整页铺满） ================= -->
       <section class="slide slide--embed" id="p4" data-kind="page" data-p="P4" data-sec="70"
         data-act="第二幕 · 造车" data-title="汽车拆解" data-src="parts/03-teardown.html">
-        <div class="s-head">
-          <p class="kicker"><span class="owner">03</span> 拆解 · 四层结构</p>
-          <h2>一辆智能汽车，拆成四层</h2>
-          <p class="dek">机械、电子电气、软件、云端——四层叠起来，才是今天的一辆车。</p>
-        </div>
         <div class="s-body">
           <div class="embed" data-embed>
             <div class="embed-ph">交互页载入中<b>·</b>首次打开约需几秒</div>
             <iframe title="智能汽车四层拆解" loading="lazy"></iframe>
           </div>
         </div>
-        <p class="s-foot">交互页：拖动旋转、滚轮缩放；可切换「按系统拆 / 按层次拆」。翻页请先点页面空白处，再按 ← →。</p>
       </section>
 
-      <!-- ================= 03 · 产业链（交互页） ================= -->
+      <!-- ================= 03 · 产业链（整页铺满） ================= -->
       <section class="slide slide--embed" id="p5" data-kind="page" data-p="P5" data-sec="70"
         data-act="第二幕 · 造车" data-title="产业链" data-src="parts/03-supply.html">
-        <div class="s-head">
-          <p class="kicker"><span class="owner">03</span> 产业链 · 协同</p>
-          <h2>决定量产的是整张产业网</h2>
-          <p class="dek">整车厂真正组织的，是几百家供应商同时不出错。</p>
-        </div>
         <div class="s-body">
           <div class="embed" data-embed>
             <div class="embed-ph">交互页载入中<b>·</b>首次打开约需几秒</div>
             <iframe title="产业链协同演示" loading="lazy"></iframe>
           </div>
         </div>
-        <p class="s-foot">交互页：可点击节点查看上下游关系。翻页请先点页面空白处，再按 ← →。</p>
       </section>
 
-      <!-- ================= 04 · 3D 沙盘（交互页） ================= -->
+      <!-- ================= 04 · 3D 沙盘（整页铺满） ================= -->
       <section class="slide slide--embed" id="p6" data-kind="page" data-p="P6" data-sec="60"
         data-act="第二幕 · 造车" data-title="3D 沙盘" data-src="parts/04-sandbox/index.html">
-        <div class="s-head">
-          <p class="kicker"><span class="owner">04</span> 数字孪生 · 城市沙盘</p>
-          <h2>雄安新区 3D 智慧交通沙盘</h2>
-          <p class="dek">把整座城市的路网、信号与车流，放进一个可以旋转的沙盘。</p>
-        </div>
         <div class="s-body">
           <div class="embed" data-embed>
             <div class="embed-ph">交互页载入中<b>·</b>首次打开约需几秒</div>
             <iframe title="雄安新区 3D 智慧交通沙盘" loading="lazy"></iframe>
           </div>
         </div>
-        <p class="s-foot">交互页：左键旋转、滚轮缩放、右键平移；R / Esc 返回全景。翻页请先点页面空白处，再按 ← →。</p>
       </section>
 
-      <!-- ================= 05 · 城市现代化 封面 ================= -->
+      <!-- ================= 05 · 封面（原版：满版背景照 + 标题 + 四个数字） ================= -->
       <section class="slide slide--cover" id="p7" data-kind="page" data-p="P7" data-sec="45"
         data-act="第三幕 · 城市" data-title="城市现代化">
+        <div class="pg-bg" style="background-image:url('assets/05/p1-01.jpg')"></div>
+        <div class="pg-scrim pg-scrim--cover"></div>
         <div class="ig-cover">
           <p class="ig-eyebrow">05 · 城市现代化 · 雄安现场</p>
           <h1 class="ig-title">当交通开始“会思考”<br><b>一座城市</b>会变成什么样</h1>
           <p class="ig-sub">一条路 · 一座城 · 一个人</p>
-          <div class="ig-stats" style="margin-top:60px">
+          <div class="ig-stats" style="margin-top:56px">
             <div class="ig-stat"><div class="v">500<small>+ km</small></div><div class="k">数字道路与自动驾驶专用道</div></div>
             <div class="ig-stat"><div class="v">109<small>km</small></div><div class="k">京雄高速自动驾驶专用车道</div></div>
             <div class="ig-stat"><div class="v">280<small>亿条</small></div><div class="k">城市计算中心汇聚的运行数据</div></div>
@@ -161,9 +142,11 @@
         </div>
       </section>
 
-      <!-- ================= 05 · 设问 ================= -->
+      <!-- ================= 05 · 设问（原版：整页实景 + 一句话） ================= -->
       <section class="slide" id="p8" data-kind="page" data-p="P8" data-sec="35"
         data-act="第三幕 · 城市" data-title="设问">
+        <div class="pg-bg" style="background-image:url('assets/05/p2-02.jpg')"></div>
+        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 设问 · The Question</p>
         </div>
@@ -176,9 +159,11 @@
         </div>
       </section>
 
-      <!-- ================= 05 · 三层能力 ================= -->
+      <!-- ================= 05 · 三层能力（原版：路 / 城 / 人 三栏） ================= -->
       <section class="slide" id="p9" data-kind="page" data-p="P9" data-sec="55"
         data-act="第三幕 · 城市" data-title="三层能力">
+        <div class="pg-bg" style="background-image:url('assets/05/p3-03.jpg')"></div>
+        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 核心结构 · 路 · 城 · 人</p>
           <h2>智能交通的三层能力，托起城市现代化的三个维度</h2>
@@ -218,9 +203,11 @@
         <p class="s-foot">三层不是并列的功能清单：流动决定效率，预判决定治理，可达决定谁被算进城市里。</p>
       </section>
 
-      <!-- ================= 05 · 效率 ================= -->
+      <!-- ================= 05 · 效率（原版：数据带 + 两做法 + 编队照片） ================= -->
       <section class="slide" id="p10" data-kind="page" data-p="P10" data-sec="55"
         data-act="第三幕 · 城市" data-title="效率｜一条路">
+        <div class="pg-bg" style="background-image:url('assets/05/p4-04.jpg')"></div>
+        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 第一层 · 效率｜一条路</p>
           <h2>让要素流得起来</h2>
@@ -233,7 +220,7 @@
             <div class="ig-stat"><div class="v">800<small>m</small></div><div class="k">路侧数据采集杆间距</div></div>
             <div class="ig-stat"><div class="v">5–10<small>%</small></div><div class="k">编队行驶后车节油</div></div>
           </div>
-          <div class="ig-cols c2" style="margin-top:24px">
+          <div class="ig-cols c3-2p" style="margin-top:22px;height:calc(100% - 118px)">
             <article class="ig-card">
               <p class="ig-no">做法一</p>
               <h3>先让路“长眼睛”</h3>
@@ -252,66 +239,85 @@
                 <li><b>5%–10%</b>后车节油；省掉驾驶员再降本 20%–30%</li>
               </ul>
             </article>
+            <figure class="ig-photo">
+              <img src="assets/05/p4-05.jpg" alt="京雄高速河北段，一辆 L2 级领航车与两辆 L4 级自动驾驶重卡组成一拖二编队行驶">
+              <figcaption>京雄高速河北段 · 图片来源：河北省交通运输厅</figcaption>
+            </figure>
           </div>
         </div>
         <p class="s-foot">数据来源：河北省交通运输厅。</p>
       </section>
 
-      <!-- ================= 05 · 治理 ================= -->
+      <!-- ================= 05 · 治理（原版：大图 + 说明 + 四个数据） ================= -->
       <section class="slide" id="p11" data-kind="page" data-p="P11" data-sec="50"
         data-act="第三幕 · 城市" data-title="治理｜一座城">
+        <div class="pg-bg" style="background-image:url('assets/05/p5-06.jpg')"></div>
+        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 第二层 · 治理｜一座城</p>
           <h2>“雄安之眼”：让治理跑在事情前面</h2>
           <p class="dek">2022 年 9 月建成投运 · 新区唯一永久性数据中心 · 汇聚超 280 亿条城市运行数据。</p>
         </div>
         <div class="s-body">
-          <div class="ig-split">
-            <div class="prose">
-              <p>国内首创的景观化隐蔽式城市计算中心：主体建筑如一块晶莹的方石嵌在湖面上，与倒影合成一只眼睛。<b>数字孪生城市的“之脑、之眼、之芯”，都在这一座建筑里。</b></p>
-              <p>数据在这里汇合之后，红绿灯可以按排队长度配时，事故可以在拥堵扩散前被推送到指挥端。治理从“事后处置”前移到“事前预判”。</p>
-              <p class="src">资料来源：中国雄安官网</p>
-            </div>
-            <div class="ig-stats" style="grid-template-columns:1fr 1fr;">
-              <div class="ig-stat"><div class="v">45<small>亩</small></div><div class="k">园区占地</div></div>
-              <div class="ig-stat"><div class="v">3.98<small>万㎡</small></div><div class="k">总建筑面积</div></div>
-              <div class="ig-stat"><div class="v">10.99<small>亿元</small></div><div class="k">总投资</div></div>
-              <div class="ig-stat"><div class="v">280<small>亿条</small></div><div class="k">汇聚数据</div></div>
+          <div class="ig-split fill">
+            <figure class="ig-photo">
+              <img src="assets/05/p5-07.jpg" alt="夜幕下的雄安城市计算中心“雄安之眼”，方石建筑与湖面倒影构成一只眼睛">
+              <figcaption>雄安城市计算中心 · 图片来源：中国雄安官网</figcaption>
+            </figure>
+            <div>
+              <div class="prose">
+                <p>国内首创的景观化隐蔽式城市计算中心：主体建筑如一块晶莹的方石嵌在湖面上，与倒影合成一只眼睛。<b>数字孪生城市的“之脑、之眼、之芯”，都在这一座建筑里。</b></p>
+              </div>
+              <div class="ig-stats" style="grid-template-columns:1fr 1fr;margin-top:18px">
+                <div class="ig-stat"><div class="v">45<small>亩</small></div><div class="k">园区占地</div></div>
+                <div class="ig-stat"><div class="v">3.98<small>万㎡</small></div><div class="k">总建筑面积</div></div>
+                <div class="ig-stat"><div class="v">10.99<small>亿元</small></div><div class="k">总投资</div></div>
+                <div class="ig-stat"><div class="v">280<small>亿条</small></div><div class="k">汇聚数据</div></div>
+              </div>
             </div>
           </div>
         </div>
         <p class="s-foot">一座建筑解决不了治理；它只是把「看见—计算—调度」这条链路，装进同一个屋檐下。</p>
       </section>
 
-      <!-- ================= 05 · 生活 ================= -->
+      <!-- ================= 05 · 生活（原版：说明 + 数据 + 巴士照片） ================= -->
       <section class="slide" id="p12" data-kind="page" data-p="P12" data-sec="50"
         data-act="第三幕 · 城市" data-title="生活｜一个人">
+        <div class="pg-bg" style="background-image:url('assets/05/p6-08.jpg')"></div>
+        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 第三层 · 生活｜一个人</p>
           <h2>L4 级无人驾驶公交车：让每个普通人都能体面到达</h2>
           <p class="dek">901 路 · 全国首例纳入公交运营的自动驾驶车辆 · 2024 年 11 月已投放 22 辆。</p>
         </div>
         <div class="s-body">
-          <div class="ig-split">
-            <div class="prose">
-              <p>车身约为普通公交的一半大小，车上没有驾驶员，只有一名安全员——<b>非必要不介入驾驶</b>。</p>
-              <p>纯电动续航超 200 公里，遇行人和障碍物自动提前 20 米减速。它跑的是固定线路、固定站点，和普通公交一样买票上车。</p>
-              <p class="src">资料来源：新华社</p>
+          <div class="ig-split fill">
+            <div>
+              <div class="prose">
+                <p>车身约为普通公交的一半大小，车上没有驾驶员，只有一名安全员——<b>非必要不介入驾驶</b>。</p>
+                <p>纯电动续航超 200 公里，遇行人和障碍物自动提前 20 米减速。固定线路、固定站点，和普通公交一样买票上车。</p>
+              </div>
+              <div class="ig-stats" style="grid-template-columns:1fr 1fr;margin-top:18px">
+                <div class="ig-stat"><div class="v">22<small>辆</small></div><div class="k">已投放运营</div></div>
+                <div class="ig-stat"><div class="v">20<small>万+ km</small></div><div class="k">累计安全行驶</div></div>
+                <div class="ig-stat"><div class="v">240<small>m</small></div><div class="k">雷达感知距离</div></div>
+                <div class="ig-stat"><div class="v">100<small>ms</small></div><div class="k">系统响应</div></div>
+              </div>
             </div>
-            <div class="ig-stats" style="grid-template-columns:1fr 1fr;">
-              <div class="ig-stat"><div class="v">22<small>辆</small></div><div class="k">已投放运营</div></div>
-              <div class="ig-stat"><div class="v">20<small>万+ km</small></div><div class="k">累计安全行驶</div></div>
-              <div class="ig-stat"><div class="v">200<small>km</small></div><div class="k">纯电续航</div></div>
-              <div class="ig-stat"><div class="v">20<small>m</small></div><div class="k">遇行人提前减速</div></div>
-            </div>
+            <figure class="ig-photo">
+              <img src="assets/05/p6-09.jpg" alt="雄安新区 901 路 L4 级智能网联巴士行驶在容东片区街头">
+              <figcaption>901 路 L4 级巴士 · 图片来源：新华社</figcaption>
+            </figure>
           </div>
         </div>
         <p class="s-foot">「人人可达」不是把车做得多先进，而是让不开车的人也能被接上。</p>
       </section>
 
-      <!-- ================= 05 · 京雄走廊 ================= -->
+      <!-- ================= 05 · 京雄走廊（原版：数据带 + 两栏清单 + 收费站照片） ================= -->
       <section class="slide" id="p13" data-kind="page" data-p="P13" data-sec="45"
         data-act="第三幕 · 城市" data-title="京雄一小时">
+        <div class="pg-bg" style="background-image:url('assets/05/p7-10.jpg')"></div>
+        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 第三层 · 生活｜跨城走廊</p>
           <h2>京雄一小时：城市之间的那段路</h2>
@@ -324,7 +330,7 @@
             <div class="ig-stat"><div class="v">109<small>km</small></div><div class="k">自动驾驶专用车道（双向）</div></div>
             <div class="ig-stat"><div class="v">3700<small>+</small></div><div class="k">路侧智慧灯杆</div></div>
           </div>
-          <div class="ig-cols c2" style="margin-top:24px">
+          <div class="ig-cols c3-2p" style="margin-top:22px;height:calc(100% - 118px)">
             <article class="ig-card">
               <p class="ig-no">做法一</p>
               <h3>把两座城接成一条走廊</h3>
@@ -345,143 +351,170 @@
                 <dt>异常推送</dt><dd>一键触达 <small>秒级</small></dd>
               </dl>
             </article>
+            <figure class="ig-photo">
+              <img src="assets/05/p7-11.jpg" alt="京雄高速雄安北收费站航拍，匝道与站区建筑铺展在华北平原上">
+              <figcaption>京雄高速雄安北收费站 · 图片来源：河北省交通运输厅</figcaption>
+            </figure>
           </div>
         </div>
         <p class="s-foot">数据来源：河北省交通运输厅。</p>
       </section>
 
-      <!-- ================= 05 · 国家部署 ================= -->
+      <!-- ================= 05 · 国家部署（原版：三个数字 + 四份文件） ================= -->
       <section class="slide" id="p14" data-kind="page" data-p="P14" data-sec="50"
         data-act="第三幕 · 城市" data-title="国家部署">
+        <div class="pg-bg" style="background-image:url('assets/05/p8-12.jpg')"></div>
+        <div class="pg-scrim"></div>
         <div class="s-head">
           <p class="kicker"><span class="owner">05</span> 升华 · 国家的重视</p>
           <h2>从雄安的做法，到国家层面的部署</h2>
           <p class="dek">雄安是“千年大计、国家大事”，也是我国首批交通强国建设试点。</p>
         </div>
         <div class="s-body">
-          <div class="ig-cols c4">
-            <article class="ig-card">
-              <p class="ig-en">国务院批复</p>
+          <div class="ig-stats c3">
+            <div class="ig-stat"><div class="v">4<small>份</small></div><div class="k">国家级文件</div></div>
+            <div class="ig-stat"><div class="v">2<small>个</small></div><div class="k">国家级部署</div></div>
+            <div class="ig-stat"><div class="v">1<small>座</small></div><div class="k">先行先试的城市</div></div>
+          </div>
+          <div class="ig-policy" style="margin-top:24px">
+            <article class="pcard">
+              <p class="eyebrow">国务院批复</p>
               <h3>《河北雄安新区总体规划（2018—2035年）》</h3>
-              <p>坚持<b>数字城市与现实城市同步规划、同步建设</b>，适度超前布局智能基础设施。</p>
-              <p class="ig-tag">2018 · 总体规划</p>
+              <p>坚持数字城市与现实城市同步规划、同步建设，适度超前布局智能基础设施。</p>
             </article>
-            <article class="ig-card">
-              <p class="ig-en">中共中央 国务院 · 2019-09</p>
+            <article class="pcard">
+              <p class="eyebrow">中共中央 国务院 · 2019-09</p>
               <h3>《交通强国建设纲要》</h3>
-              <p>到 <b>2035 年基本建成交通强国</b>；鼓励有条件的地方和企业先行先试——雄安正是首批试点。</p>
-              <p class="ig-tag">2019 · 交通强国</p>
+              <p>到 2035 年基本建成交通强国；鼓励有条件的地方和企业先行先试——雄安正是首批试点。</p>
             </article>
-            <article class="ig-card">
-              <p class="ig-en">中共中央 国务院 · 2025-08</p>
+            <article class="pcard">
+              <p class="eyebrow">中共中央 国务院 · 2025-08</p>
               <h3>《关于推动城市高质量发展的意见》</h3>
-              <p>把“提升城际、城内通勤效率”上升为 <b>国家战略任务</b>。</p>
-              <p class="ig-tag">2025 · 城市高质量发展</p>
+              <p>把“提升城际、城内通勤效率”上升为国家战略任务。</p>
             </article>
-            <article class="ig-card">
-              <p class="ig-en">交通运输部等 7 部门</p>
+            <article class="pcard">
+              <p class="eyebrow">交通运输部等 7 部门</p>
               <h3>《关于“人工智能+交通运输”的实施意见》</h3>
-              <p><b>2027 年</b>人工智能在交通典型场景广泛应用；<b>2030 年</b>关键技术自主可控、总体水平居世界前列。</p>
-              <p class="ig-tag">2027 / 2030 · AI+交通</p>
+              <p>2027 年人工智能在交通典型场景广泛应用；2030 年关键技术自主可控。</p>
             </article>
           </div>
         </div>
         <p class="s-foot">4 份文件、2 个国家级部署、1 座城市：雄安不是孤例，是一套做法的先手。</p>
       </section>
 
-      <!-- ================= 06 · 三件事 ================= -->
+      <!-- ================= 06 · 三件事（原版：三图三事） ================= -->
       <section class="slide" id="p15" data-kind="page" data-p="P15" data-sec="45"
         data-act="第四幕 · 国家" data-title="对普通人，是三件事">
         <div class="s-head">
-          <p class="kicker"><span class="owner">06</span> 人民生活 · 一个人</p>
+          <p class="kicker"><span class="owner">06</span> 第五部分 · 人民生活</p>
           <h2>对普通人，是三件事</h2>
           <p class="dek">不是技术指标，是每天出门时能感觉到的三件事。</p>
         </div>
         <div class="s-body">
-          <div class="ig-cols c3 short">
-            <article class="ig-card">
-              <p class="ig-no">01</p>
-              <h3>时间可预期</h3>
-              <p>不是让车更快，是让人知道堵在哪、堵多久。</p>
-              <p class="ig-tag">出行前就知道要花多少时间</p>
+          <div class="ig-cols c3">
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>a-busstop.jpg · 待补图</b>清晨公交站</span></div>
+              <div class="ig-body">
+                <h3>时间可预期</h3>
+                <p>不是让车更快，是让人知道堵在哪、堵多久。</p>
+              </div>
             </article>
-            <article class="ig-card">
-              <p class="ig-no">02</p>
-              <h3>出门更安全</h3>
-              <p>路口、学校、医院优先；急救车能不能快一分钟，也靠它。</p>
-              <p class="ig-tag">路口的优先级可以交给系统</p>
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>a-cross.jpg · 待补图</b>夜间智慧路口发光人行横道</span></div>
+              <div class="ig-body">
+                <h3>出门更安全</h3>
+                <p>路口、学校、医院优先；急救车能不能快一分钟，也靠它。</p>
+              </div>
             </article>
-            <article class="ig-card">
-              <p class="ig-no">03</p>
-              <h3>更多人能用</h3>
-              <p>老人、孩子、不开车的人，靠公交、慢行和无障碍设施。</p>
-              <p class="ig-tag">被算进城市的不只是开车的人</p>
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>a-elder.jpg · 待补图</b>老人乘坐低地板公交</span></div>
+              <div class="ig-body">
+                <h3>更多人能用</h3>
+                <p>老人、孩子、不开车的人，靠公交、慢行和无障碍设施。</p>
+              </div>
             </article>
           </div>
         </div>
         <p class="s-foot">这三件事，没有一件能靠单项技术解决。</p>
       </section>
 
-      <!-- ================= 06 · 四个特点 ================= -->
+      <!-- ================= 06 · 四个特点（原版：四图四块） ================= -->
       <section class="slide" id="p16" data-kind="page" data-p="P16" data-sec="55"
         data-act="第四幕 · 国家" data-title="对城市，是四个特点">
         <div class="s-head">
-          <p class="kicker"><span class="owner">06</span> 城市逻辑 · 一座城</p>
+          <p class="kicker"><span class="owner">06</span> 第五部分 · 城市逻辑</p>
           <h2>对城市，是四个特点</h2>
           <p class="dek">每个特点背后都有一处难点——难点往往不在技术里。</p>
         </div>
         <div class="s-body">
           <div class="ig-cols grid22">
-            <article class="ig-card">
-              <p class="ig-en">PLAN FIRST</p>
-              <h3>规划先行</h3>
-              <p>数字道路与城市同步规划、同步建设，道路、杆柱、管线、通信一次预留到位。</p>
-              <p class="ig-tag"><b>难点</b> 标准和预留要在城市成形前定下来，定早了怕错，定晚了改不动。</p>
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>a-model.jpg · 待补图</b>规划沙盘</span></div>
+              <div class="ig-body">
+                <h3>规划先行</h3>
+                <p>数字道路与城市同步规划、同步建设，道路、杆柱、管线、通信一次预留到位。</p>
+                <p class="ig-tag"><b>难点</b> 标准和预留要在城市成形前定下来，定早了怕错，定晚了改不动。</p>
+              </div>
             </article>
-            <article class="ig-card">
-              <p class="ig-en">SYSTEM WIDE</p>
-              <h3>系统协同</h3>
-              <p>车、路、信号、公交、云平台统一接入，路口不再各管一段。</p>
-              <p class="ig-tag"><b>难点</b> 不在技术，在行政。数据在谁手里、谁有权调用、谁负责。</p>
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>a-center.jpg · 待补图</b>交通运行指挥中心</span></div>
+              <div class="ig-body">
+                <h3>系统协同</h3>
+                <p>车、路、信号、公交、云平台统一接入，路口不再各管一段。</p>
+                <p class="ig-tag"><b>难点</b> 不在技术，在行政。数据在谁手里、谁有权调用、谁负责。</p>
+              </div>
             </article>
-            <article class="ig-card">
-              <p class="ig-en">LOW CARBON</p>
-              <h3>绿色低碳</h3>
-              <p>电动化、公交优先、慢行系统、充电网络一起推，看的是整座城市的用能结构。</p>
-              <p class="ig-tag"><b>难点</b> 车、路、电网、能源规划，任何一环单独优化，效果都有限。</p>
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>b-charge.jpg · 待补图</b>夜间充电</span></div>
+              <div class="ig-body">
+                <h3>绿色低碳</h3>
+                <p>电动化、公交优先、慢行系统、充电网络一起推，看的是整座城市的用能结构。</p>
+                <p class="ig-tag"><b>难点</b> 车、路、电网、能源规划，任何一环单独优化，效果都有限。</p>
+              </div>
             </article>
-            <article class="ig-card">
-              <p class="ig-en">RUN &amp; MAINTAIN</p>
-              <h3>长期运营</h3>
-              <p>设备有人修、数据有人管、规则有人定。建设是一次性投入，运营是长期支出。</p>
-              <p class="ig-tag"><b>难点</b> 建得起来、养不下去是普遍问题，这一条不属于技术，也最难。</p>
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>a-maint.jpg · 待补图</b>夜间检修</span></div>
+              <div class="ig-body">
+                <h3>长期运营</h3>
+                <p>设备有人修、数据有人管、规则有人定。建设是一次性投入，运营是长期支出。</p>
+                <p class="ig-tag"><b>难点</b> 建得起来、养不下去是普遍问题，这一条不属于技术，也最难。</p>
+              </div>
             </article>
           </div>
         </div>
         <p class="s-foot">四个特点里，最难的是第四条：长期运营。</p>
       </section>
 
-      <!-- ================= 06 · 从一座城看一个国家 ================= -->
+      <!-- ================= 06 · 从一座城看一个国家（原版：三图三线） ================= -->
       <section class="slide" id="p17" data-kind="page" data-p="P17" data-sec="40"
         data-act="第四幕 · 国家" data-title="从一座城，看一个国家">
         <div class="s-head">
-          <p class="kicker"><span class="owner">06</span> 国家未来 · 收束</p>
+          <p class="kicker"><span class="owner">06</span> 第五部分 · 国家未来</p>
           <h2>从一座城，看一个国家</h2>
           <p class="dek">未来不是等技术到来，而是由今天的选择组织出来。</p>
         </div>
         <div class="s-body">
-          <div class="ig-cols c3 short">
-            <article class="ig-card">
-              <h3>能源</h3>
-              <p>交通电动化把用能压力从石油转到电力，而石油很大一部分依靠进口。电从哪里来，决定这条路能走多远。</p>
+          <div class="ig-cols c3">
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>a-energy.jpg · 待补图</b>风电与光伏</span></div>
+              <div class="ig-body">
+                <h3>能源</h3>
+                <p>交通电动化把用能压力从石油转到电力，而石油很大一部分依靠进口。电从哪里来，决定这条路能走多远。</p>
+              </div>
             </article>
-            <article class="ig-card">
-              <h3>产业</h3>
-              <p>过去主要卖整车，现在开始输出系统、标准和运营经验。一套跑通的规则被更多城市采用，比多卖一批车更值钱。</p>
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>r-port.jpg · 待补图</b>港口滚装船装载出口汽车</span></div>
+              <div class="ig-body">
+                <h3>产业</h3>
+                <p>过去主要卖整车，现在开始输出系统、标准和运营经验。一套跑通的规则被更多城市采用，比多卖一批车更值钱。</p>
+              </div>
             </article>
-            <article class="ig-card">
-              <h3>治理</h3>
-              <p>数据共享、责任划分、设施维护，各地都还在摸索。技术能不能落地，最后取决于有没有人负责。</p>
+            <article class="ig-card has-img">
+              <div class="imgslot"><span class="sl"><b>b-gov.jpg · 待补图</b>政务服务大厅</span></div>
+              <div class="ig-body">
+                <h3>治理</h3>
+                <p>数据共享、责任划分、设施维护，各地都还在摸索。技术能不能落地，最后取决于有没有人负责。</p>
+              </div>
             </article>
           </div>
         </div>

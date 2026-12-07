@@ -196,3 +196,112 @@ body{background:#101a2e;}
 @media (prefers-reduced-motion: reduce){
   .slide{transition:none;}
 }
+/* ============================================================
+   第三版：按源文件版面复刻
+   05 每页一幅背景照片 + 深蓝遮罩；01/06 缺图位置留占位框
+   ============================================================ */
+
+/* ---------- 整页背景照片 ---------- */
+.pg-bg{
+  position:absolute;inset:0;z-index:0;
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+}
+.pg-scrim{
+  position:absolute;inset:0;z-index:0;
+  background:linear-gradient(180deg,
+    rgba(13,23,40,.90) 0%,
+    rgba(13,23,40,.80) 42%,
+    rgba(13,23,40,.90) 100%);
+}
+.pg-scrim--cover{
+  background:linear-gradient(100deg,
+    rgba(11,20,35,.95) 0%,
+    rgba(11,20,35,.88) 46%,
+    rgba(11,20,35,.55) 76%,
+    rgba(11,20,35,.20) 100%),
+    linear-gradient(0deg, rgba(11,20,35,.65) 0%, rgba(11,20,35,0) 40%);
+}
+.slide > .s-head,
+.slide > .s-body,
+.slide > .ig-cover{position:relative;z-index:1;}
+.slide > .s-foot{position:absolute;z-index:1;}
+
+/* ---------- 缺图占位 ---------- */
+.imgslot{
+  position:relative;overflow:hidden;
+  border:1px dashed rgba(120,150,190,.5);border-radius:14px;
+  background:
+    repeating-linear-gradient(45deg, rgba(120,150,190,.07) 0 10px, rgba(120,150,190,0) 10px 20px),
+    rgba(16,28,46,.7);
+  display:flex;align-items:flex-end;
+}
+.imgslot .sl{
+  padding:12px 14px;font-size:12px;line-height:1.55;color:rgba(170,186,205,.8);
+  letter-spacing:.03em;
+}
+.imgslot .sl b{
+  display:block;font-family:var(--mono);font-size:11px;font-weight:500;
+  color:var(--accent);letter-spacing:.06em;margin-bottom:2px;
+}
+.imgslot--bleed{position:absolute;inset:0;border:0;border-radius:0;}
+.imgslot--bleed .sl{position:absolute;right:34px;top:112px;bottom:auto;text-align:right;}
+
+/* 带图的卡片 */
+.ig-card.has-img{padding:0;overflow:hidden;display:flex;flex-direction:column;}
+.ig-card.has-img .imgslot{height:auto;flex:1 1 auto;min-height:170px;border:0;border-bottom:1px dashed rgba(120,150,190,.4);border-radius:0;}
+.ig-card.has-img .ig-body{display:flex;flex-direction:column;gap:10px;padding:22px 26px 20px;flex:0 0 auto;}
+.ig-card.has-img .ig-body h3{font-size:27px;}
+
+/* 观察点：左大图 + 右三小行 */
+.ig-observe{display:grid;grid-template-columns:1.12fr .88fr;gap:22px;height:100%;}
+.ig-obs-rows{display:flex;flex-direction:column;gap:16px;min-height:0;}
+.ig-obs-row{
+  display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:stretch;
+  flex:1;min-height:0;
+}
+.ig-obs-row .imgslot{height:100%;}
+.ig-obs-row .t{display:flex;flex-direction:column;justify-content:center;gap:6px;}
+.ig-obs-row .t b{font-size:30px;font-weight:600;color:var(--text);}
+.ig-obs-row .t span{font-size:15px;line-height:1.6;color:rgba(160,175,195,.9);}
+
+/* 照片卡（05 内嵌图） */
+.ig-photo{display:flex;flex-direction:column;min-height:0;margin:0;}
+.ig-photo img{width:100%;flex:1 1 0;min-height:120px;object-fit:cover;border-radius:14px;
+  border:1px solid var(--line-soft);}
+.ig-photo figcaption{font-size:12px;color:rgba(160,175,195,.62);margin-top:8px;}
+
+/* 三列：两文字 + 一图 */
+.ig-cols.c3-2p{grid-template-columns:1fr 1fr 1.05fr;}
+
+/* 四份文件（05 升华页） */
+.ig-policy{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.ig-policy .pcard{
+  display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;
+  border:1px solid var(--line-soft);border-radius:14px;
+  background:linear-gradient(180deg, rgba(26,43,71,.72), rgba(16,27,47,.55));
+}
+.ig-policy .pcard .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:rgba(160,175,195,.7);}
+.ig-policy .pcard h3{font-size:15px;line-height:1.45;font-weight:600;color:var(--text);}
+.ig-policy .pcard p{font-size:12.5px;line-height:1.62;color:rgba(206,218,232,.86);}
+
+/* ---------- 交互页：整页铺满、无边框 ---------- */
+.slide--embed{padding:0;}
+.slide--embed[data-kind="page"]::after{display:none;}
+.slide--embed .s-body{margin:0;flex:1;min-height:0;}
+.embed{border:0;border-radius:0;background:#0b1526;}
+.embed iframe{width:100%;height:100%;}
+
+/* 说明 + 照片两栏：照片撑满整栏 */
+.ig-split.fill{align-items:stretch;}
+.ig-split.fill .ig-photo{height:100%;}
+
+/* 旧版遗留的按页 id 布局规则，不能作用到新版整页交互页 */
+.slide--embed#p4 .s-body,
+.slide--embed#p5 .s-body{display:block !important;grid-template-columns:none;gap:0;}
+
+/* 2×2 四特点卡：图片收窄，文字压缩，避免卡片内溢出 */
+.ig-cols.grid22 .ig-card.has-img .imgslot{min-height:104px;}
+.ig-cols.grid22 .ig-card.has-img .ig-body{padding:16px 20px 14px;gap:7px;}
+.ig-cols.grid22 .ig-card.has-img .ig-body h3{font-size:23px;}
+.ig-cols.grid22 .ig-card.has-img .ig-body p{font-size:13.5px;line-height:1.55;}
+.ig-cols.grid22 .ig-card.has-img .ig-body .ig-tag{font-size:11.5px;line-height:1.55;padding-top:8px;}
