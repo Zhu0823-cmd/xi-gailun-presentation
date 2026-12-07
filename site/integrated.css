@@ -102,6 +102,8 @@ body{background:#101a2e;}
 .ig-cols.c3{grid-template-columns:repeat(3,1fr);}
 .ig-cols.c4{grid-template-columns:repeat(4,1fr);}
 .ig-cols.grid22{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;}
+/* 内容少的三列页：卡片按文字高度收，整体垂直居中，不硬撑满屏 */
+.ig-cols.short{height:100%;align-content:center;grid-auto-rows:min-content;}
 
 /* 卡片内条目 */
 .ig-list{display:flex;flex-direction:column;gap:14px;margin-top:2px;}

@@ -170,18 +170,17 @@
   if (theme) document.documentElement.setAttribute('data-theme', theme);
 
   /* ---------- 启动 ---------- */
+  // 首页在 HTML 里不预置 is-active：避免直接跳页时 P1 先激活再取消，
+  // 留下 0.32s 的过渡残影（无头截图会把它拍下来）。
   var startId = (location.hash || '').replace('#', '').toLowerCase();
   if (startId) {
     var hit = slides.findIndex(function (s) {
       return (s.id || '').toLowerCase() === startId ||
         (s.dataset.p || '').toLowerCase() === startId;
     });
-    if (hit > -1) {
-      slides[0].classList.remove('is-active');
-      idx = hit;
-      slides[idx].classList.add('is-active');
-    }
+    if (hit > -1) idx = hit;
   }
+  slides[idx].classList.add('is-active');
   updateChrome();
   loadEmbed(slides[idx]);
 })();
