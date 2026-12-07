@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W5 · 雄安新区 3D 智慧交通沙盘（数字孪生版）</title>
+<style>
+  :root {
+    --bg: #07111a;
+    --panel: rgba(11, 24, 36, 0.84);
+    --panel-border: rgba(86, 150, 185, 0.28);
+    --text: #edf6fb;
+    --muted: #8ea9bc;
+    --normal: #ff9f43;
+    --normal-danger: #ff5b5b;
+    --coord: #2ee6b8;
+    --coord-blue: #38bdf8;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 35% 30%, #102436 0%, #060e16 70%);
+    color: var(--text);
+  }
+
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* 3D 视口区（全程 100vw 无 resize 闪屏） */
+  #viewport-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #canvas-container {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  #canvas-container:active { cursor: grabbing; }
+  body.stage-intro #canvas-container { cursor: default; }
+  body.stage-intro #canvas-container.hover-beacon { cursor: pointer; }
+
+  /* 穿云拨雾一瞬间的柔雾呼吸层 */
+  #cloud-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(165, 210, 232, 0.72) 0%, rgba(40, 74, 98, 0.88) 58%, rgba(8, 20, 32, 0.94) 100%);
+    backdrop-filter: blur(8px);
+    will-change: opacity;
+  }
+
+  /* 卫星开场极简覆盖层 */
+  #intro-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 16;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 26px 32px 34px;
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  body.stage-diving #intro-overlay,
+  body.stage-sandbox #intro-overlay {
+    opacity: 0;
+    transform: scale(1.03);
+    pointer-events: none;
+  }
+
+  .sat-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .sat-badge {
+    background: rgba(8, 20, 32, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 10px 16px;
+  }
+  .sat-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--coord);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sat-eyebrow i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--coord);
+    box-shadow: 0 0 10px var(--coord);
+    animation: pulse 1.6s infinite;
+  }
+  .sat-title {
+    margin-top: 4px;
+    font-size: clamp(20px, 1.8vw, 28px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #eef8ff;
+  }
+  .sat-coords {
+    font-size: 12px;
+    color: #82a9c4;
+    font-variant-numeric: tabular-nums;
+    background: rgba(8, 20, 32, 0.65);
+    border: 1px solid rgba(86, 150, 185, 0.25);
+    border-radius: 10px;
+    padding: 8px 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .sat-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .sat-cta {
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: rgba(9, 26, 40, 0.76);
+    border: 1px solid rgba(46, 230, 184, 0.42);
+    color: #dffcf4;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 24px rgba(46, 230, 184, 0.16);
+  }
+  .sat-cta-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--coord);
+    box-shadow: 0 0 12px var(--coord);
+    animation: pulse 1.4s infinite;
+  }
+
+  /* 顶部悬浮标题栏（全屏无侧栏，落地后平滑淡入） */
+  .top-hud {
+    position: absolute;
+    top: 18px;
+    left: 22px;
+    right: 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 10;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(-14px);
+    transition: opacity 0.8s ease 0.15s, transform 0.8s ease 0.15s;
+  }
+  body.stage-sandbox .top-hud {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .title-block {
+    position: relative;
+    pointer-events: auto;
+    background: linear-gradient(135deg, rgba(10, 24, 36, 0.86), rgba(8, 19, 30, 0.65));
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    border-radius: 14px;
+    padding: 12px 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .end-show-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    background: rgba(15, 32, 52, 0.72);
+    color: #bae6fd;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .end-show-btn:hover {
+    background: rgba(56, 189, 248, 0.28);
+    border-color: #38e8ff;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.45);
+  }
+  body.ending-active .top-hud,
+  body.ending-active .bottom-dock,
+  body.ending-active #labels-layer {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.65s ease !important;
+  }
+
+  .title-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--coord);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .title-tag .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--coord);
+    box-shadow: 0 0 8px var(--coord);
+  }
+
+  .title-block h1 {
+    font-size: clamp(20px, 1.8vw, 28px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+  }
+
+  .scene-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .scene-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #b7d7ea;
+  }
+
+  /* 顶部右侧时钟与复位 */
+  .top-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .clock-pill {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .clock-pill strong {
+    color: var(--text);
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .icon-btn {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(10px);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .icon-btn:hover {
+    background: rgba(34, 64, 88, 0.9);
+    border-color: rgba(125, 211, 252, 0.55);
+  }
+
+  /* 底部全屏模式切换与焦点快捷栏 */
+  .bottom-dock {
+    position: absolute;
+    bottom: 20px;
+    left: 22px;
+    right: 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 10;
+    gap: 14px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+  }
+  body.stage-sandbox .bottom-dock {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  body:not(.stage-sandbox) .top-right-tools,
+  body:not(.stage-sandbox) .mode-switch,
+  body:not(.stage-sandbox) .focus-bar {
+    pointer-events: none !important;
+  }
+
+  .focus-bar {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: rgba(7, 17, 26, 0.82);
+    border: 1px solid rgba(90, 155, 195, 0.3);
+    backdrop-filter: blur(12px);
+    padding: 6px 8px;
+    border-radius: 14px;
+  }
+  .focus-pill {
+    border: 1px solid rgba(110, 170, 205, 0.24);
+    background: rgba(15, 34, 50, 0.72);
+    color: #b7d3e6;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .focus-pill:hover {
+    color: #fff;
+    border-color: rgba(110, 210, 245, 0.65);
+    background: rgba(24, 52, 74, 0.9);
+  }
+  .focus-pill.active {
+    background: rgba(46, 230, 184, 0.2);
+    border-color: rgba(46, 230, 184, 0.85);
+    color: #dffff6;
+    box-shadow: 0 0 14px rgba(46, 230, 184, 0.25);
+  }
+  .focus-pill .fp-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .disclaimer-float {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #8aa8bc;
+    letter-spacing: 0.03em;
+  }
+  .disclaimer-float strong { color: #d7ebf7; }
+
+  /* 空间浮空半透明指标胶囊（复刻“市急救中心”深色毛玻璃细彩边风格） */
+  .poi-label {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: rgba(8, 20, 32, 0.82);
+    border: 1.5px solid rgba(110, 180, 220, 0.48);
+    color: #e4f2fa;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 9px;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    transition: opacity 0.22s, transform 0.2s, box-shadow 0.2s;
+  }
+  .poi-label.clickable {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .poi-label.clickable:hover {
+    transform: translate(-50%, -108%) scale(1.06);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+  }
+  .poi-label.hospital { border-color: rgba(255, 91, 91, 0.72); color: #ffd6d6; }
+  .poi-label.charging { border-color: rgba(46, 230, 184, 0.72); color: #c7fff0; }
+  .poi-label.bus { border-color: rgba(245, 158, 11, 0.78); color: #ffe7bf; }
+  .poi-label.amber { border-color: rgba(255, 168, 76, 0.75); color: #ffe5c4; }
+  .poi-label.cyan { border-color: rgba(56, 189, 248, 0.75); color: #d2f1ff; }
+  .poi-label.danger {
+    border-color: rgba(255, 82, 82, 0.92);
+    background: rgba(46, 12, 18, 0.86);
+    color: #ffe2e2;
+    box-shadow: 0 0 18px rgba(255, 77, 79, 0.45);
+  }
+
+  /* 聚焦或冲突弹出时的半透明指标胶囊卡片 */
+  .spatial-metric {
+    position: absolute;
+    transform: translate(-50%, -118%);
+    min-width: 218px;
+    background: rgba(8, 20, 32, 0.86);
+    border: 1.5px solid rgba(56, 189, 248, 0.72);
+    border-radius: 12px;
+    padding: 10px 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 22px rgba(56, 189, 248, 0.18);
+    pointer-events: auto;
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+    z-index: 8;
+  }
+  .spatial-metric.tone-danger {
+    border-color: rgba(255, 91, 91, 0.85);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 77, 79, 0.32);
+  }
+  .spatial-metric.tone-bus {
+    border-color: rgba(245, 158, 11, 0.85);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(245, 158, 11, 0.24);
+  }
+  .spatial-metric.tone-coord {
+    border-color: rgba(46, 230, 184, 0.88);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 24px rgba(46, 230, 184, 0.3);
+  }
+  .sm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .sm-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #cfe6f5;
+    letter-spacing: 0.04em;
+  }
+  .sm-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255, 159, 67, 0.2);
+    color: #ffb86c;
+  }
+  .sm-tag.good {
+    background: rgba(46, 230, 184, 0.2);
+    color: #34f5c5;
+  }
+  .sm-val-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .sm-val {
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .sm-unit {
+    font-size: 12px;
+    color: #9ab6c9;
+    font-weight: 600;
+  }
+  .sm-desc {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #a6c3d6;
+    line-height: 1.35;
+  }
+  .sm-foot {
+    margin-top: 5px;
+    padding-top: 4px;
+    border-top: 1px dashed rgba(130, 180, 210, 0.22);
+    font-size: 10px;
+    color: #7c9bb0;
+  }
+
+  .legend-box {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-width: 380px;
+  }
+
+  .live-ticker {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 20px;
+  }
+  .ticker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--normal);
+    box-shadow: 0 0 10px var(--normal);
+    animation: pulse 1.4s infinite;
+  }
+  body.mode-coordinated .ticker-dot {
+    background: var(--coord);
+    box-shadow: 0 0 10px var(--coord);
+  }
+
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* 核心双按钮 */
+  .mode-switch {
+    pointer-events: auto;
+    display: flex;
+    gap: 10px;
+    background: rgba(7, 17, 26, 0.88);
+    border: 1px solid rgba(110, 175, 210, 0.35);
+    backdrop-filter: blur(14px);
+    padding: 7px;
+    border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  .mode-btn {
+    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-btn .btn-indicator {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.65;
+  }
+
+  .mode-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .mode-btn.btn-normal.active {
+    background: linear-gradient(135deg, #ff9f43, #f97316);
+    color: #16100a;
+    box-shadow: 0 0 24px rgba(255, 159, 67, 0.45);
+  }
+  .mode-btn.btn-normal.active .btn-indicator { opacity: 1; background: #16100a; }
+
+  .mode-btn.btn-coord.active {
+    background: linear-gradient(135deg, #2ee6b8, #0ea5e9);
+    color: #041820;
+    box-shadow: 0 0 26px rgba(46, 230, 184, 0.48);
+  }
+  .mode-btn.btn-coord.active .btn-indicator { opacity: 1; background: #041820; }
+
+  /* 3D 浮空微型地标标注 */
+  #labels-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .poi-label {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: rgba(8, 20, 32, 0.78);
+    border: 1px solid rgba(110, 180, 220, 0.35);
+    color: #dcecf6;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+    letter-spacing: 0.04em;
+    transition: opacity 0.25s;
+  }
+  .poi-label.hospital { border-color: rgba(255, 91, 91, 0.55); color: #ffd2d2; }
+  .poi-label.charging { border-color: rgba(46, 230, 184, 0.55); color: #c4fff0; }
+  .poi-label.bus { border-color: rgba(255, 180, 67, 0.55); color: #ffe7c2; }
+
+  .alert-badge {
+    position: absolute;
+    transform: translate(-50%, -130%);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .alert-badge.danger {
+    background: rgba(239, 68, 68, 0.92);
+    color: #fff;
+    border: 1px solid #fecaca;
+  }
+  .alert-badge.priority {
+    background: rgba(16, 185, 129, 0.92);
+    color: #03221a;
+    border: 1px solid #a7f3d0;
+  }
+
+  /* 右侧数据指标栏（悬浮滑入，不挤压 3D 画布） */
+  aside.metrics-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 368px;
+    height: 100vh;
+    background: linear-gradient(180deg, rgba(9, 21, 33, 0.9), rgba(6, 15, 24, 0.94));
+    backdrop-filter: blur(14px);
+    border-left: 1px solid var(--panel-border);
+    padding: 18px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 12;
+    overflow-y: auto;
+    transform: translateX(100%);
+    opacity: 0;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.75s ease 0.1s;
+  }
+  body.stage-sandbox aside.metrics-panel {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(90, 145, 178, 0.2);
+  }
+  .panel-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .mode-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 159, 67, 0.16);
+    color: var(--normal);
+    border: 1px solid rgba(255, 159, 67, 0.45);
+    transition: all 0.3s;
+  }
+  body.mode-coordinated .mode-pill {
+    background: rgba(46, 230, 184, 0.16);
+    color: var(--coord);
+    border-color: rgba(46, 230, 184, 0.45);
+  }
+
+  /* 5大指标卡片 */
+  .metric-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .metric-card {
+    background: rgba(17, 35, 50, 0.72);
+    border: 1px solid rgba(86, 145, 178, 0.22);
+    border-radius: 12px;
+    padding: 11px 13px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .metric-card.highlight {
+    border-color: rgba(255, 120, 90, 0.42);
+    background: rgba(34, 24, 34, 0.55);
+  }
+  body.mode-coordinated .metric-card.highlight {
+    border-color: rgba(46, 230, 184, 0.48);
+    background: rgba(14, 42, 46, 0.65);
+  }
+
+  .metric-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .metric-name {
+    font-size: 13px;
+    color: #c2d8e6;
+    font-weight: 600;
+  }
+  .metric-delta {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255, 159, 67, 0.14);
+    color: var(--normal);
+  }
+  .metric-delta.good {
+    background: rgba(46, 230, 184, 0.16);
+    color: var(--coord);
+  }
+
+  .metric-value-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .metric-value {
+    font-size: 28px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .metric-unit {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-left: 3px;
+  }
+  .metric-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .bar-track {
+    margin-top: 8px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    width: 50%;
+    background: linear-gradient(90deg, #ff9f43, #ff5b5b);
+    transition: width 0.45s ease, background 0.45s ease;
+  }
+  body.mode-coordinated .bar-fill {
+    background: linear-gradient(90deg, #38bdf8, #2ee6b8);
+  }
+
+  /* 协同模块状态区 */
+  .synergy-box {
+    background: rgba(13, 28, 42, 0.72);
+    border: 1px solid rgba(86, 145, 178, 0.2);
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-top: 2px;
+  }
+  .synergy-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .synergy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .synergy-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: #7c95a6;
+    transition: all 0.3s;
+  }
+  .synergy-item .s-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4b6273;
+    flex-shrink: 0;
+  }
+  body.mode-coordinated .synergy-item {
+    color: #dffcf5;
+    background: rgba(46, 230, 184, 0.1);
+    border-color: rgba(46, 230, 184, 0.32);
+  }
+  body.mode-coordinated .synergy-item .s-dot {
+    background: var(--coord);
+    box-shadow: 0 0 8px var(--coord);
+  }
+
+  /* 底部严谨标注 */
+  .disclaimer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(120, 165, 195, 0.25);
+    font-size: 12px;
+    line-height: 1.5;
+    color: #9cb6c9;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .disclaimer strong {
+    color: #e2f1fa;
+  }
+
+  .hint-tip {
+    font-size: 11px;
+    color: #6b889c;
+    margin-top: 2px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.6; }
+  }
+
+  @media (max-width: 1024px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: 62vh 38vh; }
+    aside.metrics-panel { height: auto; border-left: none; border-top: 1px solid var(--panel-border); }
+    .metric-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+  }
+</style>
+</head>
+<body class="mode-normal stage-intro">
+<div id="app">
+  <!-- 左侧 3D 沙盘主视口 -->
+  <div id="viewport-wrap">
+    <div id="canvas-container"></div>
+    <div id="labels-layer"></div>
+    <div id="cloud-flash"></div>
+
+    <!-- 卫星俯瞰中国开场覆盖层 -->
+    <div id="intro-overlay">
+      <div class="sat-header">
+        <div class="sat-badge">
+          <div class="sat-eyebrow"><i></i>ORBITAL SATELLITE VIEW · DIGITAL TWIN</div>
+          <div class="sat-title">智能交通 · 从国家路网到城市沙盘</div>
+        </div>
+        <div class="sat-coords" id="sat-coords">ALT 1,280 KM · CHINA SECTOR</div>
+      </div>
+
+      <div class="sat-footer">
+        <div class="sat-cta" id="btn-dive">
+          <span class="sat-cta-dot"></span>
+          <span>请点击地球上的雄安新区绿色高亮节点 · 俯冲进入智慧交通沙盘</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 顶部 HUD -->
+    <div class="top-hud">
+      <div class="title-block">
+        <button class="end-show-btn" id="btn-end-show" type="button" title="结束演示 · 星光收尾">结束</button>
+        <div class="title-tag"><span class="dot"></span>第三部分 · 智能交通沙盘（W5）</div>
+        <h1>雄安新区 3D 智慧交通沙盘</h1>
+        <div class="scene-badges">
+          <span class="scene-badge">早高峰</span>
+          <span class="scene-badge">降雨天气</span>
+          <span class="scene-badge">急救车 / 公交 / 私家车 / 行人</span>
+        </div>
+      </div>
+
+      <div class="top-right-tools">
+        <div class="clock-pill">
+          <span>模拟时段</span>
+          <strong id="sim-clock">08:15</strong>
+        </div>
+        <button class="icon-btn" id="btn-import-glb" title="选择本地下载好的 .glb 高精城市模型">导入 .glb 模型</button>
+        <input type="file" id="glb-file-input" accept=".glb,.gltf" style="display:none">
+        <button class="icon-btn" id="btn-replay-intro" title="回到卫星俯瞰视角">重播开场</button>
+        <button class="icon-btn" id="btn-reset-view" title="快捷键 R">重置视角 (R)</button>
+      </div>
+    </div>
+
+    <!-- 底部控制栏（无侧栏，集成焦点快捷切换与模式按钮） -->
+    <div class="bottom-dock">
+      <div class="legend-box">
+        <div class="live-ticker">
+          <span class="ticker-dot"></span>
+          <span id="ticker-text">常态运行：点击高亮路口、急救车、公交车或冲突点，聚焦查看实时指标</span>
+        </div>
+        <div class="legend-items">
+          <span class="legend-item"><i class="swatch" style="background:#ffffff;border:1px solid #ff4d4f"></i>急救车</span>
+          <span class="legend-item"><i class="swatch" style="background:#f59e0b"></i>公交车</span>
+          <span class="legend-item"><i class="swatch" style="background:#cbd5e1"></i>私家车</span>
+          <span class="legend-item"><i class="swatch" style="background:#38bdf8"></i>雨中行人</span>
+          <span class="legend-item"><i class="swatch" style="background:#2ee6b8"></i>充电与协同光带</span>
+        </div>
+        <div class="disclaimer-float">※ <strong>教学模拟参数，不是真实城市统计</strong> · 点击高亮个体聚焦/跟随，按 Esc 或 R 返回全景</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+        <div class="focus-bar" role="group" aria-label="空间焦点切换">
+          <button class="focus-pill active" data-focus="overview"><span class="fp-dot"></span>雄安全景</button>
+          <button class="focus-pill" data-focus="bridge"><span class="fp-dot" style="color:#2ee6b8"></span>白洋淀大桥</button>
+          <button class="focus-pill" data-focus="wait"><span class="fp-dot" style="color:#38bdf8"></span>等待时长</button>
+          <button class="focus-pill" data-focus="queue"><span class="fp-dot" style="color:#ffb86c"></span>环岛排队</button>
+          <button class="focus-pill" data-focus="ambulance"><span class="fp-dot" style="color:#ff5b5b"></span>跟随急救车</button>
+          <button class="focus-pill" data-focus="bus"><span class="fp-dot" style="color:#f59e0b"></span>跟随公交车</button>
+          <button class="focus-pill" data-focus="conflict"><span class="fp-dot" style="color:#ff4d4f"></span>冲突现场</button>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="运行模式切换">
+          <button class="mode-btn btn-normal active" id="btn-normal">
+            <span class="btn-indicator"></span>常态运行
+          </button>
+          <button class="mode-btn btn-coord" id="btn-coord">
+            <span class="btn-indicator"></span>开启协同
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 离线本地 Three.js、NASA 4K 卫星地球与「外滩智行」三维数字孪生智慧交通沙盘 -->
+<script src="./assets/three.min.js"></script>
+<script src="./assets/earth_textures.js"></script>
+<script src="./assets/sandbox_city.js"></script>
+<script>
+(function () {
+  if (typeof THREE === 'undefined') {
+    document.getElementById('ticker-text').textContent = '未检测到 assets/three.min.js，请确认文件完整';
+    return;
+  }
+
+  /* =========================================================
+     1. 场景、渲染器与自适应阻尼轨道控制器
+     ========================================================= */
+  const container = document.getElementById('canvas-container');
+  const labelsLayer = document.getElementById('labels-layer');
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07131e);
+  scene.fog = new THREE.FogExp2(0x07131e, 0.00105);
+
+  const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 1, 2200);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.24;
+  container.appendChild(renderer.domElement);
+
+  // 舞台阶段：'intro'（卫星俯瞰中国待机）| 'diving'（俯冲穿云拨雾）| 'sandbox'（半城沙盘主交互）
+  let stage = 'intro';
+  let diveTime = 0;
+  const DIVE_DURATION = 3.6;
+  const cloudFlashEl = document.getElementById('cloud-flash');
+  const satCoordsEl = document.getElementById('sat-coords');
+
+  // 聚焦陆家嘴核心 900m×900m 黄金尺度全景默认视角（确保全景可清清楚楚辨认车与人）
+  const DEFAULT_CAM = { theta: Math.PI * 0.28, phi: Math.PI * 0.30, radius: 215, tx: 0, ty: 10, tz: 0 };
+  const camState = { ...DEFAULT_CAM };
+  const camTarget = { ...DEFAULT_CAM };
+  // 当前空间聚焦模式：'overview' | 'wait' | 'queue' | 'ambulance' | 'bus' | 'conflict'
+  let activeFocus = 'overview';
+
+  function getSandboxLandingPos() {
+    const sinPhi = Math.sin(DEFAULT_CAM.phi);
+    return new THREE.Vector3(
+      DEFAULT_CAM.tx + DEFAULT_CAM.radius * sinPhi * Math.sin(DEFAULT_CAM.theta),
+      DEFAULT_CAM.ty + DEFAULT_CAM.radius * Math.cos(DEFAULT_CAM.phi),
+      DEFAULT_CAM.tz + DEFAULT_CAM.radius * sinPhi * Math.cos(DEFAULT_CAM.theta)
+    );
+  }
+
+  let isDragging = false;
+  let dragMoved = false;
+  let prevMouse = { x: 0, y: 0 };
+
+  container.addEventListener('pointerdown', (e) => {
+    if (stage === 'intro') {
+      if (isPointOnBeacon(e.clientX, e.clientY)) {
+        startDive();
+      }
+      return;
+    }
+    if (stage !== 'sandbox') return;
+    isDragging = true;
+    dragMoved = false;
+    prevMouse = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (isDragging && !dragMoved && stage === 'sandbox') {
+      handleSandboxClick(e.clientX, e.clientY);
+    }
+    isDragging = false;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (stage === 'intro') {
+      updateBeaconHover(e.clientX, e.clientY);
+      return;
+    }
+    if (!isDragging || stage !== 'sandbox') return;
+    const dx = e.clientX - prevMouse.x;
+    const dy = e.clientY - prevMouse.y;
+    if (Math.hypot(dx, dy) > 3) dragMoved = true;
+    prevMouse = { x: e.clientX, y: e.clientY };
+    camTarget.theta -= dx * 0.0062;
+    camTarget.phi = Math.max(0.22, Math.min(Math.PI * 0.44, camTarget.phi - dy * 0.0048));
+  });
+  container.addEventListener('wheel', (e) => {
+    if (stage !== 'sandbox') return;
+    e.preventDefault();
+    camTarget.radius = Math.max(44, Math.min(590, camTarget.radius + e.deltaY * 0.18));
+  }, { passive: false });
+
+  function resetCamera() {
+    setFocus('overview');
+  }
+  document.getElementById('btn-reset-view').addEventListener('click', resetCamera);
+  document.getElementById('btn-replay-intro').addEventListener('click', () => {
+    replayIntro();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (stage === 'intro' && (e.code === 'Space' || e.key === 'Enter')) {
+      e.preventDefault();
+      startDive();
+      return;
+    }
+    if (stage !== 'sandbox') return;
+    if (e.key === 'r' || e.key === 'R' || e.key === 'Escape') resetCamera();
+    if (e.key === '1') setMode('normal');
+    if (e.key === '2') setMode('coordinated');
+  });
+
+  /* =========================================================
+     1.5 太空气象卫星俯瞰地球场景（NASA 真实高清卫星影像 + 真实气象云图 + 昼夜晨昏融合）
+     ========================================================= */
+  const earthScene = new THREE.Scene();
+  earthScene.background = new THREE.Color(0x010308);
+
+  const EARTH_R = 148;
+  const EARTH_CENTER = new THREE.Vector3(0, 0, 0);
+
+  // 太阳方向（世界空间）：清澈明亮的卫星实拍受光角，中国正面清晰通透，东侧边缘自然过渡入暮色夜光
+  const SUN_DIR_WORLD = new THREE.Vector3(-0.56, 0.22, 0.80).normalize();
+
+  // 1) 深邃太空星海（克制微亮，还原高德深黑宇宙背景）
+  const starCount = 1500;
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const r = 680 + Math.random() * 580;
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    starPos[i * 3 + 1] = r * Math.cos(ph);
+    starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xc8e4ff, size: 1.45, transparent: true, opacity: 0.62 });
+  earthScene.add(new THREE.Points(starGeo, starMat));
+
+  // 经纬度转球面坐标（与 Three.js SphereGeometry UV 严格一致）
+  function latLonToVec3(lat, lon, radius) {
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lon + 180) * Math.PI / 180;
+    return new THREE.Vector3(
+      -radius * Math.sin(phi) * Math.cos(theta),
+       radius * Math.cos(phi),
+       radius * Math.sin(phi) * Math.sin(theta)
+    );
+  }
+
+  // 从离线 Base64 数据创建高质量 Three.js Texture（100% 零跨域、断网秒开）
+  function loadDataTexture(dataUrl, wrapRepeat = false) {
+    const tex = new THREE.Texture();
+    const img = new Image();
+    img.onload = () => {
+      tex.image = img;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      tex.needsUpdate = true;
+    };
+    img.src = dataUrl;
+    if (wrapRepeat) {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+    }
+    return tex;
+  }
+
+  const nasaTex = window.EARTH_TEXTURES || {};
+  const dayTex = loadDataTexture(nasaTex.day || '');
+  const nightTex = loadDataTexture(nasaTex.night || '');
+  const satCloudTex = loadDataTexture(nasaTex.clouds || '', true);
+
+  // 严格数学对齐：让中国正中心（105.5°E, 34.5°N）毫厘不差正对 +Z 太空镜头，北极严格朝正上方
+  const earthTilt = new THREE.Group();
+  earthTilt.position.copy(EARTH_CENTER);
+  earthTilt.rotation.x = 34.5 * Math.PI / 180;
+  earthScene.add(earthTilt);
+
+  const earthSpin = new THREE.Group();
+  const chinaRef = latLonToVec3(34.5, 105.5, 1);
+  earthSpin.rotation.y = -Math.atan2(chinaRef.x, chinaRef.z);
+  earthTilt.add(earthSpin);
+
+  // 2) 电影级地球昼夜晨昏融合 + 实时同步地表云影 GLSL 着色器
+  const earthMat = new THREE.ShaderMaterial({
+    uniforms: {
+      dayTex: { value: dayTex },
+      nightTex: { value: nightTex },
+      cloudTex: { value: satCloudTex },
+      cloudOffset: { value: 0.0 },
+      sunDir: { value: SUN_DIR_WORLD }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D dayTex;
+      uniform sampler2D nightTex;
+      uniform sampler2D cloudTex;
+      uniform float cloudOffset;
+      uniform vec3 sunDir;
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+
+      void main() {
+        vec3 N = normalize(vWorldNormal);
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float ndotl = dot(N, normalize(sunDir));
+
+        vec3 dayCol = texture2D(dayTex, vUv).rgb;
+        vec3 nightCol = texture2D(nightTex, vUv).rgb;
+
+        // 柔和的真实晨昏线过渡
+        float dayFactor = smoothstep(-0.24, 0.28, ndotl);
+        float lightIntensity = 0.28 + 0.94 * max(ndotl, 0.0);
+
+        // 真实地表云影：仅采样 4K 气象云图 Alpha 通道，克制柔和地投射立体云影
+        vec2 shadowUv = vec2(fract(vUv.x + cloudOffset - 0.0020), clamp(vUv.y - 0.0012, 0.0, 1.0));
+        float scAlpha = texture2D(cloudTex, shadowUv).a;
+        float shadowDensity = pow(smoothstep(0.16, 0.92, scAlpha), 1.4);
+        float cloudShadow = 1.0 - shadowDensity * 0.30 * dayFactor;
+
+        vec3 litDay = dayCol * lightIntensity * cloudShadow * vec3(0.94, 0.97, 1.02);
+
+        // 暗面自然显现真实 NASA 城市万家灯火
+        vec3 darkSide = dayCol * vec3(0.035, 0.055, 0.09) + pow(nightCol, vec3(0.85)) * 1.45;
+
+        vec3 color = mix(darkSide, litDay, dayFactor);
+
+        // 球面边缘极其柔和的真实大气散射（无硬边）
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.8);
+        float sunSideRim = 0.30 + 0.70 * smoothstep(-0.35, 0.45, ndotl);
+        color += vec3(0.24, 0.62, 1.0) * fresnel * 0.48 * sunSideRim;
+
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `
+  });
+  const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 96, 64), earthMat);
+  earthSpin.add(earthMesh);
+
+  // 3) NASA 4K 真实气象卫星立体云层（云顶浮雕微起伏光照 + 高锐度丝缕纯白层次）
+  const earthCloudMat = new THREE.ShaderMaterial({
+    uniforms: {
+      cloudTex: { value: satCloudTex },
+      cloudOffset: { value: 0.0 },
+      sunDir: { value: SUN_DIR_WORLD }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D cloudTex;
+      uniform float cloudOffset;
+      uniform vec3 sunDir;
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+      varying vec3 vWorldPos;
+
+      float sampleCloud(vec2 uv) {
+        // 严格读取真实 Alpha 通道，避免 RGB 全白区域误渲染为死白云块
+        return texture2D(cloudTex, vec2(fract(uv.x), clamp(uv.y, 0.0, 1.0))).a;
+      }
+
+      void main() {
+        vec2 uv = vec2(vUv.x + cloudOffset, vUv.y);
+        float raw = sampleCloud(uv);
+        // 疏密有致：过滤过稀杂雾，保留丝缕清晰的自然云系与半透明羽化边缘（类似 FY-2H 气象图）
+        float c0 = pow(smoothstep(0.08, 0.96, raw), 1.45);
+        if (c0 < 0.015) discard;
+
+        // 通过四邻域采样计算云顶厚度梯度，呈现柔和的 3D 蓬松立体感
+        float du = 0.0009;
+        float dv = 0.0016;
+        float cx = sampleCloud(uv + vec2(du, 0.0)) - sampleCloud(uv - vec2(du, 0.0));
+        float cy = sampleCloud(uv + vec2(0.0, dv)) - sampleCloud(uv - vec2(0.0, dv));
+        float relief = clamp(-cx * 0.65 + cy * 0.38, -0.24, 0.28);
+
+        vec3 N = normalize(vWorldNormal);
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float ndotl = dot(N, normalize(sunDir));
+        float lit = 0.16 + 0.90 * smoothstep(-0.26, 0.34, ndotl);
+
+        // 薄云微透冷蓝，厚云柔和洁白，绝不死白生硬
+        vec3 baseWhite = mix(vec3(0.82, 0.89, 0.96), vec3(0.98, 0.99, 1.0), smoothstep(0.22, 0.85, c0));
+        vec3 col = baseWhite * clamp(lit + relief * 0.34 * smoothstep(-0.1, 0.4, ndotl), 0.14, 1.06);
+
+        float rimFade = 0.84 + 0.16 * max(dot(N, V), 0.0);
+        float alpha = c0 * 0.84 * rimFade;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false
+  });
+  const earthCloudMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.011, 88, 60), earthCloudMat);
+  earthSpin.add(earthCloudMesh);
+
+  // 4) 极其柔和的高德风格蓝色大气外散射光晕（用柔焦径向渐变 Sprite，彻底告别生硬蓝圆环！）
+  function createAtmosphereHaloTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(256, 256, 165, 256, 256, 256);
+    g.addColorStop(0.0, 'rgba(30, 115, 235, 0.0)');
+    g.addColorStop(0.32, 'rgba(56, 165, 255, 0.42)');
+    g.addColorStop(0.54, 'rgba(32, 128, 240, 0.18)');
+    g.addColorStop(0.78, 'rgba(14, 65, 165, 0.05)');
+    g.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    return new THREE.CanvasTexture(c);
+  }
+  const haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: createAtmosphereHaloTexture(),
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  }));
+  haloSprite.scale.set(EARTH_R * 2.52, EARTH_R * 2.52, 1);
+  haloSprite.position.set(0, 0, -20);
+  earthScene.add(haloSprite);
+
+  // 5) 球面高亮微闪信标（精准贴合河北雄安新区核心节点 115.98°E, 39.05°N，精致不突兀）
+  const TARGET_LON = 115.98;
+  const TARGET_LAT = 39.05;
+  const beaconLocalPos = latLonToVec3(TARGET_LAT, TARGET_LON, EARTH_R * 1.015);
+  const beaconNormal = beaconLocalPos.clone().normalize();
+
+  const beaconGroup = new THREE.Group();
+  beaconGroup.position.copy(beaconLocalPos);
+  beaconGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beaconNormal);
+  earthSpin.add(beaconGroup);
+
+  const beaconCoreMat = new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 1 });
+  const beaconCore = new THREE.Mesh(new THREE.CircleGeometry(1.65, 24), beaconCoreMat);
+  beaconCore.rotation.x = -Math.PI / 2;
+  beaconGroup.add(beaconCore);
+
+  const beaconRings = [];
+  for (let i = 0; i < 3; i++) {
+    const rMat = new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+    const rMesh = new THREE.Mesh(new THREE.RingGeometry(1.8, 2.35, 36), rMat);
+    rMesh.rotation.x = -Math.PI / 2;
+    beaconGroup.add(rMesh);
+    beaconRings.push({ mesh: rMesh, mat: rMat, phase: i / 3 });
+  }
+
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+  const beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 1.15, 14, 16, 1, true), beamMat);
+  beamMesh.position.y = 7;
+  beaconGroup.add(beamMesh);
+
+  let isHoveringBeacon = false;
+  const beaconWorldPos = new THREE.Vector3();
+  function isPointOnBeacon(mx, my) {
+    beaconGroup.getWorldPosition(beaconWorldPos);
+    const proj = beaconWorldPos.clone().project(camera);
+    const sx = (proj.x * 0.5 + 0.5) * container.clientWidth;
+    const sy = (-proj.y * 0.5 + 0.5) * container.clientHeight;
+    return Math.hypot(mx - sx, my - sy) <= 56;
+  }
+  function updateBeaconHover(mx, my) {
+    isHoveringBeacon = isPointOnBeacon(mx, my);
+    container.classList.toggle('hover-beacon', isHoveringBeacon);
+  }
+
+  // 6) 沙盘高空“拨开云雾”3D 体积雨云层（仅在穿云切入沙盘瞬间显现并向四周高速拨开）
+  function createCloudTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const puffs = [
+      [128, 128, 112, 0.54],
+      [88, 118, 82, 0.44],
+      [168, 124, 86, 0.44],
+      [122, 90, 76, 0.38],
+      [138, 162, 78, 0.36]
+    ];
+    puffs.forEach(([x, y, r, a]) => {
+      const grad = ctx.createRadialGradient(x, y, 4, x, y, r);
+      grad.addColorStop(0, `rgba(206, 232, 248, ${a})`);
+      grad.addColorStop(0.48, `rgba(104, 158, 192, ${a * 0.62})`);
+      grad.addColorStop(1, 'rgba(12, 28, 44, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    return new THREE.CanvasTexture(c);
+  }
+
+  const cloudGroup = new THREE.Group();
+  cloudGroup.visible = false;
+  scene.add(cloudGroup);
+  const cloudTex = createCloudTexture();
+  const clouds = [];
+  for (let i = 0; i < 48; i++) {
+    const layer = i % 3;
+    const angle = (i / 48) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+    const baseDist = (i < 16) ? (2 + Math.random() * 18) : (18 + Math.random() * 52);
+    const y = 32 + layer * 42 + Math.random() * 28;
+    const baseScale = 64 + Math.random() * 72;
+    const mat = new THREE.SpriteMaterial({
+      map: cloudTex,
+      color: layer === 2 ? 0xc2e4f6 : (layer === 1 ? 0x76aacb : 0x457596),
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false
+    });
+    const sprite = new THREE.Sprite(mat);
+    const bx = Math.cos(angle) * baseDist;
+    const bz = Math.sin(angle) * baseDist;
+    sprite.position.set(bx, y, bz);
+    sprite.scale.set(baseScale, baseScale * 0.65, 1);
+    cloudGroup.add(sprite);
+    clouds.push({
+      sprite, mat, angle, bx, by: y, bz, baseScale,
+      partForce: 78 + Math.random() * 125
+    });
+  }
+
+  let activeRenderScene = earthScene;
+
+  function startDive() {
+    if (stage !== 'intro') return;
+    stage = 'diving';
+    diveTime = 0;
+    document.body.classList.remove('stage-intro');
+    document.body.classList.add('stage-diving');
+  }
+
+  function replayIntro() {
+    stage = 'intro';
+    diveTime = 0;
+    activeRenderScene = earthScene;
+    document.body.classList.remove('stage-sandbox', 'stage-diving');
+    document.body.classList.add('stage-intro');
+    cloudGroup.visible = false;
+    cloudFlashEl.style.opacity = '0';
+    labelsLayer.style.opacity = '0';
+    scene.fog.density = 0.0068;
+    satCoordsEl.textContent = 'ALT 2,000 KM · CHINA SATELLITE';
+    Object.assign(camState, DEFAULT_CAM);
+    Object.assign(camTarget, DEFAULT_CAM);
+  }
+
+  const smoothstep = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const easeInCubic = (t) => t * t * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  // 相机正对中国正上方，让完整 3D 地球优雅悬浮于深空中央（占屏高约 64%）
+  const INTRO_CAM_BASE = new THREE.Vector3(0, 4, 545);
+  const INTRO_LOOK_BASE = new THREE.Vector3(0, 0, 0);
+
+  function updateCameraAndIntro(dt, elapsed) {
+    // NASA 4K 真实气象卫星云层与地表云影像素级同步缓缓飘过中国上空
+    const cloudDrift = (elapsed * 0.0024) % 1.0;
+    earthCloudMat.uniforms.cloudOffset.value = cloudDrift;
+    earthMat.uniforms.cloudOffset.value = cloudDrift;
+
+    // 球面高亮信标呼吸微闪
+    const hoverBoost = isHoveringBeacon ? 1.32 : 1.0;
+    const corePulse = (0.86 + Math.sin(elapsed * 5.2) * 0.18) * hoverBoost;
+    beaconCore.scale.set(corePulse, corePulse, 1);
+    beaconRings.forEach(r => {
+      const p = (elapsed * 0.62 + r.phase) % 1;
+      const s = (1 + p * 4.2) * hoverBoost;
+      r.mesh.scale.set(s, s, 1);
+      r.mat.opacity = (1 - p) * 0.88;
+    });
+
+    if (stage === 'intro') {
+      activeRenderScene = earthScene;
+      labelsLayer.style.opacity = '0';
+      camera.position.set(
+        INTRO_CAM_BASE.x + Math.sin(elapsed * 0.14) * 5,
+        INTRO_CAM_BASE.y + Math.cos(elapsed * 0.12) * 3,
+        INTRO_CAM_BASE.z + Math.sin(elapsed * 0.10) * 4
+      );
+      camera.lookAt(INTRO_LOOK_BASE);
+      return;
+    }
+
+    if (stage === 'diving') {
+      diveTime += dt;
+      const u = Math.min(1, diveTime / DIVE_DURATION);
+      const SWITCH_U = 0.54;
+
+      const altKm = Math.max(0.2, Math.round(2000 * Math.pow(1 - u, 2.5)));
+      satCoordsEl.textContent = `ALT ${altKm} KM · DESCENDING`;
+
+      if (u < SWITCH_U) {
+        activeRenderScene = earthScene;
+        beaconGroup.getWorldPosition(beaconWorldPos);
+        const worldNormal = beaconWorldPos.clone().sub(EARTH_CENTER).normalize();
+        const diveEndPos = beaconWorldPos.clone().addScaledVector(worldNormal, 8);
+
+        const p = easeInCubic(u / SWITCH_U);
+        camera.position.lerpVectors(INTRO_CAM_BASE, diveEndPos, p);
+        const lookPt = new THREE.Vector3().lerpVectors(INTRO_LOOK_BASE, beaconWorldPos, Math.min(1, p * 1.35));
+        camera.lookAt(lookPt);
+
+        const enterFog = smoothstep(0.30, SWITCH_U, u);
+        cloudFlashEl.style.opacity = (enterFog * 0.96).toFixed(3);
+      } else {
+        activeRenderScene = scene;
+        cloudGroup.visible = true;
+        scene.fog.density = 0.00105;
+
+        const q = (u - SWITCH_U) / (1 - SWITCH_U);
+        const landingPos = getSandboxLandingPos();
+        const cloudEntryPos = new THREE.Vector3(DEFAULT_CAM.tx + 24, 340, 85);
+        const qe = easeOutCubic(q);
+
+        camera.position.lerpVectors(cloudEntryPos, landingPos, qe);
+        camera.lookAt(DEFAULT_CAM.tx, DEFAULT_CAM.ty, DEFAULT_CAM.tz);
+
+        const exitFog = 1 - smoothstep(0.0, 0.52, q);
+        cloudFlashEl.style.opacity = (exitFog * 0.96).toFixed(3);
+
+        const part = smoothstep(0.0, 0.88, q);
+        const fade = 1 - smoothstep(0.35, 0.96, q);
+        clouds.forEach(c => {
+          const push = Math.pow(part, 1.35) * c.partForce * 1.9;
+          c.sprite.position.set(
+            c.bx + Math.cos(c.angle) * push,
+            c.by + part * 48,
+            c.bz + Math.sin(c.angle) * push
+          );
+          const sc = c.baseScale * (1.4 + part * 1.35);
+          c.sprite.scale.set(sc, sc * 0.65, 1);
+          c.mat.opacity = 0.86 * fade;
+        });
+      }
+
+      if (u >= 1) {
+        stage = 'sandbox';
+        activeRenderScene = scene;
+        cloudGroup.visible = false;
+        cloudFlashEl.style.opacity = '0';
+        labelsLayer.style.opacity = '1';
+        Object.assign(camState, DEFAULT_CAM);
+        Object.assign(camTarget, DEFAULT_CAM);
+        document.body.classList.remove('stage-diving');
+        document.body.classList.add('stage-sandbox');
+      }
+      return;
+    }
+
+    // stage === 'sandbox'：自由轨道控制 + 平滑聚焦/实时视角跟随插值
+    activeRenderScene = scene;
+    const ease = 0.085;
+    camState.theta += (camTarget.theta - camState.theta) * ease;
+    camState.phi += (camTarget.phi - camState.phi) * ease;
+    camState.radius += (camTarget.radius - camState.radius) * ease;
+    camState.tx += (camTarget.tx - camState.tx) * ease;
+    camState.ty += (camTarget.ty - camState.ty) * ease;
+    camState.tz += (camTarget.tz - camState.tz) * ease;
+    const sinPhi = Math.sin(camState.phi);
+    camera.position.set(
+      camState.tx + camState.radius * sinPhi * Math.sin(camState.theta),
+      camState.ty + camState.radius * Math.cos(camState.phi),
+      camState.tz + camState.radius * sinPhi * Math.cos(camState.theta)
+    );
+    camera.lookAt(camState.tx, camState.ty, camState.tz);
+  }
+
+  /* =========================================================
+   2. 接入全新半城 3D 沙盘引擎与主渲染循环
+   ========================================================= */
+const citySandbox = window.initCitySandbox({
+  THREE, scene, camera, renderer, container, labelsLayer,
+  DEFAULT_CAM, camState, camTarget,
+  getStage: () => stage,
+  getActiveFocus: () => activeFocus,
+  setActiveFocusState: (k) => { activeFocus = k; }
+});
+
+function setMode(m) { citySandbox.setMode(m); }
+function setFocus(k) { citySandbox.setFocus(k); }
+function handleSandboxClick(x, y) { citySandbox.handleSandboxClick(x, y); }
+
+let lastTime = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  citySandbox.update(dt);
+  updateCameraAndIntro(dt, citySandbox.getSimTime());
+  renderer.render(activeRenderScene, camera);
+}
+requestAnimationFrame(animate);
+
+window.addEventListener('resize', () => {
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+})();
+</script>
+</body>
+</html>

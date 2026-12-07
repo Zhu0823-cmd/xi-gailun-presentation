@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1016">
+  <meta name="description" content="借一条智能汽车流水线，看制造能力怎样形成，也看它如何进入雄安。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="factory.css">
+  <title>从一辆车，看一座未来之城</title>
+  <script defer src="assets/runtime/factory-webgl.js"></script>
+  <script defer src="factory.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-road" viewBox="0 0 24 24"><path d="M9 3 4 21M15 3l5 18M12 4v3m0 4v3m0 4v3"/></symbol>
+    <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M5 21h9m-5 0V6a3 3 0 0 1 3-3h5l2 4h-7m3 4v1m4-2 1 1M9 15h4v3H9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zm8 0v5h4M9 12h6m-6 4h6"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-city" viewBox="0 0 24 24"><path d="m3 18 9 4 9-4m-18-4 9 4 9-4m-18-4 9 4 9-4-9-4zm9 0v-4"/></symbol>
+    <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="i-chain" viewBox="0 0 24 24"><path d="m9 15 6-6M8 17l-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 4a3 3 0 0 0 4 0l4-4a3 3 0 0 0-4-4l-1 1"/></symbol>
+    <symbol id="i-material" viewBox="0 0 24 24"><path d="m3 10 9-5 9 5-9 5zm0 5 9 5 9-5"/></symbol>
+    <symbol id="i-equipment" viewBox="0 0 24 24"><path d="M3 20h18M6 20v-5l5-4m2-2 3-5 4 3m-4 1 3 4m-2 1 2-1 2 1"/><circle cx="12" cy="10" r="2"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="6" width="16" height="12" rx="2"/><path d="M22 10v4m-10-5-3 4h4l-2 2"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4m-8-5h-4v4h4z"/></symbol>
+    <symbol id="i-software" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+    <symbol id="i-standard" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 4 3 8 8 10 5-2 8-6 8-10V6zm-3 9 2 2 4-4"/></symbol>
+    <symbol id="i-office" viewBox="0 0 24 24"><path d="M3 21h18M6 21V3h10v18m0-13h3v13M9 7h4m-4 4h4m-4 4h4m-2 3v3"/></symbol>
+    <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-5 7a2 2 0 0 0 2 4h10a2 2 0 0 0 2-4l-5-7V3M8 14h8m-5 3h2"/></symbol>
+    <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="15" rx="3"/><path d="M4 12h16M7 19v2m10-2v2m-9-5h1m6 0h1"/></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="m5 17 4-8 4 8H5m8 0 4-10h3m-11 2H6"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="5" r="2"/><path d="m6 13 4-3 3-1 3 4h3m-6-4-2 6 4 3 1 3m-5-6-2 3-3 3"/></symbol>
+    <symbol id="i-charge" viewBox="0 0 24 24"><path d="M3 21h11M5 21V4h7v17M7 7h3v4H7m5 3h2c2 0 1 5 4 5a2 2 0 0 0 2-2v-5m-2-4h4v2a2 2 0 0 1-4 0zm1 0V5m2 3V5"/></symbol>
+    <symbol id="i-test" viewBox="0 0 24 24"><path d="M3 17a9 9 0 0 1 18 0M5 17h14m-7-2 4-5M6 12l2 1m4-5v2m6 3 1-1"/><circle cx="12" cy="17" r="2"/></symbol>
+    <symbol id="i-high" viewBox="0 0 24 24"><path d="M4 20h16M6 17v-4m6 4v-7m6 7V6M5 9l6-4 3 2 5-4m-4 0h4v4"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C9 4 5 8 5 14a5 5 0 0 0 5 5c6 0 10-5 10-15zM4 21l9-9"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <span class="series">智能汽车制造流水线</span>
+    <details id="presentation-menu" class="presentation-menu">
+      <summary>汇报菜单</summary>
+      <nav class="tools" aria-label="汇报工具">
+        <p class="tool-help">← → 切换工位 · 空格 推进或暂停 · M 打开菜单</p>
+        <button id="notes" type="button" aria-haspopup="dialog">讲者备注</button>
+        <button id="sources" type="button" aria-haspopup="dialog">资料来源</button>
+        <button id="captions" type="button" aria-pressed="false">工艺字幕</button>
+        <button id="details" type="button" aria-pressed="false">部件特写</button>
+        <button id="motion" type="button" aria-pressed="false">减动效</button>
+        <button id="fullscreen" type="button" aria-pressed="false">全屏</button>
+        <div id="part-controls" class="part-controls" aria-label="逐件演示" hidden>
+          <button id="replay-part" type="button">重演当前件</button>
+          <button id="next-part" type="button">下一部件</button>
+        </div>
+        <button id="previous-chapter" type="button">上一章节</button>
+        <button id="reset" type="button" aria-haspopup="dialog">重置进度</button>
+      </nav>
+    </details>
+  </header>
+
+  <main class="projection" id="projection" data-next-chapter="../index.html">
+    <div class="picture" id="picture">
+      <canvas id="factory-view" aria-hidden="true"></canvas>
+    </div>
+    <div class="vignette" aria-hidden="true"></div>
+    <aside class="part-inspection" id="part-inspection" aria-label="当前部件放大图" hidden>
+      <strong></strong><div class="inspection-viewport" aria-hidden="true"></div><ul></ul>
+    </aside>
+    <aside class="model-status" id="model-status">
+      <p role="status">正在准备本地 WebGL 车间</p>
+      <progress max="1" value="0" aria-label="本地模型读取进度"></progress>
+      <details hidden><summary>本地模型恢复</summary><label>选择随项目提供的模型 <input type="file" accept=".glb,model/gltf-binary"></label></details>
+    </aside>
+    <section class="story" aria-labelledby="scene-title" aria-live="polite" aria-atomic="true">
+      <div class="eyebrow"><span id="station-code">走进智能工厂</span><span class="eyebrow-line" aria-hidden="true"></span><span id="station-time">雄安样本</span></div>
+      <h1 id="scene-title" tabindex="-1"></h1>
+      <p id="conclusion" class="conclusion"></p>
+      <ul id="keywords" class="keywords" aria-label="本场关键词"></ul>
+      <div id="station-info" class="station-info"></div>
+      <p id="handoff" class="handoff" tabindex="-1" hidden>造出来之后，还要看智能由什么构成。</p>
+    </section>
+    <div id="process" class="process" aria-live="polite" hidden></div>
+    <p id="process-caption" class="process-caption" hidden><strong>工艺字幕</strong><span></span></p>
+    <p id="vehicle-relation" class="vehicle-relation" hidden></p>
+    <div class="interaction" id="interaction">
+      <p id="interaction-hint"></p>
+      <button id="action" class="action" type="button" aria-describedby="interaction-hint">
+        <span id="action-meter" class="action-meter" aria-hidden="true"></span>
+        <span class="action-label" id="action-label">进入流水线</span><svg aria-hidden="true"><use id="action-icon" href="#i-play"/></svg>
+      </button>
+    </div>
+    <p id="announcement" class="sr-only" aria-live="polite"></p>
+  </main>
+
+  <footer class="deck">
+    <nav id="timeline" class="timeline" aria-label="工位进度与跳转">
+      <span class="station-track" aria-hidden="true"><span class="station-track-fill"></span></span>
+    </nav>
+  </footer>
+
+  <dialog id="drawer" class="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-header"><h2 id="drawer-title"></h2><form method="dialog"><button type="submit" autofocus>关闭</button></form></div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </dialog>
+</body>
+</html>
