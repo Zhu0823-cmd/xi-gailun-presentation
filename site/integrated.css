@@ -417,3 +417,17 @@ body{background:#101a2e;}
 
 /* themes.css 里按主题写死了 .chrome 的深色渐变，优先级更高，这里压掉 */
 html[data-theme] .chrome{background:none;border:0;}
+
+/* 05/06 奶油色：顶栏不要再铺浅色渐变，否则屏幕顶部又切出一条亮边 */
+html[data-sec="cream"] body[data-section="05"] .chrome,
+html[data-sec="cream"] body[data-section="06"] .chrome{
+  background:none;
+  border-bottom:0;
+}
+/* 奶油页顶栏文字用深色，并去掉深色阴影 */
+html[data-sec="cream"] body[data-section="05"] .chrome-page,
+html[data-sec="cream"] body[data-section="06"] .chrome-page,
+html[data-sec="cream"] body[data-section="05"] .chrome .ghost-btn,
+html[data-sec="cream"] body[data-section="06"] .chrome .ghost-btn{
+  text-shadow:none;
+}

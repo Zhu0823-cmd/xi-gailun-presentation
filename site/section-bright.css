@@ -113,8 +113,9 @@ html[data-sec="cream"] body[data-section="06"] .stage::before{
 }
 html[data-sec="cream"] body[data-section="05"] .chrome,
 html[data-sec="cream"] body[data-section="06"] .chrome{
-  background:linear-gradient(180deg,rgba(248,241,230,.94),rgba(248,241,230,0));
-  border-bottom-color:rgba(80,60,40,.08);
+  /* 顶栏不铺底色：它在屏幕顶部会切出一条亮边，看起来像页面边界 */
+  background:none;
+  border-bottom:0;
 }
 html[data-sec="cream"] body[data-section="05"] .chrome-page,
 html[data-sec="cream"] body[data-section="06"] .chrome-page,
