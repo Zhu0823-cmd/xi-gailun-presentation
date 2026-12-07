@@ -287,7 +287,7 @@ body{background:#101a2e;}
 /* ---------- 交互页：整页铺满、无边框 ---------- */
 .slide--embed{padding:0;}
 .slide--embed[data-kind="page"]::after{display:none;}
-.slide--embed .s-body{margin:0;flex:1;min-height:0;}
+.slide--embed .s-body{margin:0;flex:1;min-height:0;padding-bottom:18px;}
 .embed{border:0;border-radius:0;background:#0b1526;}
 .embed iframe{width:100%;height:100%;}
 
@@ -308,10 +308,16 @@ body{background:#101a2e;}
 
 /* 3D 交互页：外框 UI 全隐藏，只留 3D 画面
    （离开方式：Ctrl+←/→，或在未点入页面时按 ←/→） */
-.app.is-embed .chrome,
-.app.is-embed .rail{
+.app.is-embed .chrome{
   opacity:0;visibility:hidden;pointer-events:none;
 }
+/* 3D 页底部进度轨压成一条细条：能点、能看进度，又不盖住工位/图层选择条 */
+.app.is-embed .rail{bottom:1px;}
+.app.is-embed .rail-top{display:none;}
+.app.is-embed .rail-bar{margin-top:0;height:14px;padding-top:6px;}
+.app.is-embed .seg{height:4px;}
+.app.is-embed .seg.is-now{height:9px;}
+.app.is-embed .seg::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-6px;}
 
 /* 顶栏删掉品牌后，页码/全屏保持靠右 */
 .chrome{justify-content:flex-end;}

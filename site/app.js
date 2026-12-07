@@ -57,36 +57,61 @@
   if (railTotal) railTotal.textContent = '/ ' + mmss(totalSec);
 
   /* ---------- 交互页懒加载 + 隐藏其页面目录 ---------- */
-  function embedHideSelectors(src) {
-    if (src.indexOf('02-pipeline') > -1) return 'footer.deck, #timeline';
-    if (src.indexOf('03-teardown') > -1) return '#layers, nav.layers';
-    if (src.indexOf('03-supply') > -1) return '#layers, nav.layers';
-    return '';
-  }
-
   function skinEmbed(frame, src) {
     var doc;
     try { doc = frame.contentDocument; } catch (e) { return; }
     if (!doc || !doc.head) return;
 
-    var sel = embedHideSelectors(src);
-    if (sel) {
-      var st = doc.createElement('style');
-      st.textContent = sel + '{display:none !important;}';
-      doc.head.appendChild(st);
+    // 方向键规则：
+    // - Ctrl + ←/→ 随时翻页（各交互页原快捷键不受影响）
+    // - 02 到最后一条工位、03 产业链到最后一个图层后，再按 → 自动翻到下一页
+    // - 03 拆解 / 04 沙盘本身不用方向键，←/→ 直接翻页
+    function atLastStation(d) {
+      var btns = d.querySelectorAll('#timeline button');
+      if (!btns.length) return false;
+      var last = btns[btns.length - 1];
+      return last.getAttribute('aria-current') === 'step';
     }
+    function atLastLayer(d) {
+      var btns = d.querySelectorAll('#layers .layer');
+      if (!btns.length) return false;
+      return btns[btns.length - 1].getAttribute('aria-pressed') === 'true';
+    }
+    function navDeck(dir) {
+      try {
+        if (window.parent && typeof window.parent.__deckNav === 'function') {
+          window.parent.__deckNav(dir);
+        } else {
+          window.parent.postMessage({ deckNav: dir }, '*');
+        }
+      } catch (err) { /* 跨域时静默 */ }
+    }
+    function forward(e) {
+      var k = e.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+      var dir = k === 'ArrowRight' ? 1 : -1;
 
-    // 3D 页全屏后外框 UI 全隐藏，留一条暗门：Ctrl + ←/→ 转发给外框翻页
-    doc.addEventListener('keydown', function (e) {
-      if (!e.ctrlKey) return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        e.stopPropagation();
-        try {
-          window.parent.postMessage({ deckNav: e.key === 'ArrowRight' ? 1 : -1 }, '*');
-        } catch (err) { /* 跨域时静默 */ }
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault(); e.stopPropagation();
+        navDeck(dir);
+        return;
       }
-    }, true);
+
+      var src = frame.getAttribute('src') || '';
+      var turn = false;
+      if (src.indexOf('02-pipeline') > -1) {
+        turn = k === 'ArrowRight' && atLastStation(doc);
+      } else if (src.indexOf('03-supply') > -1) {
+        turn = k === 'ArrowRight' && atLastLayer(doc);
+      } else if (src.indexOf('03-teardown') > -1 || src.indexOf('04-sandbox') > -1) {
+        turn = true;
+      }
+      if (!turn) return;
+      e.preventDefault(); e.stopPropagation();
+      navDeck(dir);
+    }
+    try { frame.contentWindow.addEventListener('keydown', forward, true); } catch (e) {}
+    doc.addEventListener('keydown', forward, true);
   }
 
   function loadEmbed(s) {
@@ -207,6 +232,9 @@
   var qs = new URLSearchParams(location.search);
   var theme = qs.get('theme');
   if (theme) document.documentElement.setAttribute('data-theme', theme);
+
+  // 给 3D 页 iframe 内部用：翻页暗门（Ctrl+←/→）
+  window.__deckNav = function (dir) { go(idx + dir); };
 
   /* ---------- 启动 ---------- */
   // 首页在 HTML 里不预置 is-active：避免直接跳页时 P1 先激活再取消，
