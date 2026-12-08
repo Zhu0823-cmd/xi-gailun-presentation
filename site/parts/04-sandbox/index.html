@@ -1172,14 +1172,17 @@
   earthSpin.rotation.y = -Math.atan2(chinaRef.x, chinaRef.z);
   earthTilt.add(earthSpin);
 
-  // 2) 电影级地球昼夜晨昏融合 + 实时同步地表云影 GLSL 着色器
+  // 2) 电影级地球昼夜晨昏融合 + 实时同步地表云影 + 自上而下数字地球实体化辐射波 GLSL 着色器
   const earthMat = new THREE.ShaderMaterial({
     uniforms: {
       dayTex: { value: dayTex },
       nightTex: { value: nightTex },
       cloudTex: { value: satCloudTex },
       cloudOffset: { value: 0.0 },
-      sunDir: { value: SUN_DIR_WORLD }
+      sunDir: { value: SUN_DIR_WORLD },
+      uScanY: { value: EARTH_R * 1.25 },
+      uTime: { value: 0.0 },
+      uWaveActive: { value: 0.0 }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -1199,6 +1202,9 @@
       uniform sampler2D cloudTex;
       uniform float cloudOffset;
       uniform vec3 sunDir;
+      uniform float uScanY;
+      uniform float uTime;
+      uniform float uWaveActive;
       varying vec2 vUv;
       varying vec3 vWorldNormal;
       varying vec3 vWorldPos;
@@ -1207,31 +1213,45 @@
         vec3 N = normalize(vWorldNormal);
         vec3 V = normalize(cameraPosition - vWorldPos);
         float ndotl = dot(N, normalize(sunDir));
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.6);
 
         vec3 dayCol = texture2D(dayTex, vUv).rgb;
         vec3 nightCol = texture2D(nightTex, vUv).rgb;
 
-        // 柔和的真实晨昏线过渡
+        // A. 深青数字化全息地球（无缝承接 P5 产业链深青数字地球质感）
+        float landMask = smoothstep(0.08, 0.28, (dayCol.r + dayCol.g * 0.85) - dayCol.b * 0.95);
+        float scanNoise = 0.5 + 0.5 * sin(vWorldPos.y * 0.35 - uTime * 2.5);
+        vec3 digitalOcean = vec3(0.018, 0.056, 0.078);
+        vec3 digitalLand  = vec3(0.052, 0.165, 0.215) + vec3(0.03, 0.11, 0.14) * scanNoise;
+        vec3 digitalCol = mix(digitalOcean, digitalLand, landMask);
+        float coastGlow = smoothstep(0.06, 0.14, landMask) * (1.0 - smoothstep(0.20, 0.36, landMask));
+        digitalCol += vec3(0.42, 0.95, 1.0) * coastGlow * 0.65;
+        digitalCol += vec3(0.18, 0.62, 0.72) * fresnel * 0.62;
+
+        // B. 真实 NASA 4K 实体地球（昼夜晨昏线 + 实时云影 + 湛蓝大气边缘）
         float dayFactor = smoothstep(-0.24, 0.28, ndotl);
         float lightIntensity = 0.28 + 0.94 * max(ndotl, 0.0);
-
-        // 真实地表云影：仅采样 4K 气象云图 Alpha 通道，克制柔和地投射立体云影
         vec2 shadowUv = vec2(fract(vUv.x + cloudOffset - 0.0020), clamp(vUv.y - 0.0012, 0.0, 1.0));
         float scAlpha = texture2D(cloudTex, shadowUv).a;
         float shadowDensity = pow(smoothstep(0.16, 0.92, scAlpha), 1.4);
         float cloudShadow = 1.0 - shadowDensity * 0.30 * dayFactor;
-
         vec3 litDay = dayCol * lightIntensity * cloudShadow * vec3(0.94, 0.97, 1.02);
-
-        // 暗面自然显现真实 NASA 城市万家灯火
         vec3 darkSide = dayCol * vec3(0.035, 0.055, 0.09) + pow(nightCol, vec3(0.85)) * 1.45;
-
-        vec3 color = mix(darkSide, litDay, dayFactor);
-
-        // 球面边缘极其柔和的真实大气散射（无硬边）
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.8);
+        vec3 realCol = mix(darkSide, litDay, dayFactor);
         float sunSideRim = 0.30 + 0.70 * smoothstep(-0.35, 0.45, ndotl);
-        color += vec3(0.24, 0.62, 1.0) * fresnel * 0.48 * sunSideRim;
+        realCol += vec3(0.24, 0.62, 1.0) * fresnel * 0.48 * sunSideRim;
+
+        // C. 自上而下辐射波实体化混合（带多层涟漪扩散与发光能量前沿）
+        float wavePerturb = sin(vWorldPos.x * 0.055 + uTime * 6.0) * 4.5 + cos(vWorldPos.z * 0.055 - uTime * 5.0) * 3.5;
+        float distFromWave = (vWorldPos.y + wavePerturb) - uScanY;
+        float realMask = smoothstep(-10.0, 14.0, distFromWave);
+        vec3 color = mix(digitalCol, realCol, realMask);
+
+        float coreBand = exp(-pow(distFromWave / 7.5, 2.0));
+        float rippleEnv = exp(-pow(distFromWave / 32.0, 2.0));
+        float ripples = pow(0.5 + 0.5 * sin(distFromWave * 0.42 + uTime * 15.0), 3.0) * rippleEnv;
+        vec3 waveGlow = mix(vec3(0.22, 0.78, 1.0), vec3(0.18, 0.96, 0.74), smoothstep(-8.0, 8.0, distFromWave));
+        color += waveGlow * (coreBand * 1.35 + ripples * 0.72) * uWaveActive;
 
         gl_FragColor = vec4(color, 1.0);
       }
@@ -1240,12 +1260,14 @@
   const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 96, 64), earthMat);
   earthSpin.add(earthMesh);
 
-  // 3) NASA 4K 真实气象卫星立体云层（云顶浮雕微起伏光照 + 高锐度丝缕纯白层次）
+  // 3) NASA 4K 真实气象卫星立体云层（随自上而下辐射波逐步实体显现！）
   const earthCloudMat = new THREE.ShaderMaterial({
     uniforms: {
       cloudTex: { value: satCloudTex },
       cloudOffset: { value: 0.0 },
-      sunDir: { value: SUN_DIR_WORLD }
+      sunDir: { value: SUN_DIR_WORLD },
+      uScanY: { value: EARTH_R * 1.25 },
+      uTime: { value: 0.0 }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -1263,23 +1285,26 @@
       uniform sampler2D cloudTex;
       uniform float cloudOffset;
       uniform vec3 sunDir;
+      uniform float uScanY;
+      uniform float uTime;
       varying vec2 vUv;
       varying vec3 vWorldNormal;
       varying vec3 vWorldPos;
 
       float sampleCloud(vec2 uv) {
-        // 严格读取真实 Alpha 通道，避免 RGB 全白区域误渲染为死白云块
         return texture2D(cloudTex, vec2(fract(uv.x), clamp(uv.y, 0.0, 1.0))).a;
       }
 
       void main() {
+        float wavePerturb = sin(vWorldPos.x * 0.055 + uTime * 6.0) * 4.5 + cos(vWorldPos.z * 0.055 - uTime * 5.0) * 3.5;
+        float reveal = smoothstep(-4.0, 22.0, (vWorldPos.y + wavePerturb) - uScanY);
+        if (reveal < 0.01) discard;
+
         vec2 uv = vec2(vUv.x + cloudOffset, vUv.y);
         float raw = sampleCloud(uv);
-        // 疏密有致：过滤过稀杂雾，保留丝缕清晰的自然云系与半透明羽化边缘（类似 FY-2H 气象图）
         float c0 = pow(smoothstep(0.08, 0.96, raw), 1.45);
         if (c0 < 0.015) discard;
 
-        // 通过四邻域采样计算云顶厚度梯度，呈现柔和的 3D 蓬松立体感
         float du = 0.0009;
         float dv = 0.0016;
         float cx = sampleCloud(uv + vec2(du, 0.0)) - sampleCloud(uv - vec2(du, 0.0));
@@ -1291,12 +1316,11 @@
         float ndotl = dot(N, normalize(sunDir));
         float lit = 0.16 + 0.90 * smoothstep(-0.26, 0.34, ndotl);
 
-        // 薄云微透冷蓝，厚云柔和洁白，绝不死白生硬
         vec3 baseWhite = mix(vec3(0.82, 0.89, 0.96), vec3(0.98, 0.99, 1.0), smoothstep(0.22, 0.85, c0));
         vec3 col = baseWhite * clamp(lit + relief * 0.34 * smoothstep(-0.1, 0.4, ndotl), 0.14, 1.06);
 
         float rimFade = 0.84 + 0.16 * max(dot(N, V), 0.0);
-        float alpha = c0 * 0.84 * rimFade;
+        float alpha = c0 * 0.84 * rimFade * reveal;
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -1305,6 +1329,19 @@
   });
   const earthCloudMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.011, 88, 60), earthCloudMat);
   earthSpin.add(earthCloudMesh);
+
+  // 3B) 3D 自上而下辐射波扫描能量环（双层水平能量环 + 外扩辐射脉冲，自北极向下精准包络球面！）
+  const introScanRingGroup = new THREE.Group();
+  const introRingMatA = new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+  const introRingA = new THREE.Mesh(new THREE.RingGeometry(0.99, 1.07, 96), introRingMatA);
+  introRingA.rotation.x = -Math.PI / 2;
+  introScanRingGroup.add(introRingA);
+  const introRingMatB = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+  const introRingB = new THREE.Mesh(new THREE.RingGeometry(1.06, 1.18, 96), introRingMatB);
+  introRingB.rotation.x = -Math.PI / 2;
+  introScanRingGroup.add(introRingB);
+  earthScene.add(introScanRingGroup);
+  let introMorphTime = 0;
 
   // 4) 极其柔和的高德风格蓝色大气外散射光晕（用柔焦径向渐变 Sprite，彻底告别生硬蓝圆环！）
   function createAtmosphereHaloTexture() {
@@ -1456,6 +1493,7 @@
   function replayIntro() {
     stage = 'intro';
     diveTime = 0;
+    introMorphTime = 0;
     activeRenderScene = earthScene;
     document.body.classList.remove('stage-sandbox', 'stage-diving');
     document.body.classList.add('stage-intro');
@@ -1484,8 +1522,38 @@
     const cloudDrift = (elapsed * 0.0024) % 1.0;
     earthCloudMat.uniforms.cloudOffset.value = cloudDrift;
     earthMat.uniforms.cloudOffset.value = cloudDrift;
+    earthMat.uniforms.uTime.value = elapsed;
+    earthCloudMat.uniforms.uTime.value = elapsed;
 
-    // 球面高亮信标呼吸微闪
+    // 开场自上而下辐射波实体化（0.3s 停顿展示深青数字地球 → 3.2s 自北极向下扫描实体化为 NASA 4K 真实地球！）
+    if (stage === 'intro') introMorphTime += dt;
+    else introMorphTime = 99;
+    const sweepP = Math.max(0, Math.min(1, (introMorphTime - 0.32) / 3.2));
+    const sweepEase = sweepP < 0.5 ? 2 * sweepP * sweepP : 1 - Math.pow(-2 * sweepP + 2, 2) / 2;
+    const scanY = EARTH_R * (1.22 - sweepEase * 2.44);
+    earthMat.uniforms.uScanY.value = scanY;
+    earthCloudMat.uniforms.uScanY.value = scanY;
+    const waveVis = (stage === 'intro' && sweepP > 0 && sweepP < 1) ? Math.sin(sweepP * Math.PI) : 0;
+    earthMat.uniforms.uWaveActive.value = waveVis;
+
+    if (waveVis > 0.01 && Math.abs(scanY) < EARTH_R * 1.01) {
+      const latR = Math.sqrt(Math.max(16, EARTH_R * EARTH_R - scanY * scanY));
+      introScanRingGroup.visible = true;
+      introScanRingGroup.position.set(0, scanY, 0);
+      introRingA.scale.set(latR * 1.03, latR * 1.03, 1);
+      introRingMatA.opacity = 0.85 * Math.min(1, waveVis * 1.5);
+      const pulseS = 1.0 + ((elapsed * 2.2) % 1) * 0.24;
+      introRingB.scale.set(latR * pulseS, latR * pulseS, 1);
+      introRingMatB.opacity = (1 - ((elapsed * 2.2) % 1)) * 0.55 * waveVis;
+    } else {
+      introScanRingGroup.visible = false;
+    }
+    haloSprite.material.opacity = 0.42 + 0.58 * sweepEase;
+
+    // 球面高亮信标呼吸微闪（辐射波扫过雄安后平滑点亮！）
+    const xaIgnite = smoothstep(0.24, 0.48, sweepEase);
+    beaconCoreMat.opacity = xaIgnite;
+    beamMat.opacity = 0.42 * xaIgnite;
     const hoverBoost = isHoveringBeacon ? 1.32 : 1.0;
     const corePulse = (0.86 + Math.sin(elapsed * 5.2) * 0.18) * hoverBoost;
     beaconCore.scale.set(corePulse, corePulse, 1);
@@ -1493,7 +1561,7 @@
       const p = (elapsed * 0.62 + r.phase) % 1;
       const s = (1 + p * 4.2) * hoverBoost;
       r.mesh.scale.set(s, s, 1);
-      r.mat.opacity = (1 - p) * 0.88;
+      r.mat.opacity = (1 - p) * 0.88 * xaIgnite;
     });
 
     if (stage === 'intro') {
