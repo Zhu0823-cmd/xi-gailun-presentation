@@ -1155,10 +1155,11 @@
     return tex;
   }
 
-  const nasaTex = window.EARTH_TEXTURES || {};
-  const dayTex = loadDataTexture(nasaTex.day || '');
-  const nightTex = loadDataTexture(nasaTex.night || '');
-  const satCloudTex = loadDataTexture(nasaTex.clouds || '', true);
+  const IS_DIRECT_SANDBOX = window.location.search.indexOf('direct=1') !== -1;
+  const nasaTex = IS_DIRECT_SANDBOX ? {} : (window.EARTH_TEXTURES || {});
+  const dayTex = IS_DIRECT_SANDBOX ? new THREE.Texture() : loadDataTexture(nasaTex.day || '');
+  const nightTex = IS_DIRECT_SANDBOX ? new THREE.Texture() : loadDataTexture(nasaTex.night || '');
+  const satCloudTex = IS_DIRECT_SANDBOX ? new THREE.Texture() : loadDataTexture(nasaTex.clouds || '', true);
 
   // 严格数学对齐：让中国正中心（105.5°E, 34.5°N）毫厘不差正对 +Z 太空镜头，北极严格朝正上方
   const earthTilt = new THREE.Group();
@@ -1437,6 +1438,19 @@
     diveTime = 0;
     document.body.classList.remove('stage-intro');
     document.body.classList.add('stage-diving');
+  }
+  // 支持从 供应链.html 无缝嵌入式穿云直达 3D 沙盘（?direct=1）或自动俯冲（?autodive=1）！
+  if (window.location.search.indexOf('direct=1') !== -1) {
+    stage = 'sandbox';
+    activeRenderScene = scene;
+    document.body.classList.remove('stage-intro', 'stage-diving');
+    document.body.classList.add('stage-sandbox');
+    labelsLayer.style.opacity = '1';
+    scene.fog.density = 0.0020;
+    Object.assign(camState, DEFAULT_CAM);
+    Object.assign(camTarget, DEFAULT_CAM);
+  } else if (window.location.search.indexOf('autodive=1') !== -1) {
+    setTimeout(() => startDive(), 80);
   }
 
   function replayIntro() {
