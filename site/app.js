@@ -500,7 +500,8 @@
       (a === 'p8' && b === 'p9') || (a === 'p9' && b === 'p8') ||
       (a === 'p9' && b === 'p10') || (a === 'p10' && b === 'p9') ||
       (a === 'p10' && b === 'p11') || (a === 'p11' && b === 'p10') ||
-      (a === 'p11' && b === 'p12') || (a === 'p12' && b === 'p11');
+      (a === 'p11' && b === 'p12') || (a === 'p12' && b === 'p11') ||
+      (a === 'p12' && b === 'p13') || (a === 'p13' && b === 'p12');
   }
 
   function morphCan(prev, next) {
@@ -628,6 +629,7 @@
     else if (key === 'p8>p9' || key === 'p9>p8') runMorph89(prev, next, toIdx);
     else if (key === 'p9>p10' || key === 'p10>p9') runMorph910(prev, next, toIdx);
     else if (key === 'p11>p12' || key === 'p12>p11') runMorph1112(prev, next, toIdx);
+    else if (key === 'p12>p13' || key === 'p13>p12') runMorph1213(prev, next, toIdx);
     else runMorph1011(prev, next, toIdx);
   }
 
@@ -943,6 +945,91 @@
         }
       }
     });
+
+    morphDone(ctx);
+  }
+
+  /* ---------- P12 生活 ↔ P13 京雄（2×2 → 1×4，照片左 → 右下） ---------- */
+  function runMorph1213(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx);
+    var S = ctx.S, D = ctx.D, EASE = ctx.EASE, ghost = ctx.ghost;
+    var forward = prev.id === 'p12';
+
+    var pairs = [
+      { f: $('.ig-stat:nth-child(1)', prev), t: $('.ig-stat:nth-child(1)', next) },
+      { f: $('.ig-stat:nth-child(2)', prev), t: $('.ig-stat:nth-child(2)', next) },
+      { f: $('.ig-stat:nth-child(3)', prev), t: $('.ig-stat:nth-child(3)', next) },
+      { f: $('.ig-stat:nth-child(4)', prev), t: $('.ig-stat:nth-child(4)', next) },
+      { f: $('figure.ig-photo', prev), t: $('figure.ig-photo', next), photo: true }
+    ];
+    var moves = [];
+    pairs.forEach(function (p) {
+      if (!p.f || !p.t) return;
+      var fr = p.f.getBoundingClientRect();
+      var tr = p.t.getBoundingClientRect();
+      moves.push({
+        el: p.t, photo: !!p.photo,
+        dx: (fr.left - tr.left) / S,
+        dy: (fr.top - tr.top) / S,
+        sx: fr.width / tr.width,
+        sy: fr.height / tr.height
+      });
+    });
+
+    $$('.ig-stat, figure.ig-photo, .kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+
+    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+      var n = next.querySelector(sel);
+      if (n) {
+        n.style.opacity = '0';
+        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+      }
+    });
+
+    /* 正文：P12 有、P13 没有（反向则反之）——原位交叉淡化 */
+    var gp = ghost.querySelector('.prose');
+    if (gp) gp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+    var np = next.querySelector('.prose');
+    if (np) {
+      np.style.opacity = '0';
+      np.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+    }
+
+    moves.forEach(function (m) {
+      m.el.style.transformOrigin = '0 0';
+      m.el.style.willChange = 'transform';
+      m.el.animate([
+        { transform: 'translate(' + m.dx + 'px,' + m.dy + 'px) scale(' + m.sx + ',' + m.sy + ')', opacity: 1 },
+        { transform: 'translate(0px,0px) scale(1,1)', opacity: 1 }
+      ], { duration: 0.8 * D, fill: 'both', easing: EASE });
+
+      if (m.photo) {
+        var cap = m.el.querySelector('figcaption');
+        if (cap) {
+          cap.style.opacity = '0';
+          setTimeout(function () {
+            cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.2 * D, fill: 'both', easing: 'ease-out' });
+          }, 0.65 * D);
+        }
+      }
+    });
+
+    if (forward) {
+      /* P13 新增：两张清单卡 0.3D 起、50ms 错峰 */
+      $$('.ig-cols > .ig-card', next).forEach(function (el, i) {
+        el.animate([
+          { opacity: 0, transform: 'translateY(20px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 0.4 * D, delay: 0.3 * D + i * 50, fill: 'both', easing: EASE });
+      });
+    } else {
+      /* 反向：P13 的两张清单卡淡出 */
+      $$('.ig-cols > .ig-card', ghost).forEach(function (el, i) {
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, delay: i * 40, fill: 'both', easing: 'linear' });
+      });
+    }
 
     morphDone(ctx);
   }
