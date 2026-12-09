@@ -499,7 +499,8 @@
     return (a === 'p7' && b === 'p8') || (a === 'p8' && b === 'p7') ||
       (a === 'p8' && b === 'p9') || (a === 'p9' && b === 'p8') ||
       (a === 'p9' && b === 'p10') || (a === 'p10' && b === 'p9') ||
-      (a === 'p10' && b === 'p11') || (a === 'p11' && b === 'p10');
+      (a === 'p10' && b === 'p11') || (a === 'p11' && b === 'p10') ||
+      (a === 'p11' && b === 'p12') || (a === 'p12' && b === 'p11');
   }
 
   function morphCan(prev, next) {
@@ -626,6 +627,7 @@
     if (key === 'p7>p8' || key === 'p8>p7') runMorph78(prev, next, toIdx);
     else if (key === 'p8>p9' || key === 'p9>p8') runMorph89(prev, next, toIdx);
     else if (key === 'p9>p10' || key === 'p10>p9') runMorph910(prev, next, toIdx);
+    else if (key === 'p11>p12' || key === 'p12>p11') runMorph1112(prev, next, toIdx);
     else runMorph1011(prev, next, toIdx);
   }
 
@@ -879,6 +881,68 @@
         el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, delay: i * 40, fill: 'both', easing: 'linear' });
       });
     }
+
+    morphDone(ctx);
+  }
+
+  /* ---------- P11 治理 ↔ P12 生活（数据卡右→左、照片左→右） ---------- */
+  function runMorph1112(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx);
+    var S = ctx.S, D = ctx.D, EASE = ctx.EASE, ghost = ctx.ghost;
+
+    var pairs = [
+      { f: $('.ig-stat:nth-child(1)', prev), t: $('.ig-stat:nth-child(1)', next) },
+      { f: $('.ig-stat:nth-child(2)', prev), t: $('.ig-stat:nth-child(2)', next) },
+      { f: $('.ig-stat:nth-child(3)', prev), t: $('.ig-stat:nth-child(3)', next) },
+      { f: $('.ig-stat:nth-child(4)', prev), t: $('.ig-stat:nth-child(4)', next) },
+      { f: $('figure.ig-photo', prev), t: $('figure.ig-photo', next), photo: true }
+    ];
+    var moves = [];
+    pairs.forEach(function (p) {
+      if (!p.f || !p.t) return;
+      var fr = p.f.getBoundingClientRect();
+      var tr = p.t.getBoundingClientRect();
+      moves.push({
+        el: p.t, photo: !!p.photo,
+        dx: (fr.left - tr.left) / S,
+        dy: (fr.top - tr.top) / S,
+        sx: fr.width / tr.width,
+        sy: fr.height / tr.height
+      });
+    });
+
+    /* 已配对元素交给入页动画，ghost 里隐藏 */
+    $$('.ig-stat, figure.ig-photo, .kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+
+    /* 标题区与正文原位交叉淡化 */
+    ['h2', '.dek', '.s-foot', '.prose'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+      var n = next.querySelector(sel);
+      if (n) {
+        n.style.opacity = '0';
+        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+      }
+    });
+
+    moves.forEach(function (m) {
+      m.el.style.transformOrigin = '0 0';
+      m.el.style.willChange = 'transform';
+      m.el.animate([
+        { transform: 'translate(' + m.dx + 'px,' + m.dy + 'px) scale(' + m.sx + ',' + m.sy + ')', opacity: 1 },
+        { transform: 'translate(0px,0px) scale(1,1)', opacity: 1 }
+      ], { duration: 0.8 * D, fill: 'both', easing: EASE });
+
+      if (m.photo) {
+        var cap = m.el.querySelector('figcaption');
+        if (cap) {
+          cap.style.opacity = '0';
+          setTimeout(function () {
+            cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.2 * D, fill: 'both', easing: 'ease-out' });
+          }, 0.65 * D);
+        }
+      }
+    });
 
     morphDone(ctx);
   }
