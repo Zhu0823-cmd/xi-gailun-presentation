@@ -171,7 +171,10 @@
     // 交互页自身的外框/圆角去掉，并把它真实底色交给整屏背景层，避免出现 16:9 矩形边界
     try {
       var st2 = doc.createElement('style');
-      st2.textContent = 'main.projection{border:0!important;border-radius:0!important;} .deck{border:0!important;border-radius:0!important;box-shadow:none!important;}';
+      var hide = '';
+      if (src.indexOf('02-pipeline') > -1) hide = '.series{display:none!important;}';
+      else if (src.indexOf('03-teardown') > -1 || src.indexOf('03-supply') > -1) hide = 'header.hud{display:none!important;}';
+      st2.textContent = hide + 'main.projection{border:0!important;border-radius:0!important;} .deck{border:0!important;border-radius:0!important;box-shadow:none!important;}';
       doc.head.appendChild(st2);
 
       var cs = doc.defaultView.getComputedStyle(doc.body);
