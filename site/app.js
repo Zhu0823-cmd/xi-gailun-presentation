@@ -496,7 +496,8 @@
 
   function morphPair(prev, next) {
     var a = prev.id, b = next.id;
-    return (a === 'p8' && b === 'p9') || (a === 'p9' && b === 'p8') ||
+    return (a === 'p7' && b === 'p8') || (a === 'p8' && b === 'p7') ||
+      (a === 'p8' && b === 'p9') || (a === 'p9' && b === 'p8') ||
       (a === 'p10' && b === 'p11') || (a === 'p11' && b === 'p10');
   }
 
@@ -620,8 +621,85 @@
     if (morphRunning) return;
     morphRunning = true;
     locked = true;
-    if (prev.id === 'p8' || prev.id === 'p9') runMorph89(prev, next, toIdx);
+    if (prev.id === 'p7' || prev.id === 'p8') runMorph78(prev, next, toIdx);
+    else if (prev.id === 'p8' || prev.id === 'p9') runMorph89(prev, next, toIdx);
     else runMorph1011(prev, next, toIdx);
+  }
+
+  /* ---------- P7 封面 ↔ P8 设问 ---------- */
+  function runMorph78(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx, { ghostFade: false });
+    var EASE = ctx.EASE, ghost = ctx.ghost;
+    var forward = prev.id === 'p7';
+
+    /* 两个角标同字：ghost 里立即隐藏，入页保持不淡 */
+    $$('.kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+
+    if (forward) {
+      /* 出页：h1 → 副标题 → 四个数据卡 */
+      var h1 = ghost.querySelector('h1');
+      if (h1) h1.animate([
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: 'translateY(-18px)' }
+      ], { duration: 350, fill: 'both', easing: EASE });
+
+      var sub = ghost.querySelector('.ig-sub');
+      if (sub) sub.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both', easing: EASE });
+
+      $$('.ig-stat', ghost).forEach(function (c, i) {
+        c.animate([
+          { opacity: 1, transform: 'translateY(0)' },
+          { opacity: 0, transform: 'translateY(-10px)' }
+        ], { duration: 300, delay: i * 30, fill: 'both', easing: EASE });
+      });
+
+      /* 入页：kicker 从封面位置（+110）走到 0，全程不淡 */
+      var k = next.querySelector('.kicker');
+      if (k) k.animate([
+        { transform: 'translateY(110px)' },
+        { transform: 'translateY(0)' }
+      ], { duration: 800, fill: 'both', easing: EASE });
+
+      /* q → a → n，各延后 60ms */
+      ['.q', '.a', '.n'].forEach(function (sel, i) {
+        var n = next.querySelector(sel);
+        if (!n) return;
+        n.animate([
+          { opacity: 0, transform: 'translateY(14px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 450, delay: 180 + i * 60, fill: 'both', easing: EASE });
+      });
+    } else {
+      /* 反向：设问淡出，封面元素淡入 */
+      ['.q', '.a', '.n'].forEach(function (sel, i) {
+        var g = ghost.querySelector(sel);
+        if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, delay: i * 30, fill: 'both', easing: EASE });
+      });
+
+      var k2 = next.querySelector('.kicker');
+      if (k2) k2.animate([
+        { transform: 'translateY(-110px)' },
+        { transform: 'translateY(0)' }
+      ], { duration: 800, fill: 'both', easing: EASE });
+
+      var h1n = next.querySelector('h1');
+      if (h1n) h1n.animate([
+        { opacity: 0, transform: 'translateY(-18px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 400, delay: 150, fill: 'both', easing: EASE });
+
+      var subn = next.querySelector('.ig-sub');
+      if (subn) subn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 200, fill: 'both', easing: EASE });
+
+      $$('.ig-stat', next).forEach(function (c, i) {
+        c.animate([
+          { opacity: 0, transform: 'translateY(-10px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 350, delay: 240 + i * 30, fill: 'both', easing: EASE });
+      });
+    }
+
+    morphDone(ctx);
   }
 
   /* ---------- P8 设问 ↔ P9 三层能力 ---------- */
