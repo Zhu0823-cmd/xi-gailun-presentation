@@ -4513,13 +4513,258 @@ window.initCitySandbox = function (ctx) {
   starPoints.visible = false;
   scene.add(starPoints);
 
-  // 柔和奶油白屏收尾层 + 极淡浅色「重返沙盘」按钮
+  // 结尾「俯冲入河 → 触水瞬间变暗 → 渐显 P7 城市现代化」叠加层
   const oldFlash = document.getElementById('end-burst-flash');
   if (oldFlash) oldFlash.remove();
   const endFlashEl = document.createElement('div');
   endFlashEl.id = 'end-burst-flash';
-  endFlashEl.style.cssText = 'position:fixed;inset:0;z-index:35;pointer-events:none;background:radial-gradient(circle at 50% 45%, #FFFDF8 0%, #F7F2E8 55%, #F3EEE4 100%);opacity:0;';
+  endFlashEl.style.cssText = 'position:fixed;inset:0;z-index:35;pointer-events:none;background:#050a10;opacity:0;';
   document.body.appendChild(endFlashEl);
+
+  // 触水瞬间水波暗角光晕层
+  const oldSplash = document.getElementById('end-water-splash');
+  if (oldSplash) oldSplash.remove();
+  const endSplashEl = document.createElement('div');
+  endSplashEl.id = 'end-water-splash';
+  endSplashEl.style.cssText = 'position:fixed;inset:0;z-index:34;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(16,64,88,0) 22%, rgba(28,164,196,0.34) 68%, rgba(4,12,22,0.92) 100%);opacity:0;transform:scale(1.18);';
+  document.body.appendChild(endSplashEl);
+
+  // 预加载 P7 夜景原图，供每颗镜头水滴做真实凸透镜倒像折射采样
+  const p7BgImg = new Image();
+  p7BgImg.src = './assets/p7-cover-night.png';
+
+  const p7ContentHTML = [
+    '<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,13,19,0.65) 0%,rgba(7,13,19,0.24) 52%,rgba(7,13,19,0.08) 100%);"></div>',
+    '<div style="position:relative;z-index:1;max-width:1180px;width:100%;">',
+      '<div style="font-size:clamp(13px,1.2vw,18px);font-weight:700;letter-spacing:.12em;color:rgba(232,243,248,.88);margin-bottom:14px;">05-城市现代化</div>',
+      '<div style="font-size:clamp(34px,4.2vw,62px);font-weight:800;line-height:1.18;letter-spacing:-.01em;text-shadow:0 6px 26px rgba(0,0,0,.45);">当交通开始“会思考”<br><span style="color:#76d7b9;">一座城市</span>会变成什么样</div>',
+      '<div style="margin-top:16px;font-size:clamp(16px,1.5vw,22px);color:rgba(226,238,246,.86);letter-spacing:.1em;">一条路 · 一座城 · 一个人</div>',
+      '<div style="margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;">',
+        '<div style="background:rgba(15,24,34,.46);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:12px;padding:18px 20px;"><div style="font-size:clamp(26px,2.8vw,42px);font-weight:800;line-height:1;">500<small style="font-size:.45em;font-weight:600;margin-left:4px;opacity:.85;">+ km</small></div><div style="margin-top:8px;font-size:13px;color:rgba(226,238,246,.82);">数字道路与自动驾驶专用道</div></div>',
+        '<div style="background:rgba(15,24,34,.46);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:12px;padding:18px 20px;"><div style="font-size:clamp(26px,2.8vw,42px);font-weight:800;line-height:1;">109<small style="font-size:.45em;font-weight:600;margin-left:4px;opacity:.85;">km</small></div><div style="margin-top:8px;font-size:13px;color:rgba(226,238,246,.82);">京雄高速自动驾驶专用车道</div></div>',
+        '<div style="background:rgba(15,24,34,.46);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:12px;padding:18px 20px;"><div style="font-size:clamp(26px,2.8vw,42px);font-weight:800;line-height:1;">280<small style="font-size:.45em;font-weight:600;margin-left:4px;opacity:.85;">亿条</small></div><div style="margin-top:8px;font-size:13px;color:rgba(226,238,246,.82);">城市计算中心汇聚的运行数据</div></div>',
+        '<div style="background:rgba(15,24,34,.46);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:12px;padding:18px 20px;"><div style="font-size:clamp(26px,2.8vw,42px);font-weight:800;line-height:1;">90<small style="font-size:.45em;font-weight:600;margin-left:4px;opacity:.85;">%</small></div><div style="margin-top:8px;font-size:13px;color:rgba(226,238,246,.82);">2035 年绿色出行目标</div></div>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  // 底层：100% 锐利清晰的 P7 画面（位于湿润水滴 Canvas 下方，折痕擦过之处即刻透出清晰画面）
+  const oldP7Blur = document.getElementById('end-p7-blur');
+  if (oldP7Blur) oldP7Blur.remove();
+  const oldP7 = document.getElementById('end-p7-emerge');
+  if (oldP7) oldP7.remove();
+  const endP7El = document.createElement('div');
+  endP7El.id = 'end-p7-emerge';
+  endP7El.style.cssText = 'position:fixed;inset:0;z-index:36;pointer-events:none;opacity:0;background:#070d13 url("./assets/p7-cover-night.png") center/cover no-repeat;display:flex;align-items:center;padding:0 6vw;font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;color:#f4f8fb;overflow:hidden;will-change:opacity,mask-image,-webkit-mask-image;';
+  endP7El.innerHTML = p7ContentHTML;
+  document.body.appendChild(endP7El);
+
+  // 移除旧版多余横线元素（若存在）
+  const oldWaterline = document.getElementById('end-waterline-wipe');
+  if (oldWaterline) oldWaterline.remove();
+
+  // 上层：湿润模糊夜景 + 220 颗真实倒像折射水滴统一 Canvas（之字形折痕擦拭直接 destination-out 抹除，与清晰 P7 像素级同步）
+  const oldDropCanvas = document.getElementById('end-water-droplets');
+  if (oldDropCanvas) oldDropCanvas.remove();
+  const dropCanvas = document.createElement('canvas');
+  dropCanvas.id = 'end-water-droplets';
+  dropCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:37;pointer-events:none;opacity:0;';
+  document.body.appendChild(dropCanvas);
+  const dropCtx = dropCanvas.getContext('2d');
+  let lensDrops = [];
+  let dropOffscreen = null; // 预渲染「湿润模糊背景 + 满屏真实水滴」离屏缓存，确保擦拭 60fps 丝滑
+
+  // 从左上到右下的「之字形（Z 字形）」来回擦拭折痕路径（归一化坐标，1:1 呼应手绘折痕）
+  const ZIGZAG_PTS = [
+    [0.14, 0.10],
+    [0.08, 0.30],
+    [0.31, 0.21],
+    [0.21, 0.44],
+    [0.46, 0.34],
+    [0.35, 0.58],
+    [0.64, 0.48],
+    [0.51, 0.74],
+    [0.80, 0.64],
+    [0.71, 0.88],
+    [0.92, 0.82]
+  ];
+
+  function buildRealisticLensDrops() {
+    const w = window.innerWidth || 1280;
+    const h = window.innerHeight || 720;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dropCanvas.width = Math.round(w * dpr);
+    dropCanvas.height = Math.round(h * dpr);
+    dropCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    dropOffscreen = document.createElement('canvas');
+    dropOffscreen.width = dropCanvas.width;
+    dropOffscreen.height = dropCanvas.height;
+    const octx = dropOffscreen.getContext('2d');
+    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 计算 p7BgImg 按 background-size: cover 铺满屏幕的源映射区域
+    const hasImg = p7BgImg.complete && p7BgImg.naturalWidth > 0;
+    let sx0 = 0, sy0 = 0, sw0 = 1, sh0 = 1;
+    if (hasImg) {
+      const iw = p7BgImg.naturalWidth, ih = p7BgImg.naturalHeight;
+      const scale = Math.max(w / iw, h / ih);
+      sw0 = w / scale;
+      sh0 = h / scale;
+      sx0 = (iw - sw0) * 0.5;
+      sy0 = (ih - sh0) * 0.5;
+      // 1) 先在离屏底图铺满「湿润模糊的 P7 夜景」（向四周外扩 28px 防止模糊边缘透暗）
+      octx.save();
+      octx.filter = 'blur(16px) brightness(0.76) saturate(1.12)';
+      octx.drawImage(p7BgImg, sx0, sy0, sw0, sh0, -28, -28, w + 56, h + 56);
+      octx.restore();
+    } else {
+      octx.fillStyle = '#09131c';
+      octx.fillRect(0, 0, w, h);
+    }
+
+    // 2) 叠一层极薄的水膜冷灰雾气，强化湿润起雾镜头感
+    octx.fillStyle = 'rgba(16, 28, 38, 0.24)';
+    octx.fillRect(0, 0, w, h);
+
+    // 生成 220 颗多尺度有机水滴：140 颗细密水珠 + 55 颗中水滴 + 25 颗饱满大水滴
+    lensDrops = [];
+    const total = 220;
+    for (let i = 0; i < total; i++) {
+      let rx, ry;
+      if (i < 140) {
+        rx = 1.6 + Math.random() * 3.2;
+        ry = rx * (0.95 + Math.random() * 0.25);
+      } else if (i < 195) {
+        rx = 4.5 + Math.random() * 5.5;
+        ry = rx * (1.05 + Math.random() * 0.32);
+      } else {
+        rx = 9.5 + Math.random() * 9.5;
+        ry = rx * (1.12 + Math.random() * 0.36);
+      }
+      lensDrops.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        rx,
+        ry,
+        tilt: (Math.random() - 0.5) * 0.22
+      });
+    }
+
+    // 渲染每颗水滴到离屏缓存（凸透镜倒置折射背景图 + 暗环阴影 + 边缘焦散微光）
+    for (let i = 0; i < lensDrops.length; i++) {
+      const d = lensDrops[i];
+      octx.save();
+      octx.translate(d.x, d.y);
+      octx.rotate(d.tilt);
+
+      octx.beginPath();
+      octx.ellipse(d.rx * 0.08, d.ry * 0.16, d.rx * 1.05, d.ry * 1.05, 0, 0, Math.PI * 2);
+      octx.fillStyle = d.rx > 6 ? 'rgba(2, 6, 12, 0.42)' : 'rgba(2, 6, 12, 0.28)';
+      octx.fill();
+
+      octx.beginPath();
+      octx.moveTo(0, -d.ry);
+      octx.bezierCurveTo(d.rx * 0.92, -d.ry * 0.85, d.rx * 1.06, d.ry * 0.42, 0, d.ry);
+      octx.bezierCurveTo(-d.rx * 1.06, d.ry * 0.42, -d.rx * 0.92, -d.ry * 0.85, 0, -d.ry);
+      octx.closePath();
+
+      octx.save();
+      octx.clip();
+      if (hasImg && d.rx >= 3.0) {
+        const u = d.x / w;
+        const v = d.y / h;
+        const cropW = Math.min(sw0, Math.max(40, (d.rx * 4.5 / w) * sw0));
+        const cropH = Math.min(sh0, Math.max(40, (d.ry * 4.5 / h) * sh0));
+        const cx = sx0 + u * sw0 - cropW * 0.5;
+        const cy = sy0 + v * sh0 - cropH * 0.5;
+        const clx = Math.max(0, Math.min(p7BgImg.naturalWidth - cropW, cx));
+        const cly = Math.max(0, Math.min(p7BgImg.naturalHeight - cropH, cy));
+        octx.scale(-1, -1);
+        octx.drawImage(p7BgImg, clx, cly, cropW, cropH, -d.rx * 1.15, -d.ry * 1.15, d.rx * 2.3, d.ry * 2.3);
+        octx.scale(-1, -1);
+      } else {
+        const fg = octx.createRadialGradient(-d.rx * 0.2, -d.ry * 0.2, 0, 0, 0, d.ry);
+        fg.addColorStop(0, 'rgba(180,218,235,0.22)');
+        fg.addColorStop(1, 'rgba(16,32,46,0.45)');
+        octx.fillStyle = fg;
+        octx.fillRect(-d.rx * 1.2, -d.ry * 1.2, d.rx * 2.4, d.ry * 2.4);
+      }
+
+      const rim = octx.createRadialGradient(0, -d.ry * 0.1, d.rx * 0.25, 0, 0, d.ry * 1.05);
+      rim.addColorStop(0, 'rgba(255,255,255,0.02)');
+      rim.addColorStop(0.72, 'rgba(8,18,28,0.16)');
+      rim.addColorStop(1, 'rgba(4,10,18,0.62)');
+      octx.fillStyle = rim;
+      octx.fillRect(-d.rx * 1.2, -d.ry * 1.2, d.rx * 2.4, d.ry * 2.4);
+      octx.restore();
+
+      octx.beginPath();
+      octx.arc(0, d.ry * 0.26, d.rx * 0.62, 0.2 * Math.PI, 0.8 * Math.PI);
+      octx.strokeStyle = 'rgba(235, 245, 255, 0.34)';
+      octx.lineWidth = Math.max(0.7, d.rx * 0.11);
+      octx.stroke();
+
+      octx.beginPath();
+      octx.ellipse(-d.rx * 0.34, -d.ry * 0.36, Math.max(0.6, d.rx * 0.18), Math.max(0.5, d.ry * 0.13), -0.45, 0, Math.PI * 2);
+      octx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+      octx.fill();
+
+      octx.restore();
+    }
+  }
+
+  function renderDropsWithZigzagWipe(progress, brushScale) {
+    const w = window.innerWidth || 1280;
+    const h = window.innerHeight || 720;
+    dropCtx.clearRect(0, 0, w, h);
+    if (!dropOffscreen) return;
+
+    dropCtx.globalCompositeOperation = 'source-over';
+    dropCtx.drawImage(dropOffscreen, 0, 0, w, h);
+
+    if (progress <= 0) return;
+
+    // 计算整条之字形折线的累计长度，按 progress 匀速平滑推进擦拭笔触
+    const pts = ZIGZAG_PTS.map(p => [p[0] * w, p[1] * h]);
+    const segLens = [];
+    let totalLen = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const len = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      segLens.push(len);
+      totalLen += len;
+    }
+    const targetLen = Math.min(1, progress) * totalLen;
+
+    dropCtx.save();
+    dropCtx.globalCompositeOperation = 'destination-out';
+    dropCtx.lineCap = 'round';
+    dropCtx.lineJoin = 'round';
+    const baseWidth = Math.min(w, h) * 0.135 * (brushScale || 1);
+    dropCtx.lineWidth = baseWidth;
+    dropCtx.strokeStyle = 'rgba(0,0,0,1)';
+    dropCtx.shadowColor = 'rgba(0,0,0,1)';
+    dropCtx.shadowBlur = Math.max(14, baseWidth * 0.24);
+
+    dropCtx.beginPath();
+    dropCtx.moveTo(pts[0][0], pts[0][1]);
+    let acc = 0;
+    for (let i = 0; i < segLens.length; i++) {
+      const sl = segLens[i];
+      if (acc + sl <= targetLen) {
+        dropCtx.lineTo(pts[i + 1][0], pts[i + 1][1]);
+        acc += sl;
+      } else {
+        const t = (targetLen - acc) / sl;
+        const nx = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t;
+        const ny = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t;
+        dropCtx.lineTo(nx, ny);
+        break;
+      }
+    }
+    dropCtx.stroke();
+    dropCtx.restore();
+  }
 
   const oldRestore = document.getElementById('btn-restore-sandbox');
   if (oldRestore) oldRestore.remove();
@@ -4527,24 +4772,32 @@ window.initCitySandbox = function (ctx) {
   restoreBtn.id = 'btn-restore-sandbox';
   restoreBtn.type = 'button';
   restoreBtn.textContent = '重返沙盘';
-  restoreBtn.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:36;padding:7px 18px;border-radius:999px;border:1px solid rgba(140,128,110,0.28);background:rgba(255,253,248,0.72);backdrop-filter:blur(8px);color:rgba(110,98,82,0.72);font-size:12px;letter-spacing:0.1em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 0.8s ease,background 0.2s,color 0.2s,border-color 0.2s;';
-  restoreBtn.onmouseenter = () => { restoreBtn.style.background = 'rgba(243,238,228,0.95)'; restoreBtn.style.color = '#3b3328'; restoreBtn.style.borderColor = 'rgba(110,98,82,0.5)'; };
-  restoreBtn.onmouseleave = () => { restoreBtn.style.background = 'rgba(255,253,248,0.72)'; restoreBtn.style.color = 'rgba(110,98,82,0.72)'; restoreBtn.style.borderColor = 'rgba(140,128,110,0.28)'; };
+  restoreBtn.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:38;padding:6px 16px;border-radius:999px;border:1px solid rgba(118,215,185,0.24);background:rgba(11,20,28,0.58);backdrop-filter:blur(8px);color:rgba(186,230,218,0.68);font-size:12px;letter-spacing:0.1em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 0.8s ease,background 0.2s,color 0.2s,border-color 0.2s;';
+  restoreBtn.onmouseenter = () => { restoreBtn.style.opacity = '0.95'; restoreBtn.style.background = 'rgba(118,215,185,0.18)'; restoreBtn.style.color = '#e6fff7'; restoreBtn.style.borderColor = 'rgba(118,215,185,0.55)'; };
+  restoreBtn.onmouseleave = () => { restoreBtn.style.opacity = '0.32'; restoreBtn.style.background = 'rgba(11,20,28,0.58)'; restoreBtn.style.color = 'rgba(186,230,218,0.68)'; restoreBtn.style.borderColor = 'rgba(118,215,185,0.24)'; };
   document.body.appendChild(restoreBtn);
 
-  let endPhase = 'idle'; // 'idle' | 'fading_cream' | 'cream_done'
+  let endPhase = 'idle'; // 'idle' | 'river_dive' | 'underwater_dark' | 'emerge_p7' | 'done'
   let endTimer = 0;
   let flashOpacity = 0;
+  let diveStart = null;
+  let deckNavSent = false;
 
   function triggerEnding() {
     if (endPhase !== 'idle') return;
     clearSelection(false);
+    isDayTarget = false;
+    const dnBtn = document.getElementById('btn-day-night');
+    if (dnBtn) dnBtn.textContent = '切换白天';
     document.body.classList.add('ending-active');
     nodeListPanel.style.display = 'none';
     detailPanel.style.display = 'none';
-    camTarget.tx = 0; camTarget.ty = 14; camTarget.tz = 0;
-    camTarget.radius = 235; camTarget.phi = Math.PI * 0.30;
-    endPhase = 'fading_cream';
+    diveStart = {
+      tx: camState.tx, ty: camState.ty, tz: camState.tz,
+      radius: camState.radius, theta: camState.theta, phi: camState.phi
+    };
+    deckNavSent = false;
+    endPhase = 'river_dive';
     endTimer = 0;
   }
 
@@ -4582,7 +4835,18 @@ window.initCitySandbox = function (ctx) {
     endPhase = 'idle';
     endTimer = 0;
     flashOpacity = 0;
+    deckNavSent = false;
     endFlashEl.style.opacity = '0';
+    endSplashEl.style.opacity = '0';
+    endSplashEl.style.transform = 'scale(1.18)';
+    dropCanvas.style.opacity = '0';
+    dropCanvas.style.maskImage = 'none';
+    dropCanvas.style.webkitMaskImage = 'none';
+    lensDrops = [];
+    dropOffscreen = null;
+    endP7El.style.opacity = '0';
+    endP7El.style.maskImage = 'none';
+    endP7El.style.webkitMaskImage = 'none';
     restoreBtn.style.opacity = '0';
     restoreBtn.style.pointerEvents = 'none';
     document.body.classList.remove('ending-active');
@@ -4607,26 +4871,129 @@ window.initCitySandbox = function (ctx) {
       simTime += dt;
       const isCoord = mode === 'coord';
 
-      // 结尾奶油白屏平滑过渡状态机（沙盘镜头缓缓拉升 + 柔和融化为纯净奶油白屏）
-      if (endPhase === 'fading_cream') {
+      // 结尾「俯冲入河 → 触水瞬间暗场 → 渐显 P7 城市现代化」状态机
+      if (endPhase === 'river_dive' && diveStart) {
         endTimer += dt;
-        const dur = 2.2;
+        const dur = 1.55;
         const u = Math.min(1, endTimer / dur);
-        // 平滑缓入缓出曲线，让沙盘温柔融进奶油白屏
-        const ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-        flashOpacity = ease;
-        endFlashEl.style.opacity = flashOpacity.toFixed(4);
-        camTarget.theta += dt * 0.08;
+        // 水平平滑对准白洋淀河心 (-24, -2.0, -8)，纵深与俯角加速扎入河面
+        const s = u * u * (3 - 2 * u);
+        const plunge = Math.pow(u, 2.35);
+        const curTx = diveStart.tx + (-24 - diveStart.tx) * s;
+        const curTy = diveStart.ty + (-2.2 - diveStart.ty) * Math.pow(u, 1.55);
+        const curTz = diveStart.tz + (-8 - diveStart.tz) * s;
+        const curRadius = diveStart.radius + (2.4 - diveStart.radius) * plunge;
+        const curPhi = diveStart.phi + (0.12 - diveStart.phi) * Math.pow(u, 1.4);
+        const curTheta = diveStart.theta + (0.0 - diveStart.theta) * s;
+
+        camState.tx = camTarget.tx = curTx;
+        camState.ty = camTarget.ty = curTy;
+        camState.tz = camTarget.tz = curTz;
+        camState.radius = camTarget.radius = curRadius;
+        camState.phi = camTarget.phi = curPhi;
+        camState.theta = camTarget.theta = curTheta;
+
+        // 临近水面时的青蓝水波暗角冲刷感
+        if (u > 0.65) {
+          const sp = Math.min(1, (u - 0.65) / 0.30);
+          endSplashEl.style.opacity = (Math.sin(sp * Math.PI) * 0.92).toFixed(3);
+          endSplashEl.style.transform = `scale(${(1.18 - sp * 0.22).toFixed(3)})`;
+        }
+        // 触水最后 0.15s 一瞬间变暗（潜入水底）
+        if (u > 0.90) {
+          const dk = Math.min(1, (u - 0.90) / 0.10);
+          flashOpacity = dk * dk;
+          endFlashEl.style.opacity = flashOpacity.toFixed(4);
+        }
         if (u >= 1) {
-          endPhase = 'cream_done';
+          endPhase = 'underwater_dark';
           endTimer = 0;
           endFlashEl.style.opacity = '1';
+          endSplashEl.style.opacity = '0';
         }
-      } else if (endPhase === 'cream_done') {
+      } else if (endPhase === 'underwater_dark') {
+        // 触水瞬间暗场屏息停顿 0.30 秒，准备从画面中心向四周渐亮显现满屏水滴
         endTimer += dt;
-        if (endTimer > 0.6) {
-          restoreBtn.style.opacity = '0.55';
+        if (endTimer >= 0.30) {
+          endPhase = 'wet_reveal';
+          endTimer = 0;
+          buildRealisticLensDrops();
+          renderDropsWithZigzagWipe(0, 1);
+          const initRad = 'radial-gradient(circle at 50% 50%, #000 0%, transparent 0%)';
+          endP7El.style.opacity = '1';
+          endP7El.style.maskImage = initRad;
+          endP7El.style.webkitMaskImage = initRad;
+          dropCanvas.style.opacity = '1';
+          dropCanvas.style.maskImage = initRad;
+          dropCanvas.style.webkitMaskImage = initRad;
+        }
+      } else if (endPhase === 'wet_reveal') {
+        // 阶段 1（0.95s）：从中心向四周柔和变亮扩散显现湿润模糊夜景 + 满屏真实折射水滴
+        endTimer += dt;
+        const dur = 0.95;
+        const u = Math.min(1, endTimer / dur);
+        const ease = 1 - Math.pow(1 - u, 2.2);
+        const outerR = ease * 138;
+        const innerR = Math.max(0, outerR - 36);
+        const radMask = `radial-gradient(circle at 50% 50%, #000 ${innerR.toFixed(1)}%, transparent ${outerR.toFixed(1)}%)`;
+        endP7El.style.maskImage = radMask;
+        endP7El.style.webkitMaskImage = radMask;
+        dropCanvas.style.maskImage = radMask;
+        dropCanvas.style.webkitMaskImage = radMask;
+        if (u >= 1) {
+          endPhase = 'wet_hold';
+          endTimer = 0;
+          endP7El.style.maskImage = 'none';
+          endP7El.style.webkitMaskImage = 'none';
+          dropCanvas.style.maskImage = 'none';
+          dropCanvas.style.webkitMaskImage = 'none';
+        }
+      } else if (endPhase === 'wet_hold') {
+        // 阶段 2（0.35s）：满屏水滴短暂定格，随后开始左上→右下「之字形」折痕擦拭
+        endTimer += dt;
+        if (endTimer >= 0.35) {
+          endPhase = 'wipe_band';
+          endTimer = 0;
+        }
+      } else if (endPhase === 'wipe_band') {
+        // 阶段 3（0.95s）：沿左上到右下的之字形折线轨迹来回擦拭，擦出限定宽度的清晰折痕！
+        endTimer += dt;
+        const dur = 0.95;
+        const w = Math.min(1, endTimer / dur);
+        const wEase = w < 0.5 ? 2 * w * w : 1 - Math.pow(-2 * w + 2, 2) / 2;
+        renderDropsWithZigzagWipe(wEase, 1.0);
+        if (w >= 1) {
+          endPhase = 'band_hold';
+          endTimer = 0;
+        }
+      } else if (endPhase === 'band_hold') {
+        // 阶段 4（0.30s）：之字形清晰折痕与周围湿润水滴形成强烈对比，短暂呼吸停顿
+        endTimer += dt;
+        if (endTimer >= 0.30) {
+          endPhase = 'clear_all';
+          endTimer = 0;
+        }
+      } else if (endPhase === 'clear_all') {
+        // 阶段 5（0.72s）：之字形清晰折痕向四周扩展并淡去剩余水滴，全屏彻底清晰！
+        endTimer += dt;
+        const dur = 0.72;
+        const q = Math.min(1, endTimer / dur);
+        const qEase = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+        renderDropsWithZigzagWipe(1.0, 1.0 + qEase * 4.5);
+        dropCanvas.style.opacity = (1 - qEase).toFixed(4);
+        if (q >= 1) {
+          endPhase = 'done';
+          endTimer = 0;
+          endP7El.style.opacity = '1';
+          dropCanvas.style.opacity = '0';
+          restoreBtn.style.opacity = '0.32';
           restoreBtn.style.pointerEvents = 'auto';
+          // 全屏彻底清晰后，若在全组整合主站内则静默无缝交接至真 P7
+          if (!deckNavSent && window.top && window.top !== window) {
+            deckNavSent = true;
+            const step = (window.parent !== window.top) ? 2 : 1;
+            try { window.top.postMessage({ deckNav: step }, '*'); } catch (err) {}
+          }
         }
       }
 
