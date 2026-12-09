@@ -4988,11 +4988,10 @@ window.initCitySandbox = function (ctx) {
           dropCanvas.style.opacity = '0';
           restoreBtn.style.opacity = '0.32';
           restoreBtn.style.pointerEvents = 'auto';
-          // 全屏彻底清晰后，若在全组整合主站内则静默无缝交接至真 P7
+          // 全屏彻底清晰后，若在全组整合主站内则静默无缝交接至真 P7（#p6 已合并移除，固定进 1 页直达 P7）
           if (!deckNavSent && window.top && window.top !== window) {
             deckNavSent = true;
-            const step = (window.parent !== window.top) ? 2 : 1;
-            try { window.top.postMessage({ deckNav: step }, '*'); } catch (err) {}
+            try { window.top.postMessage({ deckNav: 1 }, '*'); } catch (err) {}
           }
         }
       }
