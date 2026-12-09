@@ -488,16 +488,20 @@
     }, 1480);
   }
 
-  /* ---------- P10 ↔ P11 平滑转场（Morph，单对先行） ---------- */
+  /* ---------- 05 内部 Morph 转场（P8↔P9、P10↔P11） ---------- */
   var morphOn = new URLSearchParams(location.search).get('morph') !== '0';
   var morphReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var morphRunning = false;
   var morphTimer = 0;
 
+  function morphPair(prev, next) {
+    var a = prev.id, b = next.id;
+    return (a === 'p8' && b === 'p9') || (a === 'p9' && b === 'p8') ||
+      (a === 'p10' && b === 'p11') || (a === 'p11' && b === 'p10');
+  }
+
   function morphCan(prev, next) {
-    if (!morphOn || morphReduce || morphRunning) return false;
-    return (prev.id === 'p10' && next.id === 'p11') ||
-      (prev.id === 'p11' && next.id === 'p10');
+    return morphOn && !morphReduce && !morphRunning && morphPair(prev, next);
   }
 
   function setCountersFinal(root) {
@@ -523,22 +527,17 @@
     el.style.visibility = '';
   }
 
-  function runMorph(prev, next, toIdx) {
-    if (morphRunning) return;
-    morphRunning = true;
-    locked = true;
-
+  /* 公共：ghost + 入页显形 + 背景交叉淡化 */
+  function morphCtx(prev, next, toIdx, opts) {
     var D = 800;
     var EASE = 'cubic-bezier(.22,.61,.36,1)';
-    var S = stageScale();
-    var deck = $('#deck');
+    var ctx = { D: D, EASE: EASE, S: stageScale(), prev: prev, next: next, ghost: null, bd: null, bdg: null };
     var bd = $('#backdrop');
-
-    /* 背景快照：克隆一份同样的 #backdrop（同 id 以便复用 ::after / cream 规则） */
     var bdg = bd.cloneNode(false);
     bdg.setAttribute('aria-hidden', 'true');
     bdg.style.pointerEvents = 'none';
     document.body.appendChild(bdg);
+    ctx.bd = bd; ctx.bdg = bdg;
 
     /* 入页可见、关过渡 */
     next.style.transition = 'none';
@@ -547,7 +546,172 @@
     next.style.transform = 'none';
     next.classList.add('is-active');
 
-    /* 配对元素：出页 → 入页的 FLIP 位移与缩放 */
+    /* ghost 快照 */
+    var ghost = prev.cloneNode(true);
+    ghost.classList.remove('is-active');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.cssText = 'position:absolute;inset:0;z-index:6;pointer-events:none;opacity:1;visibility:visible;transform:none;transition:none;';
+    $('#deck').appendChild(ghost);
+    ctx.ghost = ghost;
+
+    /* 出页立即隐藏 */
+    prev.classList.remove('is-active');
+    prev.style.transition = 'none';
+    prev.style.opacity = '0';
+    prev.style.visibility = 'hidden';
+
+    if (!opts || opts.ghostFade !== false) {
+      ghost.animate([
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+        { opacity: 0, transform: 'translateY(-12px) scale(1.006)' }
+      ], { duration: 0.54 * D, delay: 0.04 * D, fill: 'both', easing: EASE });
+    }
+
+    /* 背景双层交叉淡化 */
+    bd.style.transition = 'none';
+    bd.style.opacity = '0';
+    bdg.animate([
+      { opacity: 1, transform: 'scale(1)' },
+      { opacity: 0, transform: 'scale(1.045)' }
+    ], { duration: 0.6 * D, fill: 'both', easing: EASE });
+
+    idx = toIdx;
+    updateChrome();
+    setCountersFinal(next);
+
+    bd.animate([
+      { opacity: 0, transform: 'scale(1.035)' },
+      { opacity: 1, transform: 'scale(1)' }
+    ], { duration: 0.6 * D, delay: 0.08 * D, fill: 'both', easing: EASE });
+
+    try {
+      history.replaceState(null, '', '#' + next.id);
+    } catch (e) { /* file:// 下可能受限 */ }
+
+    return ctx;
+  }
+
+  function morphDone(ctx) {
+    clearTimeout(morphTimer);
+    morphTimer = setTimeout(function () {
+      if (ctx.ghost && ctx.ghost.parentNode) ctx.ghost.parentNode.removeChild(ctx.ghost);
+      if (ctx.bdg && ctx.bdg.parentNode) ctx.bdg.parentNode.removeChild(ctx.bdg);
+      $$('*', ctx.next).forEach(function (el) {
+        if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
+        if (el.style) {
+          el.style.transform = '';
+          el.style.transformOrigin = '';
+          el.style.opacity = '';
+          el.style.willChange = '';
+        }
+      });
+      clearInline(ctx.next);
+      clearInline(ctx.prev);
+      ctx.bd.style.transition = '';
+      ctx.bd.style.opacity = '';
+      ctx.bd.style.transform = '';
+      morphRunning = false;
+      locked = false;
+      nextTurnAt = performance.now() + 60;
+    }, ctx.D + 100);
+  }
+
+  function runMorph(prev, next, toIdx) {
+    if (morphRunning) return;
+    morphRunning = true;
+    locked = true;
+    if (prev.id === 'p8' || prev.id === 'p9') runMorph89(prev, next, toIdx);
+    else runMorph1011(prev, next, toIdx);
+  }
+
+  /* ---------- P8 设问 ↔ P9 三层能力 ---------- */
+  function runMorph89(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx, { ghostFade: false });
+    var D = ctx.D, EASE = ctx.EASE;
+    var ghost = ctx.ghost;
+    var forward = prev.id === 'p8';
+
+    /* 两页 kicker 同字：ghost 里隐藏，入页保持静止 */
+    $$('.kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+
+    if (forward) {
+      /* 出页：q / a / n 上移淡出；a、n 延后 40ms */
+      ['.q', '.a', '.n'].forEach(function (sel, i) {
+        var g = ghost.querySelector(sel);
+        if (!g) return;
+        g.animate([
+          { opacity: 1, transform: 'translateY(0)' },
+          { opacity: 0, transform: 'translateY(-10px)' }
+        ], { duration: 300, delay: i ? 40 : 0, fill: 'both', easing: EASE });
+      });
+
+      /* 入页：h2 → dek → 三张卡 → 页脚 */
+      var h2 = next.querySelector('h2');
+      if (h2) {
+        h2.animate([
+          { opacity: 0, transform: 'translateY(10px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 400, delay: 150, fill: 'both', easing: EASE });
+      }
+      var dek = next.querySelector('.dek');
+      if (dek) {
+        dek.animate([
+          { opacity: 0, transform: 'translateY(10px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 400, delay: 190, fill: 'both', easing: EASE });
+      }
+      $$('.ig-card', next).forEach(function (c, i) {
+        c.animate([
+          { opacity: 0, transform: 'translateY(24px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 450, delay: 250 + i * 50, fill: 'both', easing: EASE });
+      });
+      var foot = next.querySelector('.s-foot');
+      if (foot) {
+        foot.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 400, delay: 400, fill: 'both', easing: EASE
+        });
+      }
+    } else {
+      /* 反向：P9 的 h2/dek/卡片/页脚淡出，P8 的 q/a/n 淡入 */
+      ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+        var g = ghost.querySelector(sel);
+        if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both', easing: EASE });
+      });
+      $$('.ig-card', ghost).forEach(function (c, i) {
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: i * 30, fill: 'both', easing: EASE });
+      });
+
+      ['.q', '.a', '.n'].forEach(function (sel, i) {
+        var n = next.querySelector(sel);
+        if (!n) return;
+        n.animate([
+          { opacity: 0, transform: 'translateY(-10px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 300, delay: i ? 40 : 0, fill: 'both', easing: EASE });
+      });
+      var h2n = next.querySelector('h2');
+      if (h2n) h2n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 120, fill: 'both', easing: EASE });
+      var dekn = next.querySelector('.dek');
+      if (dekn) dekn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 160, fill: 'both', easing: EASE });
+      $$('.ig-card', next).forEach(function (c, i) {
+        c.animate([
+          { opacity: 0, transform: 'translateY(24px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 450, delay: 220 + i * 50, fill: 'both', easing: EASE });
+      });
+      var footn = next.querySelector('.s-foot');
+      if (footn) footn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 380, fill: 'both', easing: EASE });
+    }
+
+    morphDone(ctx);
+  }
+
+  /* ---------- P10 效率 ↔ P11 治理 ---------- */
+  function runMorph1011(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx);
+    var S = ctx.S, D = ctx.D, EASE = ctx.EASE, ghost = ctx.ghost;
+
     var pairs = [
       { f: $('.ig-stat:nth-child(1)', prev), t: $('.ig-stat:nth-child(1)', next) },
       { f: $('.ig-stat:nth-child(2)', prev), t: $('.ig-stat:nth-child(2)', next) },
@@ -561,8 +725,7 @@
       var fr = p.f.getBoundingClientRect();
       var tr = p.t.getBoundingClientRect();
       moves.push({
-        el: p.t,
-        photo: !!p.photo,
+        el: p.t, photo: !!p.photo,
         dx: (fr.left - tr.left) / S,
         dy: (fr.top - tr.top) / S,
         sx: fr.width / tr.width,
@@ -570,56 +733,28 @@
       });
     });
 
-    /* 出页快照 */
-    var ghost = prev.cloneNode(true);
-    ghost.classList.remove('is-active');
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.style.cssText = 'position:absolute;inset:0;z-index:6;pointer-events:none;opacity:1;visibility:visible;transform:none;transition:none;';
-    /* 已配对元素交给入页动画，ghost 里隐藏，避免重影 */
+    /* 已配对元素交给入页动画，ghost 里隐藏 */
     $$('.ig-stat, figure.ig-photo, .kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
-    deck.appendChild(ghost);
-
-    /* 真出页立即隐藏 */
-    prev.classList.remove('is-active');
-    prev.style.transition = 'none';
-    prev.style.opacity = '0';
-    prev.style.visibility = 'hidden';
-
-    /* 出页内容：标题区 0.22D 淡出；无对应的两张卡 0–0.25D 淡出 */
-    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
-      var g = ghost.querySelector(sel);
-      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
-    });
     $$('.ig-card', ghost).forEach(function (c) {
       c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.25 * D, fill: 'both', easing: 'linear' });
     });
 
-    /* ghost 整层上移淡出 */
-    ghost.animate([
-      { opacity: 1, transform: 'translateY(0) scale(1)' },
-      { opacity: 0, transform: 'translateY(-12px) scale(1.006)' }
-    ], { duration: 0.54 * D, delay: 0.04 * D, fill: 'both', easing: EASE });
-
-    /* 入页标题区 0.42D，delay 0.3D */
     ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
       var n = next.querySelector(sel);
-      if (!n) return;
-      n.style.opacity = '0';
-      n.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE
-      });
+      if (n) {
+        n.style.opacity = '0';
+        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+      }
     });
 
-    /* 无对应物的新块（P11 正文）按新增块错峰淡入 */
     var prose = next.querySelector('.prose');
     if (prose) {
       prose.style.opacity = '0';
-      prose.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 0.4 * D, delay: 0.3 * D, fill: 'both', easing: EASE
-      });
+      prose.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.4 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
     }
 
-    /* 数据卡 / 照片：FLIP translate+scale → 1 */
     moves.forEach(function (m) {
       m.el.style.transformOrigin = '0 0';
       m.el.style.willChange = 'transform';
@@ -633,60 +768,13 @@
         if (cap) {
           cap.style.opacity = '0';
           setTimeout(function () {
-            cap.animate([{ opacity: 0 }, { opacity: 1 }], {
-              duration: 0.2 * D, fill: 'both', easing: 'ease-out'
-            });
+            cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.2 * D, fill: 'both', easing: 'ease-out' });
           }, 0.65 * D);
         }
       }
     });
 
-    /* 背景交叉淡化：旧层 1→0 + scale 1→1.045；新层 0→1 + scale 1.035→1 */
-    bd.style.transition = 'none';
-    bd.style.opacity = '0';
-    bdg.animate([
-      { opacity: 1, transform: 'scale(1)' },
-      { opacity: 0, transform: 'scale(1.045)' }
-    ], { duration: 0.6 * D, fill: 'both', easing: EASE });
-
-    /* 切到目标页（updateChrome 会写入新背景） */
-    idx = toIdx;
-    updateChrome();
-    setCountersFinal(next);
-
-    bd.style.opacity = '0';
-    bd.animate([
-      { opacity: 0, transform: 'scale(1.035)' },
-      { opacity: 1, transform: 'scale(1)' }
-    ], { duration: 0.6 * D, delay: 0.08 * D, fill: 'both', easing: EASE });
-
-    try {
-      history.replaceState(null, '', '#' + next.id);
-    } catch (e) { /* file:// 下可能受限 */ }
-
-    /* 清理 */
-    clearTimeout(morphTimer);
-    morphTimer = setTimeout(function () {
-      if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-      if (bdg.parentNode) bdg.parentNode.removeChild(bdg);
-      $$('*', next).forEach(function (el) {
-        if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
-        if (el.style) {
-          el.style.transform = '';
-          el.style.transformOrigin = '';
-          el.style.opacity = '';
-          el.style.willChange = '';
-        }
-      });
-      clearInline(next);
-      clearInline(prev);
-      bd.style.transition = '';
-      bd.style.opacity = '';
-      bd.style.transform = '';
-      morphRunning = false;
-      locked = false;
-      nextTurnAt = performance.now() + 60;
-    }, 0.92 * D);
+    morphDone(ctx);
   }
 
   /* ---------- 导航 ---------- */
