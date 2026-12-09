@@ -498,6 +498,7 @@
     var a = prev.id, b = next.id;
     return (a === 'p7' && b === 'p8') || (a === 'p8' && b === 'p7') ||
       (a === 'p8' && b === 'p9') || (a === 'p9' && b === 'p8') ||
+      (a === 'p9' && b === 'p10') || (a === 'p10' && b === 'p9') ||
       (a === 'p10' && b === 'p11') || (a === 'p11' && b === 'p10');
   }
 
@@ -621,8 +622,10 @@
     if (morphRunning) return;
     morphRunning = true;
     locked = true;
-    if (prev.id === 'p7' || prev.id === 'p8') runMorph78(prev, next, toIdx);
-    else if (prev.id === 'p8' || prev.id === 'p9') runMorph89(prev, next, toIdx);
+    var key = prev.id + '>' + next.id;
+    if (key === 'p7>p8' || key === 'p8>p7') runMorph78(prev, next, toIdx);
+    else if (key === 'p8>p9' || key === 'p9>p8') runMorph89(prev, next, toIdx);
+    else if (key === 'p9>p10' || key === 'p10>p9') runMorph910(prev, next, toIdx);
     else runMorph1011(prev, next, toIdx);
   }
 
@@ -780,6 +783,101 @@
       });
       var footn = next.querySelector('.s-foot');
       if (footn) footn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 380, fill: 'both', easing: EASE });
+    }
+
+    morphDone(ctx);
+  }
+
+  /* ---------- P9 三层能力 ↔ P10 效率（大卡 → 数据卡，ghost 布局动画） ---------- */
+  function runMorph910(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx, { ghostFade: false });
+    var D = ctx.D, S = ctx.S, EASE = ctx.EASE, ghost = ctx.ghost;
+    var LAYOUT = 'cubic-bezier(.45,.05,.2,1)';
+    var forward = prev.id === 'p9';
+
+    var fromSel = forward ? '.ig-card' : '.ig-stat';
+    var toSel = forward ? '.ig-stat' : '.ig-card';
+    var fromEls = $$(fromSel, ghost).slice(0, 3);
+    var toEls = $$(toSel, next).slice(0, 3);
+    var gr = ghost.getBoundingClientRect();
+
+    /* kicker 同字：ghost 隐藏 */
+    $$('.kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+
+    /* 出页卡片脱离网格，绝对定位到当前几何，再动画到目标几何 */
+    fromEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      el.style.position = 'absolute';
+      el.style.margin = '0';
+      el.style.zIndex = '2';
+      el.style.left = ((r.left - gr.left) / S) + 'px';
+      el.style.top = ((r.top - gr.top) / S) + 'px';
+      el.style.width = (r.width / S) + 'px';
+      el.style.height = (r.height / S) + 'px';
+    });
+
+    fromEls.forEach(function (el, i) {
+      var t = toEls[i];
+      var tr = t ? t.getBoundingClientRect() : null;
+      var start = {
+        left: parseFloat(el.style.left),
+        top: parseFloat(el.style.top),
+        width: parseFloat(el.style.width),
+        height: parseFloat(el.style.height)
+      };
+      var end = tr ? {
+        left: (tr.left - gr.left) / S,
+        top: (tr.top - gr.top) / S,
+        width: tr.width / S,
+        height: tr.height / S
+      } : start;
+      el.animate([
+        { left: start.left + 'px', top: start.top + 'px', width: start.width + 'px', height: start.height + 'px' },
+        { left: end.left + 'px', top: end.top + 'px', width: end.width + 'px', height: end.height + 'px' }
+      ], { duration: 0.62 * D, fill: 'both', easing: LAYOUT });
+
+      /* 内容先淡出，避免缩小时文字挤在一起 */
+      $$('.ig-en, h3, .ig-list, .v, .k', el).forEach(function (c) {
+        if (c.querySelector('*')) return;
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.55 * D, fill: 'both', easing: 'linear' });
+      });
+    });
+
+    /* 入页配对元素：0–0.62D 保持透明，0.62–0.8D 交叉换入 */
+    toEls.forEach(function (t) {
+      t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 0.62 * D, fill: 'both' });
+      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.18 * D, delay: 0.62 * D, fill: 'both', easing: 'linear' });
+    });
+
+    /* 标题区交叉淡化 */
+    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+      var n = next.querySelector(sel);
+      if (n) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+    });
+
+    if (forward) {
+      /* P10 新增：第 4 张数据卡 */
+      var s4 = $$('.ig-stat', next)[3];
+      if (s4) s4.animate([
+        { opacity: 0, transform: 'translateY(16px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 0.4 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+
+      /* P10 下方两张内容卡 + 照片：0.35D 起错峰淡入 */
+      $$('.ig-cols > .ig-card, .ig-cols > figure.ig-photo', next).forEach(function (el, i) {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 0.4 * D, delay: 0.35 * D + i * 50, fill: 'both', easing: EASE
+        });
+      });
+    } else {
+      /* 反向：P10 的 stat-4 与下方卡片先淡出，P9 三张卡在 0.62D 后换入（已由 toEls 处理） */
+      var g4 = $$('.ig-stat', ghost)[3];
+      if (g4) g4.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, fill: 'both', easing: 'linear' });
+      $$('.ig-cols > .ig-card, .ig-cols > figure.ig-photo', ghost).forEach(function (el, i) {
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, delay: i * 40, fill: 'both', easing: 'linear' });
+      });
     }
 
     morphDone(ctx);
