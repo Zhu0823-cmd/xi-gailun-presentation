@@ -60,78 +60,106 @@ body, p, h1, ul { margin: 0; }
   object-position: 50% 56%;
 }
 
+.curtain-finale-gl {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
 .curtain-clouds {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 5;
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-/* SU7 青绿金属漆同色高速扫掠覆屏转场层：与 3D 贴车侧身运镜无缝衔接真实运镜视频 */
+/* SU7 深海湾蓝金属漆同色高速扫掠覆屏转场层：与 3D 贴车侧身运镜及新视频首帧深海湾蓝漆面 1:1 融接 */
 .curtain-body-wipe {
   position: absolute;
   top: -6vh;
   bottom: -6vh;
   left: -35vw;
   width: 170vw;
-  z-index: 4;
+  z-index: 6;
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
   background:
     linear-gradient(
       102deg,
-      rgba(10, 48, 57, 0) 0%,
-      rgba(11, 52, 62, 0.94) 11%,
-      #0d3f4b 24%,
-      #144e5b 42%,
-      #1d5e6c 50%,
-      #134b57 58%,
-      #0c3c47 76%,
-      rgba(10, 48, 57, 0.94) 89%,
-      rgba(10, 48, 57, 0) 100%
+      rgba(7, 46, 56, 0) 0%,
+      rgba(8, 50, 61, 0.94) 11%,
+      #093844 24%,
+      #0e4755 42%,
+      #165766 50%,
+      #0d4350 58%,
+      #083440 76%,
+      rgba(7, 46, 56, 0.94) 89%,
+      rgba(7, 46, 56, 0) 100%
     );
-  box-shadow: inset 0 0 120px rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 120px rgba(255, 255, 255, 0.12);
 }
 
 .curtain-call::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 7;
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(25, 61, 71, 0.12) 100%),
     linear-gradient(to top, rgba(18, 41, 50, 0.14), transparent 16%);
 }
 
-/* 谢幕标题：前半段近景、侧身运镜与升空穿云期间轻隐，抵达云海天空后居中庄重浮现 */
+/* 谢幕标题：前半段近景、侧身运镜与升空穿云期间轻隐，抵达云海天空后居中庄重浮现并带轻盈云端微动 */
 .curtain-heading {
   position: absolute;
   left: var(--curtain-inset);
   right: var(--curtain-inset);
   top: clamp(30px, 5.6vh, 70px);
-  z-index: 6;
+  z-index: 8;
   text-align: center;
   pointer-events: none;
+  --px: 0px;
+  --py: 0px;
   transition:
     opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1),
     top 1.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .curtain-call[data-status="ready"]:not(.is-finale) .curtain-heading {
   opacity: 0;
-  transform: translateY(-10px) scale(0.98);
+  transform: translate3d(0, -10px, 0) scale(0.98);
 }
 
 .curtain-call.is-finale .curtain-heading {
-  top: clamp(18vh, 27vh, 33vh);
+  /* 稳稳居中落在金色云海之上（y ≈ 48%..66%），完整捧出正上方 28.5% 处的清晨旭日与万道晨光 */
+  top: clamp(46vh, 51vh, 56vh);
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(var(--px), var(--py), 0) scale(1);
+}
+
+/* 极其轻柔不可见的暖雾柔光衬底，确保金色起伏云海之上文字永远清朗庄重 */
+.curtain-heading::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(740px, 86vw);
+  height: 240px;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 250, 238, 0.56) 0%, rgba(255, 248, 232, 0.24) 48%, rgba(255, 248, 232, 0) 76%);
 }
 
 .curtain-kicker {
@@ -159,6 +187,8 @@ body, p, h1, ul { margin: 0; }
 }
 
 .curtain-heading h1 {
+  position: relative;
+  display: inline-block;
   margin-top: 0.2em;
   font-family: var(--serif);
   font-size: clamp(46px, min(5.8vw, 9.6vh), 98px);
@@ -172,13 +202,68 @@ body, p, h1, ul { margin: 0; }
     0 1px 2px rgba(255, 255, 255, 0.9);
 }
 
+/* 抵达云海后极克制的晨曦扫光呼吸：清除 text-shadow 避免覆盖透明裁切文字，仅以柔和 drop-shadow 托底 */
+.curtain-call.is-finale .curtain-heading h1 {
+  text-shadow: none;
+  background: linear-gradient(
+    112deg,
+    #14343d 0%,
+    #14343d 38%,
+    #245661 48%,
+    #886c3b 52%,
+    #245661 56%,
+    #14343d 66%,
+    #14343d 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 16px rgba(255, 252, 245, 0.78)) drop-shadow(0 1px 1px rgba(255, 255, 255, 0.65));
+  animation: curtain-title-sheen 9.5s ease-in-out 1.2s infinite;
+}
+
+.curtain-rule {
+  display: block;
+  width: clamp(72px, 8.5vw, 132px);
+  height: 1px;
+  margin: 0.72em auto 0;
+  background: linear-gradient(
+    90deg,
+    rgba(22, 55, 64, 0) 0%,
+    rgba(162, 128, 68, 0.72) 50%,
+    rgba(22, 55, 64, 0) 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.2);
+  transition: opacity 1.3s ease 0.35s, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+
+.curtain-call.is-finale .curtain-rule {
+  opacity: 0.9;
+  transform: scaleX(1);
+  animation: curtain-rule-breathe 6.5s ease-in-out 1.8s infinite;
+}
+
 .curtain-sub {
-  margin-top: 0.85em;
+  margin-top: 0.78em;
   font-size: clamp(14px, 1.2vw, 19px);
   letter-spacing: 0.24em;
   padding-left: 0.24em;
-  color: rgba(29, 64, 74, 0.82);
+  color: rgba(29, 64, 74, 0.84);
   text-shadow: 0 1px 14px rgba(255, 253, 246, 0.85);
+}
+
+@keyframes curtain-title-sheen {
+  0%, 16% { background-position: 105% 0; }
+  48% { background-position: -10% 0; }
+  100% { background-position: -10% 0; }
+}
+
+@keyframes curtain-rule-breathe {
+  0%, 100% { opacity: 0.55; transform: scaleX(0.92); }
+  50% { opacity: 0.96; transform: scaleX(1.08); }
 }
 
 .curtain-names {
@@ -197,19 +282,32 @@ body, p, h1, ul { margin: 0; }
 #curtain-status { margin-top: 1em; }
 
 @media (max-aspect-ratio: 3/4) {
-  .curtain-call.is-finale .curtain-heading { top: clamp(22vh, 28vh, 34vh); }
+  .curtain-call.is-finale .curtain-heading { top: clamp(46vh, 51vh, 56vh); }
   .curtain-heading h1 { font-size: clamp(42px, 12vw, 72px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .curtain-call[data-status="ready"] #curtain-view,
   .curtain-call[data-status="ready"] .curtain-video,
+  .curtain-call[data-status="ready"] .curtain-finale-gl,
   .curtain-call[data-status="ready"] .curtain-body-wipe { opacity: 0; }
   .curtain-call[data-status="ready"] .curtain-sky { opacity: 1; }
   .curtain-call[data-status="ready"] .curtain-heading {
-    top: clamp(18vh, 27vh, 33vh);
+    top: clamp(46vh, 51vh, 56vh);
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+  .curtain-call.is-finale .curtain-heading h1 {
+    animation: none;
+    background: none;
+    color: #163740;
+    filter: none;
+  }
+  .curtain-call.is-finale .curtain-rule {
+    opacity: 0.85;
+    transform: scaleX(1);
+    animation: none;
     transition: none;
   }
 }

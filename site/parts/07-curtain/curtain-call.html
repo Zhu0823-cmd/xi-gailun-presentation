@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="curtain-call.css">
   <title>感谢聆听 · 雄安新区数字道路</title>
   <script defer src="assets/runtime/curtain-webgl.js"></script>
+  <script defer src="curtain-finale-gl.js"></script>
   <script defer src="curtain-director.js"></script>
 </head>
 <body>
@@ -21,11 +22,13 @@
     <div id="curtain-sky" class="curtain-layer curtain-sky" aria-hidden="true">
       <img src="assets/sky/sky-clouds.jpg" alt="" decoding="async">
     </div>
+    <canvas id="curtain-finale-gl" class="curtain-finale-gl" aria-hidden="true"></canvas>
     <canvas id="curtain-clouds" class="curtain-clouds" aria-hidden="true"></canvas>
     <div id="curtain-body-wipe" class="curtain-body-wipe" aria-hidden="true"></div>
     <header class="curtain-heading">
       <p class="curtain-kicker"><span class="curtain-number">07</span> 尾声 · 同行</p>
       <h1 id="curtain-title">感谢聆听</h1>
+      <span class="curtain-rule" aria-hidden="true"></span>
       <p class="curtain-sub">蓝图落笔在雄安 · 路网铺展向未来</p>
       <ul id="curtain-names" class="curtain-names" aria-label="小组成员" hidden></ul>
       <p id="curtain-status" role="status">正在读取本地谢幕模型</p>

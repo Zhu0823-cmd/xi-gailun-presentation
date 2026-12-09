@@ -31,7 +31,18 @@
   transition: none;
 }
 
+/* 转场覆盖总层：文字逐字跌落变换 -> 合拢爆发放大 -> 水平刀锋狭缝划穿 -> 上下整页锐利撕裂 */
 .curtain-transition {
+  --slit-top: 38.8%;
+  --slit-bottom: 42.4%;
+  --slit-bottom-inset: 57.6%;
+  --curtain-bg: #F4EAD9;
+  --curtain-ink: #2A2118;
+  --curtain-muted: #6B5A48;
+  --curtain-accent: #0F766E;
+  --curtain-warm-glow: rgba(180, 83, 9, 0.07);
+  --curtain-light-glow: rgba(255, 252, 245, 0.42);
+  --curtain-edge-shadow: rgba(42, 33, 24, 0.26);
   position: fixed;
   inset: 0;
   z-index: 4;
@@ -40,11 +51,14 @@
   overflow: hidden;
   pointer-events: none;
   contain: layout style;
+  animation: curtain-lifecycle var(--curtain-duration, 2650ms) linear both;
 }
 
-.curtain-snapshot,
-.curtain-snapshot-contour,
-.curtain-starlight {
+/* 0..180ms 承接 P17 的极短底层快照，保证暖金大幕切入时零闪烁 */
+.curtain-p17-bridge,
+.curtain-pane,
+.curtain-pane-clip,
+.curtain-pane-contour {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -52,31 +66,12 @@
   pointer-events: none;
 }
 
-.curtain-snapshot {
-  transform-origin: 50% 44%;
-  will-change: opacity, transform, mask-image, -webkit-mask-image;
+.curtain-p17-bridge {
+  z-index: 1;
+  animation: curtain-bridge-hide var(--curtain-duration, 2650ms) linear both;
 }
 
-.curtain-snapshot.is-dissolving {
-  -webkit-mask-image: radial-gradient(
-    ellipse 112% 88% at 50% 44%,
-    transparent 0%,
-    transparent var(--wave-inner, 0%),
-    rgba(0, 0, 0, 0.42) var(--wave-mid, 0%),
-    #000 var(--wave-outer, 0%),
-    #000 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 112% 88% at 50% 44%,
-    transparent 0%,
-    transparent var(--wave-inner, 0%),
-    rgba(0, 0, 0, 0.42) var(--wave-mid, 0%),
-    #000 var(--wave-outer, 0%),
-    #000 100%
-  );
-}
-
-.curtain-snapshot-layout {
+.curtain-pane-layout {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -85,12 +80,363 @@
   transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
 }
 
-.curtain-starlight {
-  display: block;
+.curtain-pane {
+  will-change: transform, opacity;
 }
 
+/* 三片同步承载与项目同色系的暖纸排版大幕，使巨型「⁰⁷同行」在狭缝划过和上下拉开时被一刀真实劈成上下两半 */
+.curtain-pane--top {
+  z-index: 2;
+  animation:
+    curtain-board-enter var(--curtain-duration, 2650ms) linear both,
+    curtain-tear-top var(--curtain-duration, 2650ms) both;
+}
+.curtain-pane--top .curtain-pane-clip {
+  clip-path: inset(0 0 calc(100% - var(--slit-top)) 0);
+}
+
+.curtain-pane--bottom {
+  z-index: 2;
+  animation:
+    curtain-board-enter var(--curtain-duration, 2650ms) linear both,
+    curtain-tear-bottom var(--curtain-duration, 2650ms) both;
+}
+.curtain-pane--bottom .curtain-pane-clip {
+  clip-path: inset(var(--slit-bottom) 0 0 0);
+}
+
+.curtain-pane--seal {
+  z-index: 3;
+  animation: curtain-board-enter var(--curtain-duration, 2650ms) linear both;
+}
+.curtain-pane--seal .curtain-pane-clip {
+  will-change: clip-path;
+  animation: curtain-slit-cut var(--curtain-duration, 2650ms) both;
+}
+
+/* 切口边缘极细实边阴影，强化两半页实体撕裂感 */
+.curtain-pane--top::after,
+.curtain-pane--bottom::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  animation: curtain-edge-shadow var(--curtain-duration, 2650ms) linear both;
+}
+.curtain-pane--top::after {
+  top: var(--slit-top);
+  background: linear-gradient(180deg, var(--curtain-edge-shadow), transparent);
+}
+.curtain-pane--bottom::after {
+  top: calc(var(--slit-bottom) - 2px);
+  background: linear-gradient(0deg, var(--curtain-edge-shadow), transparent);
+}
+
+/* ---------- 与前后页色调统一的极简排版画板（奶油暖纸承接 P17，清雅青墨过渡 P18） ---------- */
+.curtain-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(900px 620px at 84% 6%, var(--curtain-light-glow), transparent 64%),
+    radial-gradient(760px 560px at 6% 94%, var(--curtain-warm-glow), transparent 68%),
+    var(--curtain-bg);
+  color: var(--curtain-ink);
+  font-family: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  user-select: none;
+}
+
+/* 极淡等高线纸纹：柔和承接 P17 背景纹理，不抢主字视线 */
+.curtain-board .curtain-pane-contour {
+  z-index: 0;
+  opacity: 0.24;
+}
+
+/* 三角落极简瑞士排版小标（沿用 P17 原生次要暖褐灰，与顶栏底栏和谐统一） */
+.curtain-corner {
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+  font-size: clamp(13px, 1.05vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  color: var(--curtain-muted);
+}
+.curtain-corner span {
+  display: inline-block;
+  will-change: transform;
+  animation: curtain-corner-io var(--curtain-duration, 2650ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.curtain-corner--tl { top: 12.5%; left: 8.5%; }
+.curtain-corner--bl { bottom: 13.5%; left: 22.5%; }
+.curtain-corner--br { bottom: 25.5%; right: 8.5%; }
+.curtain-corner--tl span { animation-delay: 0ms; }
+.curtain-corner--bl span { animation-delay: 45ms; }
+.curtain-corner--br span { animation-delay: 90ms; }
+
+/* 居中文字舞台：定位于狭缝中心 y = 40.6%，让刀锋精准横劈巨型大字腰部！ */
+.curtain-typo-stage {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 40.6%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.curtain-typo-scale {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  animation: curtain-word-zoom var(--curtain-duration, 2650ms) both;
+}
+
+/* 8 字横排主字列：「同 绘 雄 安  并 肩 前 行」 */
+.curtain-word-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-size: clamp(46px, 5.4vw, 96px);
+  font-weight: 850;
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.curtain-char-mask {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0.06em 0.04em;
+}
+.curtain-char-mask--gap {
+  margin-left: 0.42em;
+}
+
+.curtain-char {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* 中间 6 个字：亮相后严格按从左到右顺序，多米诺式逐字向下跌出单行裁切盒 */
+.curtain-char--drop {
+  animation: curtain-char-drop var(--curtain-duration, 2650ms) both;
+}
+.curtain-char--d1 { animation-name: curtain-char-drop-1; }
+.curtain-char--d2 { animation-name: curtain-char-drop-2; }
+.curtain-char--d3 { animation-name: curtain-char-drop-3; }
+.curtain-char--d4 { animation-name: curtain-char-drop-4; }
+.curtain-char--d5 { animation-name: curtain-char-drop-5; }
+.curtain-char--d6 { animation-name: curtain-char-drop-6; }
+
+/* 左端「同」与右端「行」：先亮相定住，等中间 6 字全部跌落后向屏幕正中央强力合拢成「同行」 */
+.curtain-char-anchor--left {
+  display: inline-flex;
+  position: relative;
+  will-change: transform;
+  animation: curtain-anchor-left var(--curtain-duration, 2650ms) both;
+}
+.curtain-char-anchor--right {
+  display: inline-flex;
+  will-change: transform;
+  animation: curtain-anchor-right var(--curtain-duration, 2650ms) both;
+}
+.curtain-char--keep {
+  animation: curtain-keep-in var(--curtain-duration, 2650ms) both;
+}
+
+/* 精致上标「07」（以项目青绿点缀，串联 P17 数据色与 P18 车身青调） */
+.curtain-sup-wrap {
+  position: absolute;
+  right: calc(100% + 0.08em);
+  top: 0.06em;
+  overflow: hidden;
+  font-family: "Cascadia Mono", "Consolas", "SF Mono", monospace;
+  font-size: 0.34em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--curtain-accent);
+}
+.curtain-sup {
+  display: inline-block;
+  will-change: transform, opacity;
+  animation: curtain-sup-pop var(--curtain-duration, 2650ms) both;
+}
+
+/* 减动效模式：280ms 柔和淡出，直接淡出 P17 快照 */
 .curtain-transition--fade {
   animation: curtain-fade var(--curtain-duration, 280ms) ease-out forwards;
+}
+.curtain-transition--fade .curtain-p17-bridge {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* =====================================================================
+   关键帧时间轴（总时长 2650ms，100% 对应原视频 5 拍节奏）
+   0%..7%   : 暖金幕布利落切入，文字与三角落小标上浮亮相
+   10%..30% : 中间 6 字从左向右逐字向下跌出单行裁切盒
+   31%..45% : 左端「同」与右端「行」向中心强力合拢成「同行」
+   45%..57% : 「07」上标弹出，「⁰⁷同行」爆发放大成巨型图腾，角落小标收隐
+   57%..76% : 水平刀锋狭缝从左向右急速划穿巨型「⁰⁷同行」腰部，露五人眉眼
+   76%..81% : 狭缝贯通后短暂蓄力微张
+   81%..99% : 上下两半巨型「⁰⁷同行」与暖金大幕急速向上下撕裂拉出屏幕
+   ===================================================================== */
+@keyframes curtain-lifecycle {
+  from, to { opacity: 1; }
+}
+
+@keyframes curtain-bridge-hide {
+  0%, 8% { opacity: 1; }
+  9%, 100% { opacity: 0; }
+}
+
+@keyframes curtain-board-enter {
+  0% { opacity: 0; }
+  8%, 100% { opacity: 1; }
+}
+
+@keyframes curtain-corner-io {
+  0%, 3% { transform: translate3d(0, 120%, 0); }
+  10%, 50% { transform: translate3d(0, 0, 0); }
+  57%, 100% { transform: translate3d(0, 125%, 0); }
+}
+
+@keyframes curtain-keep-in {
+  0%, 2% { transform: translate3d(0, 115%, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  10%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+/* 6 个中间字严格按序逐个跌出裁切盒（保留 100% 锐利多米诺节奏） */
+@keyframes curtain-char-drop-1 {
+  0%, 2% { transform: translate3d(0, 115%, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  10%, 13% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.65, 0, 0.85, 0.3); }
+  20%, 100% { transform: translate3d(0, 125%, 0); }
+}
+@keyframes curtain-char-drop-2 {
+  0%, 2% { transform: translate3d(0, 115%, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  10%, 15.5% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.65, 0, 0.85, 0.3); }
+  22.5%, 100% { transform: translate3d(0, 125%, 0); }
+}
+@keyframes curtain-char-drop-3 {
+  0%, 2% { transform: translate3d(0, 115%, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  10%, 18% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.65, 0, 0.85, 0.3); }
+  25%, 100% { transform: translate3d(0, 125%, 0); }
+}
+@keyframes curtain-char-drop-4 {
+  0%, 2% { transform: translate3d(0, 115%, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  10%, 20.5% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.65, 0, 0.85, 0.3); }
+  27.5%, 100% { transform: translate3d(0, 125%, 0); }
+}
+@keyframes curtain-char-drop-5 {
+  0%, 2% { transform: translate3d(0, 115%, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  10%, 23% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.65, 0, 0.85, 0.3); }
+  30%, 100% { transform: translate3d(0, 125%, 0); }
+}
+@keyframes curtain-char-drop-6 {
+  0%, 2% { transform: translate3d(0, 115%, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  10%, 25.5% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.65, 0, 0.85, 0.3); }
+  32.5%, 100% { transform: translate3d(0, 125%, 0); }
+}
+
+/* 左右两端的「同」和「行」向正中精准合拢（8 字总宽扣去 6 字+中间空格 ≈ 左右各向内收敛 3.46em） */
+@keyframes curtain-anchor-left {
+  0%, 32% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: cubic-bezier(0.76, 0, 0.20, 1);
+  }
+  44%, 100% {
+    transform: translate3d(3.46em, 0, 0);
+  }
+}
+@keyframes curtain-anchor-right {
+  0%, 32% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: cubic-bezier(0.76, 0, 0.20, 1);
+  }
+  44%, 100% {
+    transform: translate3d(-3.46em, 0, 0);
+  }
+}
+
+/* 合拢完成后「⁰⁷同行」瞬间放大 2.45 倍成巨型视觉徽标，准备被刀锋一分为二 */
+@keyframes curtain-word-zoom {
+  0%, 45% {
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.76, 0, 0.16, 1);
+  }
+  56%, 100% {
+    transform: scale(2.45);
+  }
+}
+
+@keyframes curtain-sup-pop {
+  0%, 44% {
+    opacity: 0;
+    transform: translate3d(0, 115%, 0);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  53%, 100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 57%..76% 水平刀锋狭缝从左向右急速划穿巨型「⁰⁷同行」腰部 */
+@keyframes curtain-slit-cut {
+  0%, 57% {
+    clip-path: inset(calc(var(--slit-top) - 1px) 0 calc(var(--slit-bottom-inset) - 1px) 0%);
+    animation-timing-function: cubic-bezier(0.24, 0.04, 0.18, 1);
+  }
+  76%, 100% {
+    clip-path: inset(calc(var(--slit-top) - 1px) 0 calc(var(--slit-bottom-inset) - 1px) 100%);
+  }
+}
+
+/* 76%..81% 蓄力微张 1.2vh，81%..99% 上下两半巨型字与大幕急速撕裂拉出屏幕 */
+@keyframes curtain-tear-top {
+  0%, 76% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  81% {
+    transform: translate3d(0, -1.2vh, 0);
+    animation-timing-function: cubic-bezier(0.82, 0, 0.14, 1);
+  }
+  99%, 100% {
+    transform: translate3d(0, -43vh, 0);
+  }
+}
+
+@keyframes curtain-tear-bottom {
+  0%, 76% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  81% {
+    transform: translate3d(0, 1.2vh, 0);
+    animation-timing-function: cubic-bezier(0.82, 0, 0.14, 1);
+  }
+  99%, 100% {
+    transform: translate3d(0, 62vh, 0);
+  }
+}
+
+@keyframes curtain-edge-shadow {
+  0%, 74% { opacity: 0; }
+  78%, 96% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @keyframes curtain-fade {
