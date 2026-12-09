@@ -488,6 +488,207 @@
     }, 1480);
   }
 
+  /* ---------- P10 ↔ P11 平滑转场（Morph，单对先行） ---------- */
+  var morphOn = new URLSearchParams(location.search).get('morph') !== '0';
+  var morphReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var morphRunning = false;
+  var morphTimer = 0;
+
+  function morphCan(prev, next) {
+    if (!morphOn || morphReduce || morphRunning) return false;
+    return (prev.id === 'p10' && next.id === 'p11') ||
+      (prev.id === 'p11' && next.id === 'p10');
+  }
+
+  function setCountersFinal(root) {
+    $$('[data-count]', root).forEach(function (el) {
+      if (el._raf) cancelAnimationFrame(el._raf);
+      var dec = +(el.dataset.dec || 0);
+      var target = parseFloat(el.dataset.count);
+      el.textContent = dec ? target.toFixed(dec) : String(Math.round(target));
+    });
+  }
+
+  function stageScale() {
+    var r = stage.getBoundingClientRect();
+    return (r.width / 1920) || 1;
+  }
+
+  function clearInline(el) {
+    el.style.transform = '';
+    el.style.transformOrigin = '';
+    el.style.opacity = '';
+    el.style.willChange = '';
+    el.style.transition = '';
+    el.style.visibility = '';
+  }
+
+  function runMorph(prev, next, toIdx) {
+    if (morphRunning) return;
+    morphRunning = true;
+    locked = true;
+
+    var D = 800;
+    var EASE = 'cubic-bezier(.22,.61,.36,1)';
+    var S = stageScale();
+    var deck = $('#deck');
+    var bd = $('#backdrop');
+
+    /* 背景快照：克隆一份同样的 #backdrop（同 id 以便复用 ::after / cream 规则） */
+    var bdg = bd.cloneNode(false);
+    bdg.setAttribute('aria-hidden', 'true');
+    bdg.style.pointerEvents = 'none';
+    document.body.appendChild(bdg);
+
+    /* 入页可见、关过渡 */
+    next.style.transition = 'none';
+    next.style.visibility = 'visible';
+    next.style.opacity = '1';
+    next.style.transform = 'none';
+    next.classList.add('is-active');
+
+    /* 配对元素：出页 → 入页的 FLIP 位移与缩放 */
+    var pairs = [
+      { f: $('.ig-stat:nth-child(1)', prev), t: $('.ig-stat:nth-child(1)', next) },
+      { f: $('.ig-stat:nth-child(2)', prev), t: $('.ig-stat:nth-child(2)', next) },
+      { f: $('.ig-stat:nth-child(3)', prev), t: $('.ig-stat:nth-child(3)', next) },
+      { f: $('.ig-stat:nth-child(4)', prev), t: $('.ig-stat:nth-child(4)', next) },
+      { f: $('figure.ig-photo', prev), t: $('figure.ig-photo', next), photo: true }
+    ];
+    var moves = [];
+    pairs.forEach(function (p) {
+      if (!p.f || !p.t) return;
+      var fr = p.f.getBoundingClientRect();
+      var tr = p.t.getBoundingClientRect();
+      moves.push({
+        el: p.t,
+        photo: !!p.photo,
+        dx: (fr.left - tr.left) / S,
+        dy: (fr.top - tr.top) / S,
+        sx: fr.width / tr.width,
+        sy: fr.height / tr.height
+      });
+    });
+
+    /* 出页快照 */
+    var ghost = prev.cloneNode(true);
+    ghost.classList.remove('is-active');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.cssText = 'position:absolute;inset:0;z-index:6;pointer-events:none;opacity:1;visibility:visible;transform:none;transition:none;';
+    /* 已配对元素交给入页动画，ghost 里隐藏，避免重影 */
+    $$('.ig-stat, figure.ig-photo, .kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+    deck.appendChild(ghost);
+
+    /* 真出页立即隐藏 */
+    prev.classList.remove('is-active');
+    prev.style.transition = 'none';
+    prev.style.opacity = '0';
+    prev.style.visibility = 'hidden';
+
+    /* 出页内容：标题区 0.22D 淡出；无对应的两张卡 0–0.25D 淡出 */
+    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+    });
+    $$('.ig-card', ghost).forEach(function (c) {
+      c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.25 * D, fill: 'both', easing: 'linear' });
+    });
+
+    /* ghost 整层上移淡出 */
+    ghost.animate([
+      { opacity: 1, transform: 'translateY(0) scale(1)' },
+      { opacity: 0, transform: 'translateY(-12px) scale(1.006)' }
+    ], { duration: 0.54 * D, delay: 0.04 * D, fill: 'both', easing: EASE });
+
+    /* 入页标题区 0.42D，delay 0.3D */
+    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var n = next.querySelector(sel);
+      if (!n) return;
+      n.style.opacity = '0';
+      n.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE
+      });
+    });
+
+    /* 无对应物的新块（P11 正文）按新增块错峰淡入 */
+    var prose = next.querySelector('.prose');
+    if (prose) {
+      prose.style.opacity = '0';
+      prose.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 0.4 * D, delay: 0.3 * D, fill: 'both', easing: EASE
+      });
+    }
+
+    /* 数据卡 / 照片：FLIP translate+scale → 1 */
+    moves.forEach(function (m) {
+      m.el.style.transformOrigin = '0 0';
+      m.el.style.willChange = 'transform';
+      m.el.animate([
+        { transform: 'translate(' + m.dx + 'px,' + m.dy + 'px) scale(' + m.sx + ',' + m.sy + ')', opacity: 1 },
+        { transform: 'translate(0px,0px) scale(1,1)', opacity: 1 }
+      ], { duration: 0.8 * D, fill: 'both', easing: EASE });
+
+      if (m.photo) {
+        var cap = m.el.querySelector('figcaption');
+        if (cap) {
+          cap.style.opacity = '0';
+          setTimeout(function () {
+            cap.animate([{ opacity: 0 }, { opacity: 1 }], {
+              duration: 0.2 * D, fill: 'both', easing: 'ease-out'
+            });
+          }, 0.65 * D);
+        }
+      }
+    });
+
+    /* 背景交叉淡化：旧层 1→0 + scale 1→1.045；新层 0→1 + scale 1.035→1 */
+    bd.style.transition = 'none';
+    bd.style.opacity = '0';
+    bdg.animate([
+      { opacity: 1, transform: 'scale(1)' },
+      { opacity: 0, transform: 'scale(1.045)' }
+    ], { duration: 0.6 * D, fill: 'both', easing: EASE });
+
+    /* 切到目标页（updateChrome 会写入新背景） */
+    idx = toIdx;
+    updateChrome();
+    setCountersFinal(next);
+
+    bd.style.opacity = '0';
+    bd.animate([
+      { opacity: 0, transform: 'scale(1.035)' },
+      { opacity: 1, transform: 'scale(1)' }
+    ], { duration: 0.6 * D, delay: 0.08 * D, fill: 'both', easing: EASE });
+
+    try {
+      history.replaceState(null, '', '#' + next.id);
+    } catch (e) { /* file:// 下可能受限 */ }
+
+    /* 清理 */
+    clearTimeout(morphTimer);
+    morphTimer = setTimeout(function () {
+      if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      if (bdg.parentNode) bdg.parentNode.removeChild(bdg);
+      $$('*', next).forEach(function (el) {
+        if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
+        if (el.style) {
+          el.style.transform = '';
+          el.style.transformOrigin = '';
+          el.style.opacity = '';
+          el.style.willChange = '';
+        }
+      });
+      clearInline(next);
+      clearInline(prev);
+      bd.style.transition = '';
+      bd.style.opacity = '';
+      bd.style.transform = '';
+      morphRunning = false;
+      locked = false;
+      nextTurnAt = performance.now() + 60;
+    }, 0.92 * D);
+  }
+
   /* ---------- 导航 ---------- */
   var pauseTimer = 0;
   function go(i, direct) {
@@ -513,6 +714,7 @@
 
     var previous = slides[idx];
     var s = slides[i];
+    if (!direct && morphCan(previous, s)) { runMorph(previous, s, i); return; }
     var entrance = !direct && previous.id === 'p17' && s === curtain
       ? window.prepareCurtainTransition(app, previous, s, contour, reduceCurtainMotion())
       : null;
