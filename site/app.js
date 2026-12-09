@@ -197,7 +197,7 @@
     try {
       var st2 = doc.createElement('style');
       var hide = '';
-      if (src.indexOf('02-pipeline') > -1) hide = '.series{display:none!important;}';
+      if (src.indexOf('02-pipeline') > -1) hide = '.series{display:none!important;} .topbar{justify-content:flex-end;}';
       else if (src.indexOf('03-teardown') > -1 || src.indexOf('03-supply') > -1) hide = 'header.hud{display:none!important;}';
       st2.textContent = hide + 'main.projection{border:0!important;border-radius:0!important;} .deck{border:0!important;border-radius:0!important;box-shadow:none!important;}';
       doc.head.appendChild(st2);
