@@ -188,3 +188,7 @@ html[data-sec="cream"] body[data-section="06"] .slide.is-active::before{
     radial-gradient(900px 620px at 84% 6%,rgba(255,255,255,.35),transparent 64%),
     radial-gradient(760px 560px at 6% 94%,rgba(180,83,9,.07),transparent 68%);
 }
+
+/* 05/06 左侧章节小标签已删，上方那条渐变小短线一并去掉 */
+html[data-sec] body[data-section="05"] .slide.is-active .s-head::before,
+html[data-sec] body[data-section="06"] .slide.is-active .s-head::before{content:none;display:none;}
