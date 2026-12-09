@@ -157,6 +157,26 @@ h1 span{color:var(--muted);font-weight:400;}
   max-width:360px;text-align:center;font-size:13px;line-height:1.8;color:var(--muted);
 }
 
+/* ---------- P3 → P4 转场入场 HUD 渐显 ---------- */
+body.is-entering .hud,
+body.is-entering .layers,
+body.is-entering .ctrls,
+body.is-entering .credit{
+  opacity:0;
+  transform:translateY(10px);
+}
+body.is-entering .layers{
+  transform:translate(-50%, 10px);
+}
+body.is-entered .hud,
+body.is-entered .layers,
+body.is-entered .ctrls,
+body.is-entered .credit{
+  transition:opacity .48s var(--ease), transform .48s var(--ease);
+}
+body.is-entered .layers{transition-delay:.08s;}
+body.is-entered .ctrls{transition-delay:.14s;}
+
 /* ---------- 小屏 ---------- */
 @media (max-width:900px), (max-height:640px){
   .layers{left:24px;right:24px;transform:none;justify-content:space-between;}
@@ -10163,8 +10183,52 @@ function loop() {
 
   stage.renderer.render(stage.scene, stage.camera);
 
-  window.__ready = true;
+  if (!window.__ready) {
+    window.__ready = true;
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'teardown:ready' }, '*');
+      }
+    } catch (e) {}
+  }
 }
+
+/* 响应主舞台 P3 → P4 转场：执行入场推镜与 HUD 轻盈浮现 */
+var enterTimer = 0;
+function playEnterTransition() {
+  if (REDUCED) return;
+  var h = stage.cam.home;
+  assembleAll();
+  stage.cam.fly = null;
+  // 紧接 P3 空间塌陷后的前 3/4 视角做极轻量微落位，保证两套 3D 空间自然衔接
+  stage.cam.az = h.az - 0.14;
+  stage.cam.el = h.el + 0.04;
+  stage.cam.dist = h.dist + 0.55;
+  stage.cam.target.set(h.tx, h.ty + 0.04, h.tz);
+  stage.flyTo({
+    az: h.az,
+    el: h.el,
+    dist: h.dist,
+    target: new T.Vector3(h.tx, h.ty, h.tz)
+  }, 0.72);
+  stage.cam.userZoom = false;
+
+  document.body.classList.remove('is-entered');
+  document.body.classList.add('is-entering');
+  clearTimeout(enterTimer);
+  enterTimer = setTimeout(function () {
+    document.body.classList.add('is-entered');
+    document.body.classList.remove('is-entering');
+  }, 220);
+}
+window.addEventListener('message', function (e) {
+  if (!e.data) return;
+  if (e.data.type === 'teardown:enter') playEnterTransition();
+  if (e.data.type === 'teardown:ping' && window.__ready) {
+    try { window.parent.postMessage({ type: 'teardown:ready' }, '*'); } catch (err) {}
+  }
+});
+
 mountSU7();
 loop();
 

@@ -2696,5 +2696,413 @@ var UI = (function () {
 
 
 </script>
+<!-- 一键无缝单镜转场：淡出文字线条 → 地球缩小居中 & 边框暗淡 → 原地自上而下辐射波实体化 → 直接呈现雄安沙盘开场白！ -->
+<button id="btn-to-xiongan-transition" type="button" style="position:fixed;left:32px;bottom:32px;z-index:9999;padding:8px 16px;border-radius:999px;border:1px solid rgba(94,234,212,0.48);background:rgba(4,16,24,0.76);backdrop-filter:blur(8px);color:#d8fff5;font-size:12px;font-weight:600;letter-spacing:0.06em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,0.45);transition:all 0.22s;" onmouseover="this.style.borderColor='#2ee6b8';this.style.boxShadow='0 0 18px rgba(46,230,184,0.35)'" onmouseout="this.style.borderColor='rgba(94,234,212,0.48)';this.style.boxShadow='0 4px 18px rgba(0,0,0,0.45)'">进入下一幕 · 地球实体化转场 →</button>
+
+<!-- 实体化完成后平滑浮现的雄安沙盘开场白覆盖层（与 W5_城市交通沙盘模拟_3D版.html 开场 1:1 一致） -->
+<div id="xa-intro-hud" style="display:none;position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 0.75s ease;z-index:9998;font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;">
+  <div style="position:absolute;top:28px;left:34px;right:34px;display:flex;justify-content:space-between;align-items:flex-start;">
+    <div>
+      <div style="font-size:11px;letter-spacing:0.22em;color:#5eead4;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <i style="width:7px;height:7px;border-radius:50%;background:#2ee6b8;box-shadow:0 0 10px #2ee6b8;display:inline-block;"></i>
+        ORBITAL SATELLITE VIEW · DIGITAL TWIN
+      </div>
+      <div style="font-size:26px;font-weight:700;color:#f8fafc;letter-spacing:0.06em;text-shadow:0 4px 20px rgba(0,0,0,0.65);">智能交通 · 从国家路网到城市沙盘</div>
+    </div>
+    <div style="font-size:11px;letter-spacing:0.18em;color:#7dd3fc;padding:6px 12px;border-radius:999px;background:rgba(6,20,34,0.72);border:1px solid rgba(56,189,248,0.32);">ALT 1,280 KM · XIONG'AN SECTOR</div>
+  </div>
+  <div style="position:absolute;bottom:34px;left:50%;transform:translateX(-50%);pointer-events:auto;">
+    <button id="btn-xa-dive" type="button" style="display:inline-flex;align-items:center;gap:10px;padding:11px 24px;border-radius:999px;background:rgba(6,20,32,0.82);border:1px solid rgba(46,230,184,0.65);backdrop-filter:blur(10px);color:#e6fff8;font-size:13px;font-weight:600;letter-spacing:0.05em;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,0.55),0 0 24px rgba(46,230,184,0.25);">
+      <span style="width:8px;height:8px;border-radius:50%;background:#2ee6b8;box-shadow:0 0 12px #2ee6b8;display:inline-block;"></span>
+      <span>请点击地球上的雄安新区绿色高亮节点 · 俯冲进入智慧交通沙盘</span>
+    </button>
+  </div>
+</div>
+
+<!-- 穿云俯冲白雾遮罩 + 预加载全屏无边框雄安 3D 沙盘容器（零切网页、零刷新闪烁、丝滑一镜到底直达 3D 沙盘！） -->
+<div id="xa-cloud-flash" style="display:none;position:fixed;inset:0;z-index:10002;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%, #ffffff 0%, #e0f7ff 48%, #bae6fd 100%);transition:opacity 0.52s ease;"></div>
+<iframe id="xa-sandbox-frame" style="display:none;position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10001;opacity:0;pointer-events:none;background:#02060c;" allow="fullscreen"></iframe>
+
+<script src="./04-sandbox/assets/earth_textures.js"></script>
+<script>
+(function(){
+  var btn = document.getElementById('btn-to-xiongan-transition');
+  var introHud = document.getElementById('xa-intro-hud');
+  var btnDive = document.getElementById('btn-xa-dive');
+  var cloudFlash = document.getElementById('xa-cloud-flash');
+  var sandboxFrame = document.getElementById('xa-sandbox-frame');
+  var phase = 'supply'; // 'supply' -> 'morphing' -> 'ready' -> 'diving' -> 'sandbox'
+  var diveStartTime = 0, diveCamStart = null, diveLookStart = null, diveCamEnd = null, diveLookEnd = null;
+  var activeCam = null, activeXaPos = null;
+
+  function loadTex(url, wrap) {
+    var tex = new THREE.Texture();
+    var img = new Image();
+    img.onload = function(){ tex.image = img; tex.needsUpdate = true; };
+    img.src = url || '';
+    if (wrap) { tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping; }
+    return tex;
+  }
+
+  function enterSandbox(){
+    if (phase !== 'ready' || !activeCam || !activeXaPos) return;
+    phase = 'diving';
+    if (introHud) { introHud.style.opacity = '0'; introHud.style.pointerEvents = 'none'; }
+    diveStartTime = performance.now();
+    diveCamStart = activeCam.position.clone();
+    diveLookStart = new THREE.Vector3(0, 0, 0);
+    diveCamEnd = activeXaPos.clone().normalize().multiplyScalar(1.06);
+    diveLookEnd = activeXaPos.clone();
+    if (cloudFlash) { cloudFlash.style.display = 'block'; }
+  }
+  if (btnDive) btnDive.addEventListener('click', function(e){ e.stopPropagation(); enterSandbox(); });
+
+  function goNext(){
+    if (phase !== 'supply') return;
+    phase = 'morphing';
+
+    // 1) 仅淡出文字、引导线、底部栏、右上角南海诸岛小图与按钮，淡出后彻底 display:none 并停用原 UI.update，绝不复现！
+    var fadeSels = ['header.hud', '#leaders', '#labels', '#caption', '#layers', 'figure.inset', 'p.disclaim', '#btn-to-xiongan-transition'];
+    fadeSels.forEach(function(sel){
+      var el = document.querySelector(sel);
+      if (el) { el.style.transition = 'opacity 0.85s ease'; el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+    });
+    setTimeout(function(){
+      fadeSels.forEach(function(sel){
+        var el = document.querySelector(sel);
+        if (el) el.style.display = 'none';
+      });
+    }, 880);
+
+    var dsh = window.__dsh;
+    if (!dsh || !dsh.stage || !dsh.stage.camera) return;
+    if (dsh.UI) dsh.UI.update = function(){};
+
+    var cam = dsh.stage.camera;
+    var world = dsh.stage.world;
+    activeCam = cam;
+    var startPos = cam.position.clone();
+    // 精确对齐 W5 沙盘开场地球正中机位与 91.8% 屏占比！
+    var endPos = GEO.vec(105.5, 34.5, 3.68);
+    var startLook = GEO.vec(106.0, 33.4, 1.0);
+    var endLook = new THREE.Vector3(0, 0, 0);
+    var startTilt = dsh.STATE.tilt, startSpin = dsh.STATE.spin;
+
+    // 收集需要暗淡消隐的所有旧图层（中国抬升板块、亮绿国界、省界线、供应链光弧、节点光斑），随缩小居中一起淡出并沉入球面隐藏！
+    var fadeObjs = [];
+    var fadeMats = [];
+    var globeMesh = null;
+    world.children.forEach(function(ch){
+      if (ch.isMesh && ch.geometry && ch.geometry.type === 'SphereGeometry' && !globeMesh) {
+        globeMesh = ch;
+        return;
+      }
+      fadeObjs.push(ch);
+      ch.traverse(function(o){
+        if (!o.material) return;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function(m){
+          if (fadeMats.indexOf(m) === -1) {
+            m.__initOp = (m.opacity !== undefined) ? m.opacity : 1.0;
+            if (m.uniforms) {
+              if (m.uniforms.uOp) m.__initUOp = m.uniforms.uOp.value;
+              if (m.uniforms.uAlpha) m.__initUAlpha = m.uniforms.uAlpha.value;
+              if (m.uniforms.uOpacity) m.__initUOpacity = m.uniforms.uOpacity.value;
+            }
+            fadeMats.push(m);
+          }
+        });
+      });
+    });
+
+    // 2) 直接在当前同一个 3D 地球上叠加 NASA 4K 实体化着色器层 + 4K 云层 + 3D 辐射扫描波环 + 雄安绿标（零跳页、零闪烁！）
+    var nasa = window.EARTH_TEXTURES || {};
+    var dayTex = loadTex(nasa.day, false);
+    var nightTex = loadTex(nasa.night, false);
+    var cloudTex = loadTex(nasa.clouds, true);
+    var sunDir = GEO.vec(142.0, 26.0, 1.0).normalize();
+
+    var realEarthMat = new THREE.ShaderMaterial({
+      uniforms: {
+        dayTex: { value: dayTex },
+        nightTex: { value: nightTex },
+        cloudTex: { value: cloudTex },
+        cloudOffset: { value: 0.0 },
+        sunDir: { value: sunDir },
+        uScanY: { value: 1.25 },
+        uTime: { value: 0.0 },
+        uWaveActive: { value: 0.0 }
+      },
+      vertexShader: [
+        'varying vec3 vObj; varying vec3 vWN; varying vec3 vWP;',
+        'void main(){',
+        '  vObj = normalize(position);',
+        '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+        '  vWP = wp.xyz;',
+        '  vWN = normalize(mat3(modelMatrix) * normal);',
+        '  gl_Position = projectionMatrix * viewMatrix * wp;',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform sampler2D dayTex, nightTex, cloudTex;',
+        'uniform float cloudOffset, uScanY, uTime, uWaveActive;',
+        'uniform vec3 sunDir;',
+        'varying vec3 vObj, vWN, vWP;',
+        'void main(){',
+        '  // 与 供应链.html 原地球 100% 一致的经纬度 UV 映射，中国大陆零偏移精确重合！',
+        '  vec3 nObj = normalize(vObj);',
+        '  float lat = asin(clamp(nObj.y, -1.0, 1.0));',
+        '  float lon = atan(-nObj.z, nObj.x);',
+        '  vec2 uv = vec2(lon / 6.2831853 + 0.5, lat / 3.14159265 + 0.5);',
+        '  float perturb = sin(nObj.x * 10.0 + uTime * 6.0) * 0.024 + cos(nObj.z * 10.0 - uTime * 5.0) * 0.020;',
+        '  float distWave = (nObj.y + perturb) - uScanY;',
+        '  float realMask = smoothstep(-0.055, 0.075, distWave);',
+        '  float coreBand = exp(-pow(distWave / 0.042, 2.0));',
+        '  float rippleEnv = exp(-pow(distWave / 0.16, 2.0));',
+        '  float ripples = pow(0.5 + 0.5 * sin(distWave * 75.0 + uTime * 15.0), 3.0) * rippleEnv;',
+        '  float glowAmt = (coreBand * 1.45 + ripples * 0.80) * uWaveActive;',
+        '  float outAlpha = clamp(realMask + glowAmt * 0.95, 0.0, 1.0);',
+        '  if (outAlpha < 0.008) discard;',
+        '  vec3 N = normalize(vWN);',
+        '  vec3 V = normalize(cameraPosition - vWP);',
+        '  float ndotl = dot(N, normalize(sunDir));',
+        '  vec3 dayCol = texture2D(dayTex, uv).rgb;',
+        '  vec3 nightCol = texture2D(nightTex, uv).rgb;',
+        '  float dayFactor = smoothstep(-0.24, 0.28, ndotl);',
+        '  float lightInt = 0.28 + 0.94 * max(ndotl, 0.0);',
+        '  vec2 shUv = vec2(fract(uv.x + cloudOffset - 0.002), clamp(uv.y - 0.0012, 0.0, 1.0));',
+        '  float scA = texture2D(cloudTex, shUv).a;',
+        '  float cShadow = 1.0 - pow(smoothstep(0.16, 0.92, scA), 1.4) * 0.30 * dayFactor;',
+        '  vec3 litDay = dayCol * lightInt * cShadow * vec3(0.94, 0.97, 1.02);',
+        '  vec3 darkSide = dayCol * vec3(0.035, 0.055, 0.09) + pow(nightCol, vec3(0.85)) * 1.45;',
+        '  vec3 realCol = mix(darkSide, litDay, dayFactor);',
+        '  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.6);',
+        '  realCol += vec3(0.24, 0.62, 1.0) * fres * 0.48 * (0.30 + 0.70 * smoothstep(-0.35, 0.45, ndotl));',
+        '  vec3 waveCol = mix(vec3(0.22, 0.78, 1.0), vec3(0.18, 0.96, 0.74), smoothstep(-0.04, 0.04, distWave));',
+        '  vec3 finalCol = mix(waveCol, realCol, realMask) + waveCol * glowAmt;',
+        '  gl_FragColor = vec4(finalCol, outAlpha);',
+        '}'
+      ].join('\n'),
+      transparent: true,
+      depthWrite: false
+    });
+    var realEarthMesh = new THREE.Mesh(new THREE.SphereGeometry(1.0035, 96, 64), realEarthMat);
+    world.add(realEarthMesh);
+
+    // 4K 漂移云层（随自上而下辐射波逐步显现）
+    var realCloudMat = new THREE.ShaderMaterial({
+      uniforms: {
+        cloudTex: { value: cloudTex },
+        cloudOffset: { value: 0.0 },
+        sunDir: { value: sunDir },
+        uScanY: { value: 1.25 },
+        uTime: { value: 0.0 }
+      },
+      vertexShader: 'varying vec3 vObj,vWN,vWP; void main(){ vObj=normalize(position); vec4 wp=modelMatrix*vec4(position,1.0); vWP=wp.xyz; vWN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }',
+      fragmentShader: [
+        'uniform sampler2D cloudTex; uniform float cloudOffset, uScanY, uTime; uniform vec3 sunDir;',
+        'varying vec3 vObj, vWN, vWP;',
+        'void main(){',
+        '  vec3 nObj = normalize(vObj);',
+        '  float perturb = sin(nObj.x * 10.0 + uTime * 6.0) * 0.024 + cos(nObj.z * 10.0 - uTime * 5.0) * 0.020;',
+        '  float reveal = smoothstep(-0.02, 0.12, (nObj.y + perturb) - uScanY);',
+        '  if (reveal < 0.01) discard;',
+        '  float lat = asin(clamp(nObj.y, -1.0, 1.0));',
+        '  float lon = atan(-nObj.z, nObj.x);',
+        '  vec2 uv = vec2(fract(lon / 6.2831853 + 0.5 + cloudOffset), clamp(lat / 3.14159265 + 0.5, 0.0, 1.0));',
+        '  float c0 = pow(smoothstep(0.08, 0.96, texture2D(cloudTex, uv).a), 1.45);',
+        '  if (c0 < 0.015) discard;',
+        '  float ndotl = dot(normalize(vWN), normalize(sunDir));',
+        '  float lit = 0.16 + 0.90 * smoothstep(-0.26, 0.34, ndotl);',
+        '  vec3 col = mix(vec3(0.82, 0.89, 0.96), vec3(0.98, 0.99, 1.0), smoothstep(0.22, 0.85, c0)) * lit;',
+        '  gl_FragColor = vec4(col, c0 * 0.82 * reveal);',
+        '}'
+      ].join('\n'),
+      transparent: true,
+      depthWrite: false
+    });
+    var realCloudMesh = new THREE.Mesh(new THREE.SphereGeometry(1.012, 84, 56), realCloudMat);
+    world.add(realCloudMesh);
+
+    // 3D 自上而下辐射波扫描能量环（紧贴当前球面纬度半径！）
+    var scanRingGrp = new THREE.Group();
+    var ringMatA = new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    var ringA = new THREE.Mesh(new THREE.RingGeometry(0.99, 1.06, 96), ringMatA);
+    ringA.rotation.x = -Math.PI / 2;
+    scanRingGrp.add(ringA);
+    var ringMatB = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    var ringB = new THREE.Mesh(new THREE.RingGeometry(1.06, 1.16, 96), ringMatB);
+    ringB.rotation.x = -Math.PI / 2;
+    scanRingGrp.add(ringB);
+    world.add(scanRingGrp);
+
+    // 雄安新区绿色高亮信标（115.98°E, 39.05°N，波扫过雄安时自然点亮！）
+    var xaPos = GEO.vec(115.98, 39.05, 1.016);
+    activeXaPos = xaPos;
+    var xaGrp = new THREE.Group();
+    xaGrp.position.copy(xaPos);
+    xaGrp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), xaPos.clone().normalize());
+    var xaCoreMat = new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0 });
+    var xaCore = new THREE.Mesh(new THREE.CircleGeometry(0.011, 24), xaCoreMat);
+    xaCore.rotation.x = -Math.PI / 2; xaGrp.add(xaCore);
+    var xaRings = [];
+    for (var ri = 0; ri < 3; ri++) {
+      var rm = new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0, side: THREE.DoubleSide });
+      var rmesh = new THREE.Mesh(new THREE.RingGeometry(0.012, 0.016, 32), rm);
+      rmesh.rotation.x = -Math.PI / 2; xaGrp.add(rmesh);
+      xaRings.push({ mesh: rmesh, mat: rm, phase: ri / 3 });
+    }
+    var xaBeamMat = new THREE.MeshBasicMaterial({ color: 0x2ee6b8, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    var xaBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.008, 0.085, 14, 1, true), xaBeamMat);
+    xaBeam.position.y = 0.042; xaGrp.add(xaBeam);
+    world.add(xaGrp);
+
+    var t0 = performance.now();
+    var CENTER_DUR = 2100; // 阶段 1：0~2.1s 缩小移至屏幕正中 + 亮绿边框暗淡
+    var SWEEP_START = 1950; // 阶段 2：1.95~5.15s 原地自上而下辐射波实体化
+    var SWEEP_DUR = 3200;
+
+    function tick(now){
+      var el = now - t0;
+      var tSec = el * 0.001;
+      realEarthMat.uniforms.uTime.value = tSec;
+      realCloudMat.uniforms.uTime.value = tSec;
+      realEarthMat.uniforms.cloudOffset.value = (tSec * 0.0045) % 1;
+      realCloudMat.uniforms.cloudOffset.value = (tSec * 0.0045) % 1;
+
+      // 阶段 1：缩小并平移居中 + 暗淡中国亮绿边框与线条
+      var p1 = Math.min(1, el / CENTER_DUR);
+      var e1 = p1 < 0.5 ? 4*p1*p1*p1 : 1 - Math.pow(-2*p1 + 2, 3) / 2;
+      cam.position.lerpVectors(startPos, endPos, e1);
+      cam.lookAt(new THREE.Vector3().lerpVectors(startLook, endLook, e1));
+      var w = window.innerWidth, h = window.innerHeight;
+      var curPan = 0.108 * (1 - e1);
+      if (curPan > 0.0005) cam.setViewOffset(w, h, -curPan * w, 0, w, h);
+      else cam.clearViewOffset();
+
+      dsh.STATE.tilt = startTilt * (1 - e1);
+      dsh.STATE.spin = startSpin * (1 - e1);
+
+      var lineFade = Math.max(0, 1 - Math.min(1, p1 * 1.45));
+      var borderFade = Math.max(0, 1 - Math.max(0, (p1 - 0.10) / 0.80));
+      if (globeMesh && globeMesh.material && globeMesh.material.uniforms && globeMesh.material.uniforms.uHalo) {
+        globeMesh.material.uniforms.uHalo.value = 0.60 * borderFade;
+      }
+      // 同步将中国板块/亮绿国界/供应链光弧与节点平滑缩入球内并彻底停用原 update 循环，确保 0 残留线条与光斑！
+      var sinkScale = 1.0 - Math.max(0, (p1 - 0.15) / 0.85) * 0.04;
+      if (p1 >= 0.88 && !dsh.__stoppedOldUpdates) {
+        dsh.__stoppedOldUpdates = true;
+        if (dsh.Links) dsh.Links.update = function(){};
+        if (dsh.Nodes) dsh.Nodes.update = function(){};
+      }
+      fadeObjs.forEach(function(obj){
+        if (p1 >= 0.88) {
+          obj.visible = false;
+          obj.scale.setScalar(0.0001);
+        } else {
+          obj.scale.setScalar(sinkScale);
+        }
+      });
+      fadeMats.forEach(function(m){
+        var k = m.isLineBasicMaterial ? lineFade : borderFade;
+        m.transparent = true;
+        if (m.__initOp !== undefined) m.opacity = m.__initOp * k;
+        if (m.uniforms) {
+          if (m.uniforms.uOp && m.__initUOp !== undefined) m.uniforms.uOp.value = m.__initUOp * k;
+          if (m.uniforms.uAlpha && m.__initUAlpha !== undefined) m.uniforms.uAlpha.value = m.__initUAlpha * k;
+          if (m.uniforms.uOpacity && m.__initUOpacity !== undefined) m.uniforms.uOpacity.value = m.__initUOpacity * k;
+        }
+      });
+
+      // 阶段 2：抵达屏幕正中后，直接自上而下辐射波实体化！
+      var p2 = Math.max(0, Math.min(1, (el - SWEEP_START) / SWEEP_DUR));
+      var e2 = p2 < 0.5 ? 2*p2*p2 : 1 - Math.pow(-2*p2 + 2, 2) / 2;
+      var scanY = 1.18 - e2 * 2.36;
+      realEarthMat.uniforms.uScanY.value = scanY;
+      realCloudMat.uniforms.uScanY.value = scanY;
+      var wVis = (p2 > 0 && p2 < 1) ? Math.sin(p2 * Math.PI) : 0;
+      realEarthMat.uniforms.uWaveActive.value = wVis;
+
+      if (wVis > 0.01 && Math.abs(scanY) < 1.01) {
+        var latR = Math.sqrt(Math.max(0.01, 1.0 - scanY * scanY));
+        scanRingGrp.visible = true;
+        scanRingGrp.position.set(0, scanY, 0);
+        ringA.scale.set(latR * 1.03, latR * 1.03, 1);
+        ringMatA.opacity = 0.85 * Math.min(1, wVis * 1.5);
+        var ps = 1.0 + ((tSec * 2.2) % 1) * 0.22;
+        ringB.scale.set(latR * ps, latR * ps, 1);
+        ringMatB.opacity = (1 - ((tSec * 2.2) % 1)) * 0.55 * wVis;
+      } else {
+        scanRingGrp.visible = false;
+      }
+
+      // 辐射波扫过雄安纬度（y ≈ 0.63）后点亮雄安绿色高亮信标与光柱！
+      var xaShow = Math.max(0, Math.min(1, (0.68 - scanY) / 0.25));
+      xaCoreMat.opacity = xaShow;
+      xaBeamMat.opacity = 0.45 * xaShow;
+      xaRings.forEach(function(xr){
+        var rp = (tSec * 0.7 + xr.phase) % 1;
+        var sc = 1 + rp * 3.8;
+        xr.mesh.scale.set(sc, sc, 1);
+        xr.mat.opacity = (1 - rp) * 0.85 * xaShow;
+      });
+
+      // 实体化完成 → 先丝滑浮现雄安开场白，等淡入完成后 800ms 再后台静默预加载轻量 3D 沙盘（跳过重复 4K 地球解码，零卡顿！）
+      if (p2 >= 1 && phase === 'morphing') {
+        phase = 'ready';
+        if (introHud) {
+          introHud.style.display = 'block';
+          requestAnimationFrame(function(){ introHud.style.opacity = '1'; });
+        }
+        setTimeout(function(){
+          if (sandboxFrame && !sandboxFrame.src) {
+            sandboxFrame.style.display = 'block';
+            sandboxFrame.src = './04-sandbox/index.html?direct=1';
+          }
+        }, 800);
+      }
+
+      // 阶段 3：点击雄安绿标后直接在当前地球原地穿云俯冲，穿云瞬间无痕切换至已预加载好的 3D 沙盘！
+      if (phase === 'diving') {
+        var dp = Math.min(1, (now - diveStartTime) / 1450);
+        var dEase = dp * dp * (3 - 2 * dp);
+        var dPow = Math.pow(dp, 2.1);
+        cam.position.lerpVectors(diveCamStart, diveCamEnd, dPow);
+        cam.lookAt(new THREE.Vector3().lerpVectors(diveLookStart, diveLookEnd, Math.min(1, dEase * 1.35)));
+        if (dp > 0.58 && cloudFlash) {
+          cloudFlash.style.opacity = String(Math.min(1, (dp - 0.58) / 0.32));
+        }
+        if (dp >= 1) {
+          phase = 'sandbox';
+          if (introHud) introHud.style.display = 'none';
+          if (sandboxFrame) {
+            if (!sandboxFrame.src) { sandboxFrame.style.display = 'block'; sandboxFrame.src = './04-sandbox/index.html?direct=1'; }
+            sandboxFrame.style.opacity = '1';
+            sandboxFrame.style.pointerEvents = 'auto';
+          }
+          // 彻底停止底层供应链地球 WebGL 渲染，把 100% GPU 算力交给雄安 3D 沙盘！
+          if (dsh && dsh.stage && dsh.stage.renderer) { dsh.stage.renderer.render = function(){}; }
+          var stEl = document.getElementById('stage');
+          if (stEl) stEl.style.display = 'none';
+          setTimeout(function(){
+            if (cloudFlash) cloudFlash.style.opacity = '0';
+            setTimeout(function(){ if (cloudFlash) cloudFlash.style.display = 'none'; }, 550);
+          }, 120);
+          return;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  if (btn) btn.addEventListener('click', goNext);
+  window.addEventListener('click', function(){ if (phase === 'ready') enterSandbox(); });
+  window.addEventListener('keydown', function(e){
+    if (phase === 'supply' && (e.key === 'n' || e.key === 'N')) goNext();
+    else if (phase === 'ready' && (e.code === 'Space' || e.key === 'Enter')) { e.preventDefault(); enterSandbox(); }
+  });
+})();
+</script>
 </body>
 </html>

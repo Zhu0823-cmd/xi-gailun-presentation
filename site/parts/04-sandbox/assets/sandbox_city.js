@@ -4513,12 +4513,12 @@ window.initCitySandbox = function (ctx) {
   starPoints.visible = false;
   scene.add(starPoints);
 
-  // 炸裂瞬间柔光闪屏层 + 极简「重返沙盘」按钮
+  // 柔和奶油白屏收尾层 + 极淡浅色「重返沙盘」按钮
   const oldFlash = document.getElementById('end-burst-flash');
   if (oldFlash) oldFlash.remove();
   const endFlashEl = document.createElement('div');
   endFlashEl.id = 'end-burst-flash';
-  endFlashEl.style.cssText = 'position:fixed;inset:0;z-index:35;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(255,255,255,0.95) 0%, rgba(56,232,255,0.48) 32%, rgba(6,14,26,0) 72%);opacity:0;';
+  endFlashEl.style.cssText = 'position:fixed;inset:0;z-index:35;pointer-events:none;background:radial-gradient(circle at 50% 45%, #FFFDF8 0%, #F7F2E8 55%, #F3EEE4 100%);opacity:0;';
   document.body.appendChild(endFlashEl);
 
   const oldRestore = document.getElementById('btn-restore-sandbox');
@@ -4527,27 +4527,24 @@ window.initCitySandbox = function (ctx) {
   restoreBtn.id = 'btn-restore-sandbox';
   restoreBtn.type = 'button';
   restoreBtn.textContent = '重返沙盘';
-  restoreBtn.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:36;padding:8px 20px;border-radius:999px;border:1px solid rgba(56,189,248,0.42);background:rgba(8,18,32,0.62);backdrop-filter:blur(10px);color:#bae6fd;font-size:12px;letter-spacing:0.1em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 0.8s ease,background 0.2s,color 0.2s;';
-  restoreBtn.onmouseenter = () => { restoreBtn.style.background = 'rgba(56,189,248,0.28)'; restoreBtn.style.color = '#fff'; };
-  restoreBtn.onmouseleave = () => { restoreBtn.style.background = 'rgba(8,18,32,0.62)'; restoreBtn.style.color = '#bae6fd'; };
+  restoreBtn.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:36;padding:7px 18px;border-radius:999px;border:1px solid rgba(140,128,110,0.28);background:rgba(255,253,248,0.72);backdrop-filter:blur(8px);color:rgba(110,98,82,0.72);font-size:12px;letter-spacing:0.1em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 0.8s ease,background 0.2s,color 0.2s,border-color 0.2s;';
+  restoreBtn.onmouseenter = () => { restoreBtn.style.background = 'rgba(243,238,228,0.95)'; restoreBtn.style.color = '#3b3328'; restoreBtn.style.borderColor = 'rgba(110,98,82,0.5)'; };
+  restoreBtn.onmouseleave = () => { restoreBtn.style.background = 'rgba(255,253,248,0.72)'; restoreBtn.style.color = 'rgba(110,98,82,0.72)'; restoreBtn.style.borderColor = 'rgba(140,128,110,0.28)'; };
   document.body.appendChild(restoreBtn);
 
-  let endPhase = 'idle'; // 'idle' | 'shrinking' | 'burst'
+  let endPhase = 'idle'; // 'idle' | 'fading_cream' | 'cream_done'
   let endTimer = 0;
   let flashOpacity = 0;
 
   function triggerEnding() {
     if (endPhase !== 'idle') return;
     clearSelection(false);
-    isDayTarget = false;
-    const dnBtn = document.getElementById('btn-day-night');
-    if (dnBtn) dnBtn.textContent = '切换白天';
     document.body.classList.add('ending-active');
     nodeListPanel.style.display = 'none';
     detailPanel.style.display = 'none';
-    camTarget.tx = 0; camTarget.ty = 12; camTarget.tz = 0;
-    camTarget.radius = 230; camTarget.phi = Math.PI * 0.34;
-    endPhase = 'shrinking';
+    camTarget.tx = 0; camTarget.ty = 14; camTarget.tz = 0;
+    camTarget.radius = 235; camTarget.phi = Math.PI * 0.30;
+    endPhase = 'fading_cream';
     endTimer = 0;
   }
 
@@ -4610,81 +4607,25 @@ window.initCitySandbox = function (ctx) {
       simTime += dt;
       const isCoord = mode === 'coord';
 
-      // 结尾星光过渡状态机（由慢到快顺时针旋转缩小 -> 化为光点屏息蓄力 1.6 秒 -> 轰然炸裂化作漫天星光）
-      if (endPhase === 'shrinking') {
+      // 结尾奶油白屏平滑过渡状态机（沙盘镜头缓缓拉升 + 柔和融化为纯净奶油白屏）
+      if (endPhase === 'fading_cream') {
         endTimer += dt;
-        const dur = 4.2;
+        const dur = 2.2;
         const u = Math.min(1, endTimer / dur);
-        // 由极慢到极快的顺时针旋转加速曲线（俯视 XZ 平面：rotation.y 递减为顺时针）
-        cityRoot.rotation.y -= dt * (0.25 + Math.pow(u, 2.6) * 16.5);
-        // 优雅拉长的平滑缩小曲线，聚拢至画面中心光点
-        const s = Math.max(0.002, Math.pow(1 - u, 1.85));
-        cityRoot.scale.set(s, s, s);
-        cityRoot.position.y = u * END_CENTER.y;
-
-        if (u > 0.35) {
-          singularityGroup.visible = true;
-          const k = (u - 0.35) / 0.65;
-          const coreSc = 0.2 + k * 0.95;
-          singCore.scale.setScalar(coreSc);
-          const auraSc = 6 + k * 24;
-          singAura.scale.set(auraSc, auraSc, 1);
-          singAura.material.opacity = Math.min(0.95, k * 1.15);
-        }
+        // 平滑缓入缓出曲线，让沙盘温柔融进奶油白屏
+        const ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        flashOpacity = ease;
+        endFlashEl.style.opacity = flashOpacity.toFixed(4);
+        camTarget.theta += dt * 0.08;
         if (u >= 1) {
-          endPhase = 'holding';
+          endPhase = 'cream_done';
           endTimer = 0;
-          cityRoot.visible = false;
+          endFlashEl.style.opacity = '1';
         }
-      } else if (endPhase === 'holding') {
-        // 缩成一个小光点后，静静悬停蓄力 1.6 秒（前段舒缓呼吸，后段微颤聚能，随后炸开）
+      } else if (endPhase === 'cream_done') {
         endTimer += dt;
-        const holdDur = 1.6;
-        const h = Math.min(1, endTimer / holdDur);
-        const breathe = h < 0.6
-          ? (1.05 + Math.sin(endTimer * 5.5) * 0.14)
-          : (1.15 - (h - 0.6) * 0.45 + Math.sin(endTimer * 36) * 0.12);
-        singCore.scale.setScalar(Math.max(0.65, breathe));
-        const auraHold = h < 0.6
-          ? (28 + Math.sin(endTimer * 5.5) * 5)
-          : (30 + (h - 0.6) * 26);
-        singAura.scale.set(auraHold, auraHold, 1);
-        singAura.material.opacity = 0.95;
-        if (endTimer >= holdDur) triggerSupernovaBurst();
-      } else if (endPhase === 'burst') {
-        endTimer += dt;
-        // 冲击波光环急速扩散消隐
-        if (burstRing.visible) {
-          const rs = 2 + endTimer * 260;
-          burstRing.scale.set(rs, rs, 1);
-          burstRing.lookAt(camera.position);
-          burstRingMat.opacity = Math.max(0, 0.95 - endTimer * 1.35);
-          if (burstRingMat.opacity <= 0.01) burstRing.visible = false;
-        }
-        // 中心闪光回落
-        if (flashOpacity > 0.005) {
-          flashOpacity *= Math.exp(-3.6 * dt);
-          endFlashEl.style.opacity = flashOpacity.toFixed(3);
-        } else {
-          endFlashEl.style.opacity = '0';
-        }
-        // 2,400 颗星光炸裂扩散 -> 阻尼减速 -> 缓缓旋转闪烁的漫天星海
-        const pArr = starGeo.attributes.position.array;
-        const drag = Math.exp(-1.55 * dt);
-        for (let i = 0; i < STAR_N; i++) {
-          const idx = i * 3;
-          pArr[idx] += starVel[idx] * dt;
-          pArr[idx + 1] += starVel[idx + 1] * dt;
-          pArr[idx + 2] += starVel[idx + 2] * dt;
-          starVel[idx] *= drag;
-          starVel[idx + 1] *= drag;
-          starVel[idx + 2] *= drag;
-        }
-        starGeo.attributes.position.needsUpdate = true;
-        starPoints.rotation.y -= dt * 0.04;
-        starMat.size = 4.2 + Math.sin(simTime * 3.2) * 0.45;
-        if (endTimer > 1.6) {
-          restoreBtn.style.opacity = '0.68';
+        if (endTimer > 0.6) {
+          restoreBtn.style.opacity = '0.55';
           restoreBtn.style.pointerEvents = 'auto';
         }
       }

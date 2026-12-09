@@ -275,7 +275,8 @@
     const moving=travelTarget!==null;
     const index=navigationIndex();
     const exiting=stage===6&&value>=.77&&!moving&&!seeking;
-    scenes.set({index:stage,value,reduced,release,seeking,playing:effectRunning,details:detailsOn});
+    const effectiveRelease=release||(stage===6&&value>=.77);
+    scenes.set({index:stage,value,reduced,release:effectiveRelease,seeking,playing:effectRunning,details:detailsOn});
     action.style.setProperty('--amount',`${effectRunning||(!done&&value>0)?Math.round(value*100):0}%`);
     projection.dataset.finale=String(exiting&&done);
     projection.dataset.playback=moving?'travel':seeking?'seek':effectRunning?'play':done?'complete':stage>0?'pause':'ready';
@@ -776,6 +777,354 @@
       event.preventDefault();
       run();
     }
+  });
+
+  /* ---------- 数字故障（Digital Glitch）转场：z-index:0 实景像素级数字故障层 + z-index:1 透明通道 3D 车体抠像 ---------- */
+  const glitchCanvas = document.createElement('canvas');
+  glitchCanvas.id = 'space-glitch';
+  glitchCanvas.className = 'space-glitch';
+  glitchCanvas.setAttribute('aria-hidden', 'true');
+  if (projection) projection.insertBefore(glitchCanvas, projection.firstChild);
+  const glitchCtx = glitchCanvas.getContext('2d');
+
+  // 离屏实景快照（捕获触发瞬间不含车体的纯背景或完整实景，用来做真像素撕裂与 RGB 色道分离）
+  const bgSnap = document.createElement('canvas');
+  const bgSnapCtx = bgSnap.getContext('2d');
+  const cyanLayer = document.createElement('canvas');
+  const cyanCtx = cyanLayer.getContext('2d');
+  const redLayer = document.createElement('canvas');
+  const redCtx = redLayer.getContext('2d');
+
+  const collapse = {
+    active: false,
+    start: 0,
+    items: null,
+    sky: null,
+    sceneRef: null,
+    fog0: null,
+    bg0: undefined,
+    uiBackup: null,
+    uiTimer: 0,
+    lastTick: -1,
+    captured: false,
+  };
+
+  function hash01(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+
+  function smoothstep(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function collectCollapseObjects(scene, carRoot, shadowPlane, dirLight) {
+    const items = [];
+    const sky = [];
+    let idx = 0;
+    const carX = carRoot ? carRoot.position.x : 0;
+    const carZ = carRoot ? carRoot.position.z : 0;
+
+    function pushItem(obj) {
+      const dx = (obj.position?.x || 0) - carX;
+      const dz = (obj.position?.z || 0) - carZ;
+      items.push({
+        obj,
+        vis: obj.visible,
+        seed: hash01(++idx),
+        dist: Math.hypot(dx, dz),
+      });
+    }
+
+    for (const child of scene.children) {
+      if (!child || child === carRoot || child === shadowPlane) continue;
+      if (child.isLight || child === dirLight?.target) continue;
+      if (child.isMesh && child.material && child.material.isShaderMaterial) {
+        sky.push({ obj: child, vis: child.visible });
+        continue;
+      }
+      if (child.children && child.children.length > 1) {
+        for (const sub of child.children) {
+          if (!sub || sub === carRoot || sub.isLight) continue;
+          if (sub.isMesh && sub.material && sub.material.isShaderMaterial) {
+            sky.push({ obj: sub, vis: sub.visible });
+          } else {
+            pushItem(sub);
+          }
+        }
+      } else {
+        pushItem(child);
+      }
+    }
+    return { items, sky };
+  }
+
+  const GLITCH_CHARS = '01█▓▒░╳/\\#_-';
+  function corruptText(str, ratio, seed) {
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === ' ' || ch === '\n') { out += ch; continue; }
+      const r = hash01(seed * 97 + i * 13);
+      if (r < ratio * 0.4) out += ' ';
+      else if (r < ratio) out += GLITCH_CHARS[Math.floor(hash01(seed * 53 + i * 29) * GLITCH_CHARS.length)];
+      else out += ch;
+    }
+    return out;
+  }
+
+  function startUiCorruption() {
+    const ids = ['scene-title', 'conclusion', 'handoff', 'action-label', 'station-code', 'station-time'];
+    collapse.uiBackup = ids.map(elId => {
+      const el = id(elId);
+      return el ? { el, html: el.innerHTML, text: el.textContent } : null;
+    }).filter(Boolean);
+
+    let step = 0;
+    clearInterval(collapse.uiTimer);
+    collapse.uiTimer = setInterval(() => {
+      step++;
+      const ratio = Math.min(0.82, 0.18 + step * 0.12);
+      for (const item of collapse.uiBackup) {
+        item.el.textContent = corruptText(item.text, ratio, step);
+      }
+      if (step >= 7) clearInterval(collapse.uiTimer);
+    }, 65);
+  }
+
+  function restoreUiCorruption() {
+    clearInterval(collapse.uiTimer);
+    collapse.uiTimer = 0;
+    if (collapse.uiBackup) {
+      for (const item of collapse.uiBackup) {
+        item.el.innerHTML = item.html;
+      }
+      collapse.uiBackup = null;
+    }
+  }
+
+  // 预生成青色/品红两张单色通道图层，用于真实的 RGB 色道分离数字故障
+  function prepareRgbChannels(W, H) {
+    cyanLayer.width = W; cyanLayer.height = H;
+    redLayer.width = W; redLayer.height = H;
+
+    cyanCtx.clearRect(0, 0, W, H);
+    cyanCtx.drawImage(bgSnap, 0, 0, W, H);
+    cyanCtx.globalCompositeOperation = 'multiply';
+    cyanCtx.fillStyle = '#00e5ff';
+    cyanCtx.fillRect(0, 0, W, H);
+    cyanCtx.globalCompositeOperation = 'source-over';
+
+    redCtx.clearRect(0, 0, W, H);
+    redCtx.drawImage(bgSnap, 0, 0, W, H);
+    redCtx.globalCompositeOperation = 'multiply';
+    redCtx.fillStyle = '#ff2a5f';
+    redCtx.fillRect(0, 0, W, H);
+    redCtx.globalCompositeOperation = 'source-over';
+  }
+
+  // 在 z-index:0 的 #space-glitch 上渲染真实的“数字故障 + 空间塌陷 + 图二青色透视网格显影”
+  function renderDigitalGlitch(t) {
+    const W = glitchCanvas.width;
+    const H = glitchCanvas.height;
+    if (!W || !H || !collapse.captured) return;
+
+    const tick = Math.floor(t * 20); // 20fps 数字信号故障抖动节奏
+    const intensity = smoothstep(0.0, 0.32, t);
+    const collapseP = smoothstep(0.68, 1.40, t);
+    const blackoutP = smoothstep(1.36, 1.48, t);
+
+    glitchCtx.save();
+    glitchCtx.fillStyle = '#070a0f';
+    glitchCtx.fillRect(0, 0, W, H);
+
+    // 1. 信号闪断帧（短促 1 帧暗黑掉帧感）
+    const signalDrop = hash01(tick * 131 + 7) < (0.14 + collapseP * 0.25);
+
+    if (!signalDrop && blackoutP < 0.96) {
+      const cx = W * 0.55;
+      const cy = H * 0.56;
+      const sx = 1 - collapseP * 0.26;
+      const sy = 1 - collapseP * 0.62;
+
+      glitchCtx.save();
+      glitchCtx.translate(cx, cy);
+      glitchCtx.scale(sx, sy);
+      glitchCtx.translate(-cx, -cy);
+
+      // 2. 真实 RGB 色道分离（红/青错位重影叠合在真实外景大楼、道路、充电棚上）
+      const rgbShift = (4 + intensity * 14 + collapseP * 22) * (hash01(tick * 53) > 0.35 ? 1 : 0.35);
+      const jitterY = (hash01(tick * 89) - 0.5) * 6 * intensity;
+
+      glitchCtx.globalAlpha = Math.max(0.08, (1 - collapseP * 0.85));
+      glitchCtx.drawImage(bgSnap, 0, jitterY, W, H);
+
+      glitchCtx.globalCompositeOperation = 'screen';
+      glitchCtx.globalAlpha = (0.42 + intensity * 0.32) * (1 - collapseP * 0.7);
+      glitchCtx.drawImage(cyanLayer, -rgbShift, jitterY, W, H);
+      glitchCtx.globalAlpha = (0.34 + intensity * 0.28) * (1 - collapseP * 0.7);
+      glitchCtx.drawImage(redLayer, rgbShift, -jitterY * 0.6, W, H);
+      glitchCtx.globalCompositeOperation = 'source-over';
+
+      // 3. 精细横向像素切条撕裂（从真实场景切出细条左右剧烈错位，非大块纯色块）
+      const sliceCount = Math.floor(16 + intensity * 24);
+      for (let i = 0; i < sliceCount; i++) {
+        const r1 = hash01(tick * 73 + i * 17);
+        const r2 = hash01(tick * 41 + i * 29);
+        const r3 = hash01(tick * 97 + i * 11);
+        const syPos = Math.floor(r1 * H);
+        const sh = Math.max(2, Math.floor((0.004 + r2 * 0.028) * H));
+        const dx = (r3 - 0.5) * W * (0.04 + intensity * 0.16 + collapseP * 0.14);
+        glitchCtx.globalAlpha = 0.85 * (1 - collapseP * 0.65);
+        glitchCtx.drawImage(bgSnap, 0, syPos, W, sh, dx, syPos, W, sh);
+        // 偶发带青/红边缘的细撕裂线
+        if (r2 > 0.72) {
+          glitchCtx.globalCompositeOperation = 'screen';
+          glitchCtx.globalAlpha = 0.45 * (1 - collapseP * 0.6);
+          glitchCtx.drawImage(r3 > 0.5 ? cyanLayer : redLayer, 0, syPos, W, sh, dx * 1.45, syPos, W, sh);
+          glitchCtx.globalCompositeOperation = 'source-over';
+        }
+      }
+
+      // 4. 精细数字压缩微块错位（小尺寸、高密度像素错位与微噪点，真实数字故障质感）
+      const microCount = Math.floor(26 + intensity * 38);
+      for (let i = 0; i < microCount; i++) {
+        const bx = hash01(tick * 59 + i * 23) * W;
+        const by = hash01(tick * 83 + i * 31) * H;
+        const bw = (0.008 + hash01(tick * 37 + i * 19) * 0.055) * W;
+        const bh = (0.004 + hash01(tick * 67 + i * 43) * 0.018) * H;
+        const kind = hash01(tick * 101 + i * 7);
+        if (kind < 0.68) {
+          const sxPos = Math.max(0, Math.min(W - bw, bx + (hash01(tick * 13 + i * 53) - 0.5) * W * 0.14));
+          const syPos = Math.max(0, Math.min(H - bh, by + (hash01(tick * 29 + i * 61) - 0.5) * H * 0.08));
+          glitchCtx.globalAlpha = 0.9 * (1 - collapseP * 0.6);
+          glitchCtx.drawImage(bgSnap, sxPos, syPos, bw, bh, bx, by, bw, bh);
+        } else {
+          glitchCtx.fillStyle = kind < 0.84 ? 'rgba(7, 10, 15, 0.85)' : (kind < 0.93 ? 'rgba(95, 211, 230, 0.55)' : 'rgba(255, 59, 107, 0.45)');
+          glitchCtx.globalAlpha = (1 - collapseP * 0.5);
+          glitchCtx.fillRect(bx, by, bw, bh);
+        }
+      }
+      glitchCtx.restore();
+    }
+
+    // 5. 细密数字扫描线与水平信号毛刺线（全程贯穿，强化数字信号故障质感）
+    glitchCtx.globalAlpha = 1;
+    glitchCtx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+    for (let y = (tick % 2) * 2; y < H; y += 4) {
+      glitchCtx.fillRect(0, y, W, 1);
+    }
+    const lineCount = 8;
+    for (let i = 0; i < lineCount; i++) {
+      const ly = hash01(tick * 149 + i * 37) * H;
+      const lx = hash01(tick * 61 + i * 19) * W * 0.4;
+      const lw = (0.25 + hash01(tick * 43 + i * 29) * 0.75) * W;
+      glitchCtx.fillStyle = i % 2 === 0 ? 'rgba(95, 211, 230, 0.52)' : 'rgba(255, 59, 107, 0.36)';
+      glitchCtx.fillRect(lx, ly, lw, 1.5);
+    }
+
+    // 6. 空间塌陷后期：深空暗蓝收拢 + 微弱透视青色网格显影（自然衔接到图二 P4 空间）
+    if (collapseP > 0.05) {
+      const gridAlpha = smoothstep(0.30, 0.95, collapseP) * (1 - blackoutP * 0.75) * 0.34;
+      if (gridAlpha > 0.01) {
+        glitchCtx.strokeStyle = `rgba(95, 211, 230, ${gridAlpha.toFixed(2)})`;
+        glitchCtx.lineWidth = 1;
+        const horizon = H * 0.42;
+        for (let i = -6; i <= 6; i++) {
+          glitchCtx.beginPath();
+          glitchCtx.moveTo(W * 0.5 + i * W * 0.055, horizon);
+          glitchCtx.lineTo(W * 0.5 + i * W * 0.24, H);
+          glitchCtx.stroke();
+        }
+        for (let r = 1; r <= 7; r++) {
+          const y = horizon + Math.pow(r / 7, 1.7) * (H - horizon);
+          glitchCtx.beginPath();
+          glitchCtx.moveTo(0, y);
+          glitchCtx.lineTo(W, y);
+          glitchCtx.stroke();
+        }
+      }
+
+      const grad = glitchCtx.createRadialGradient(W * 0.55, H * 0.56, W * 0.08, W * 0.55, H * 0.56, W * 0.65);
+      grad.addColorStop(0, `rgba(7, 10, 15, ${(collapseP * 0.25).toFixed(2)})`);
+      grad.addColorStop(0.7, `rgba(7, 10, 15, ${(collapseP * 0.85).toFixed(2)})`);
+      grad.addColorStop(1, 'rgba(7, 10, 15, 0.98)');
+      glitchCtx.fillStyle = grad;
+      glitchCtx.fillRect(0, 0, W, H);
+    }
+
+    if (blackoutP > 0.01) {
+      glitchCtx.fillStyle = `rgba(7, 10, 15, ${blackoutP.toFixed(2)})`;
+      glitchCtx.fillRect(0, 0, W, H);
+    }
+
+    glitchCtx.restore();
+  }
+
+  function resetCollapse() {
+    collapse.active = false;
+    collapse.lastTick = -1;
+    collapse.captured = false;
+    document.body.classList.remove('is-collapsing');
+    glitchCanvas.style.display = 'none';
+    glitchCtx.clearRect(0, 0, glitchCanvas.width, glitchCanvas.height);
+    if (canvas) canvas.style.opacity = '';
+    restoreUiCorruption();
+    if (collapse.sceneRef && collapse.bg0 !== undefined) {
+      collapse.sceneRef.background = collapse.bg0;
+      collapse.bg0 = undefined;
+    }
+    updateEffect();
+  }
+
+  function startCollapse() {
+    if (collapse.active) return;
+    collapse.active = true;
+    collapse.start = performance.now();
+    collapse.lastTick = -1;
+    collapse.captured = false;
+    glitchCanvas.style.display = 'block';
+    document.body.classList.add('is-collapsing');
+    startUiCorruption();
+    const effectiveRelease = release || (stage === 6 && value >= 0.77);
+    scenes.set({ index: stage, value, reduced, release: effectiveRelease, seeking, playing: effectRunning, details: false });
+  }
+
+  // 整幅画面统一数字故障：不再单独抠车，整帧（含车体与环境）一起 RGB 色散、横向撕裂、空间塌陷切入 P4
+  scenes._beforeRender = (scene) => {
+    if (!collapse.active) return;
+    if (!collapse.sceneRef) {
+      collapse.sceneRef = scene;
+      collapse.bg0 = scene.background;
+    }
+  };
+
+  scenes._afterRender = (scene, camera, carRoot, renderer, webglCanvas) => {
+    if (!collapse.active || !webglCanvas) return;
+    const t = (performance.now() - collapse.start) / 1000;
+
+    if (!collapse.captured) {
+      const W = Math.min(1280, webglCanvas.width || 1280);
+      const H = Math.max(1, Math.round(W * (webglCanvas.height / Math.max(1, webglCanvas.width))));
+      glitchCanvas.width = W;
+      glitchCanvas.height = H;
+      bgSnap.width = W;
+      bgSnap.height = H;
+      bgSnapCtx.clearRect(0, 0, W, H);
+      bgSnapCtx.drawImage(webglCanvas, 0, 0, W, H);
+      prepareRgbChannels(W, H);
+      collapse.captured = true;
+      if (canvas) canvas.style.opacity = '0';
+    }
+
+    renderDigitalGlitch(t);
+  };
+
+  window.addEventListener('message', event => {
+    if (!event.data) return;
+    if (event.data.type === 'pipeline:collapse') startCollapse();
+    if (event.data.type === 'pipeline:resetCollapse') resetCollapse();
   });
 
   updateStation();
