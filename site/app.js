@@ -501,7 +501,8 @@
       (a === 'p9' && b === 'p10') || (a === 'p10' && b === 'p9') ||
       (a === 'p10' && b === 'p11') || (a === 'p11' && b === 'p10') ||
       (a === 'p11' && b === 'p12') || (a === 'p12' && b === 'p11') ||
-      (a === 'p12' && b === 'p13') || (a === 'p13' && b === 'p12');
+      (a === 'p12' && b === 'p13') || (a === 'p13' && b === 'p12') ||
+      (a === 'p13' && b === 'p14') || (a === 'p14' && b === 'p13');
   }
 
   function morphCan(prev, next) {
@@ -630,6 +631,7 @@
     else if (key === 'p9>p10' || key === 'p10>p9') runMorph910(prev, next, toIdx);
     else if (key === 'p11>p12' || key === 'p12>p11') runMorph1112(prev, next, toIdx);
     else if (key === 'p12>p13' || key === 'p13>p12') runMorph1213(prev, next, toIdx);
+    else if (key === 'p13>p14' || key === 'p14>p13') runMorph1314(prev, next, toIdx);
     else runMorph1011(prev, next, toIdx);
   }
 
@@ -1028,6 +1030,104 @@
       /* 反向：P13 的两张清单卡淡出 */
       $$('.ig-cols > .ig-card', ghost).forEach(function (el, i) {
         el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, delay: i * 40, fill: 'both', easing: 'linear' });
+      });
+    }
+
+    morphDone(ctx);
+  }
+
+  /* ---------- P13 京雄 ↔ P14 国家部署（4→3 数据卡，照片退场、文件卡展开） ---------- */
+  function runMorph1314(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx);
+    var S = ctx.S, D = ctx.D, EASE = ctx.EASE, ghost = ctx.ghost;
+    var forward = prev.id === 'p13';
+
+    var fromStats = $$('.ig-stat', prev).slice(0, 3);
+    var toStats = $$('.ig-stat', next).slice(0, 3);
+    var moves = [];
+    for (var i = 0; i < 3; i++) {
+      var f = fromStats[i], t = toStats[i];
+      if (!f || !t) continue;
+      var fr = f.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      moves.push({
+        el: t,
+        dx: (fr.left - tr.left) / S,
+        dy: (fr.top - tr.top) / S,
+        sx: fr.width / tr.width,
+        sy: fr.height / tr.height
+      });
+    }
+
+    fromStats.forEach(function (el) { el.style.opacity = '0'; });
+    $$('.kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+
+    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+      var n = next.querySelector(sel);
+      if (n) {
+        n.style.opacity = '0';
+        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+      }
+    });
+
+    moves.forEach(function (m) {
+      m.el.style.transformOrigin = '0 0';
+      m.el.style.willChange = 'transform';
+      m.el.animate([
+        { transform: 'translate(' + m.dx + 'px,' + m.dy + 'px) scale(' + m.sx + ',' + m.sy + ')', opacity: 1 },
+        { transform: 'translate(0px,0px) scale(1,1)', opacity: 1 }
+      ], { duration: 0.8 * D, fill: 'both', easing: EASE });
+    });
+
+    if (forward) {
+      /* 出页：第 4 张数据卡、照片、两张清单卡依次退出 */
+      var g4 = $$('.ig-stat', ghost)[3];
+      if (g4) g4.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.25 * D, fill: 'both', easing: 'linear' });
+
+      var gPhoto = ghost.querySelector('figure.ig-photo');
+      if (gPhoto) gPhoto.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.35 * D, fill: 'both', easing: 'linear' });
+
+      $$('.ig-cols > .ig-card', ghost).forEach(function (el) {
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, fill: 'both', easing: 'linear' });
+      });
+
+      /* 入页：四张文件卡 0.32D 起、50ms 错峰 */
+      $$('.ig-policy .pcard', next).forEach(function (el, idx) {
+        el.animate([
+          { opacity: 0, transform: 'translateY(18px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 0.4 * D, delay: 0.32 * D + idx * 50, fill: 'both', easing: EASE });
+      });
+    } else {
+      /* 反向：文件卡退出；第 4 张数据卡、照片、两张清单卡入场 */
+      $$('.ig-policy .pcard', ghost).forEach(function (el, idx) {
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, delay: idx * 40, fill: 'both', easing: 'linear' });
+      });
+
+      var n4 = $$('.ig-stat', next)[3];
+      if (n4) n4.animate([
+        { opacity: 0, transform: 'translateY(16px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 0.4 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+
+      var nPhoto = next.querySelector('figure.ig-photo');
+      if (nPhoto) {
+        nPhoto.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.35 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+        var cap = nPhoto.querySelector('figcaption');
+        if (cap) {
+          cap.style.opacity = '0';
+          setTimeout(function () {
+            cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.2 * D, fill: 'both', easing: 'ease-out' });
+          }, 0.65 * D);
+        }
+      }
+
+      $$('.ig-cols > .ig-card', next).forEach(function (el, idx) {
+        el.animate([
+          { opacity: 0, transform: 'translateY(18px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 0.4 * D, delay: 0.3 * D + idx * 50, fill: 'both', easing: EASE });
       });
     }
 
