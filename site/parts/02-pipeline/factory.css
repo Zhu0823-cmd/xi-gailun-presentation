@@ -249,3 +249,56 @@ html[data-reduced-motion] :is(.story,.conclusion,.keywords,.vignette,.station-tr
 @media (prefers-reduced-motion: reduce) {
   :is(.story,.conclusion,.keywords,.vignette,.station-track-fill) { transition: none; }
 }
+
+/* ---------- 数字故障（Digital Glitch）转场：除车体外全空间实景撕裂 / RGB色散 / 数字噪点 / 塌陷 ---------- */
+.space-glitch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: none;
+  background: #070a0f;
+}
+body.is-collapsing .space-glitch {
+  display: block;
+}
+body.is-collapsing .picture {
+  z-index: 1;
+}
+body.is-collapsing .story,
+body.is-collapsing .interaction,
+body.is-collapsing .process,
+body.is-collapsing .process-caption {
+  z-index: 2;
+}
+
+@keyframes digitalUiGlitch {
+  0%   { opacity: 1; transform: translate(0, 0); filter: none; }
+  14%  { opacity: .88; transform: translate(-5px, 0); filter: drop-shadow(3px 0 0 rgba(95,211,230,.85)) drop-shadow(-3px 0 0 rgba(255,59,107,.75)); }
+  26%  { opacity: .22; transform: translate(7px, -1px) skewX(4deg); }
+  40%  { opacity: .90; transform: translate(-6px, 1px) skewX(-3deg); filter: drop-shadow(-4px 0 0 rgba(95,211,230,.9)) drop-shadow(3px 0 0 rgba(255,59,107,.75)); }
+  56%  { opacity: .10; transform: translate(9px, 0); }
+  72%  { opacity: .55; transform: translate(-4px, 0) skewX(3deg); }
+  100% { opacity: 0; transform: translate(0, 0); }
+}
+
+body.is-collapsing .story,
+body.is-collapsing .interaction,
+body.is-collapsing .process,
+body.is-collapsing .process-caption,
+body.is-collapsing .vehicle-relation,
+body.is-collapsing .part-inspection,
+body.is-collapsing .topbar,
+body.is-collapsing .deck {
+  pointer-events: none;
+  animation: digitalUiGlitch .65s steps(1, end) forwards;
+}
+body.is-collapsing .deck {
+  animation-delay: .05s;
+}
+body.is-collapsing .vignette {
+  opacity: 0;
+  transition: opacity .20s ease;
+}

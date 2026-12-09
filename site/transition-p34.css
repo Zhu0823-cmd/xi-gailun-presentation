@@ -1,0 +1,247 @@
+/* ============================================================
+   P3「制造流水线」→ P4「汽车四层拆解」转场动画
+   除车体外全空间电子频闪 / 花屏波动 + 3D 空间塌陷 → 无缝落入 P4 深空
+   ============================================================ */
+
+/* P3 与 P4 交接瞬间的平滑叠化 */
+.slide.is-p34-crossfade{
+  transition:opacity .48s cubic-bezier(.22,.61,.36,1), transform 0s, visibility .48s !important;
+  transform:none !important;
+}
+
+/* 转场全屏叠层（覆盖整个视口，中心镂空保护蓝色 SU7 整车清晰度） */
+.p34-tx{
+  position:fixed;
+  inset:0;
+  z-index:30;
+  pointer-events:none;
+  opacity:0;
+  visibility:hidden;
+  overflow:hidden;
+  --tx-cy:#5fd3e6;
+  --tx-ease:cubic-bezier(.22,.61,.36,1);
+}
+.p34-tx.is-active{
+  visibility:visible;
+  opacity:1;
+}
+
+/* 1. 外层叠层不再叠加椭圆遮罩（像素级花屏与真 3D 抠像已由 P3 内画布完成） */
+.p34-glitch-ring{
+  display:none;
+}
+.p34-tx.is-phase-1 .p34-glitch-ring{
+  opacity:1;
+}
+.p34-tx.is-phase-2 .p34-glitch-ring{
+  opacity:.72;
+  transition:opacity .55s ease;
+}
+.p34-tx.is-phase-3 .p34-glitch-ring,
+.p34-tx.is-phase-4 .p34-glitch-ring{
+  opacity:0;
+  transition:opacity .35s ease;
+}
+
+/* 细密电子扫描线波纹 */
+.p34-scanlines{
+  position:absolute;
+  inset:-20px 0;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(95,211,230,.12) 0px,
+    rgba(95,211,230,.12) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode:screen;
+  animation:p34ScanDrift .24s steps(4, end) infinite;
+}
+@keyframes p34ScanDrift{
+  0%   { transform:translateY(0); opacity:.55; }
+  33%  { transform:translateY(3px); opacity:.92; }
+  66%  { transform:translateY(-2px); opacity:.38; }
+  100% { transform:translateY(1px); opacity:.78; }
+}
+
+/* 横向花屏撕裂条（高频电子频闪） */
+.p34-bars{
+  position:absolute;
+  inset:0;
+}
+.p34-bars span{
+  position:absolute;
+  left:0;
+  right:0;
+  opacity:0;
+  mix-blend-mode:screen;
+}
+.p34-bars .b1{
+  top:9%; height:14px;
+  background:linear-gradient(90deg, transparent 5%, rgba(95,211,230,.42) 28%, rgba(255,95,120,.32) 64%, transparent 92%);
+  animation:p34BarGlitch1 .32s steps(2, end) infinite;
+}
+.p34-bars .b2{
+  top:22%; height:5px;
+  background:linear-gradient(90deg, rgba(95,211,230,.55) 0%, transparent 45%, rgba(242,184,75,.38) 80%, transparent 100%);
+  animation:p34BarGlitch2 .26s steps(2, end) infinite;
+}
+.p34-bars .b3{
+  top:34%; height:22px;
+  background:linear-gradient(90deg, transparent 0%, rgba(95,211,230,.26) 20%, transparent 55%, rgba(95,211,230,.46) 86%, transparent 100%);
+  animation:p34BarGlitch3 .38s steps(3, end) infinite;
+}
+.p34-bars .b4{
+  top:68%; height:9px;
+  background:linear-gradient(90deg, transparent 10%, rgba(255,95,120,.28) 38%, rgba(95,211,230,.52) 72%, transparent 96%);
+  animation:p34BarGlitch2 .29s steps(2, end) infinite reverse;
+}
+.p34-bars .b5{
+  top:81%; height:18px;
+  background:linear-gradient(90deg, rgba(95,211,230,.36) 0%, transparent 32%, rgba(95,211,230,.44) 68%, transparent 100%);
+  animation:p34BarGlitch1 .34s steps(2, end) infinite reverse;
+}
+.p34-bars .b6{
+  top:49%; height:3px;
+  background:linear-gradient(90deg, rgba(215,251,255,.72) 0%, transparent 28%, transparent 72%, rgba(95,211,230,.68) 100%);
+  animation:p34BarGlitch3 .22s steps(2, end) infinite;
+}
+
+@keyframes p34BarGlitch1{
+  0%   { opacity:0; transform:translateX(-3vw); }
+  25%  { opacity:.88; transform:translateX(4vw) scaleY(1.2); }
+  50%  { opacity:.12; transform:translateX(-2vw); }
+  75%  { opacity:.74; transform:translateX(2.5vw) scaleY(.7); }
+  100% { opacity:0; transform:translateX(0); }
+}
+@keyframes p34BarGlitch2{
+  0%   { opacity:.15; transform:translateX(3vw); }
+  30%  { opacity:.95; transform:translateX(-5vw); }
+  60%  { opacity:0; transform:translateX(1vw); }
+  85%  { opacity:.68; transform:translateX(-2vw); }
+  100% { opacity:.1; transform:translateX(0); }
+}
+@keyframes p34BarGlitch3{
+  0%   { opacity:0; transform:translateX(0) skewX(0deg); }
+  20%  { opacity:.76; transform:translateX(-4vw) skewX(-8deg); }
+  55%  { opacity:.08; transform:translateX(5vw) skewX(6deg); }
+  80%  { opacity:.62; transform:translateX(-1.5vw) skewX(-4deg); }
+  100% { opacity:0; transform:translateX(0); }
+}
+
+/* 边缘青色电流频闪脉冲 */
+.p34-rgb-pulse{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse 75% 75% at 50% 50%,
+    transparent 45%,
+    rgba(95,211,230,.16) 82%,
+    rgba(255,95,120,.14) 100%);
+  animation:p34EdgeStrobe .28s steps(2, end) infinite;
+}
+@keyframes p34EdgeStrobe{
+  0%   { opacity:.15; }
+  35%  { opacity:.92; }
+  65%  { opacity:.22; }
+  100% { opacity:.75; }
+}
+
+/* 2. 空间塌陷期四周深空暗角收敛（融入 P4 的 #070a0f 底色） */
+.p34-vignette{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse 60% 58% at 50% 52%,
+    rgba(7,10,15,0) 0%,
+    rgba(7,10,15,.48) 56%,
+    rgba(7,10,15,.94) 100%);
+  opacity:0;
+  transition:opacity .7s var(--tx-ease);
+}
+.p34-tx.is-phase-2 .p34-vignette{
+  opacity:1;
+}
+.p34-tx.is-phase-3 .p34-vignette{
+  opacity:.85;
+}
+.p34-tx.is-phase-4 .p34-vignette{
+  opacity:0;
+  transition-duration:.45s;
+}
+
+/* 3. 塌缩终点的硬切黑场与两帧信号重新锁相（呼应 NGNL 第8集断流切入感） */
+.p34-flash{
+  position:absolute;
+  inset:0;
+  background:#070a0f;
+  opacity:0;
+  transition:opacity .08s linear;
+}
+.p34-tx.is-phase-3 .p34-flash{
+  opacity:1;
+}
+.p34-tx.is-phase-4 .p34-flash{
+  animation:p34Relock .32s steps(1, end) forwards;
+}
+@keyframes p34Relock{
+  0%   { opacity:1; }
+  22%  { opacity:.12; background:rgba(95,211,230,.16); }
+  38%  { opacity:.72; background:#070a0f; }
+  56%  { opacity:0; }
+  72%  { opacity:.28; background:rgba(95,211,230,.12); }
+  100% { opacity:0; }
+}
+
+.p34-skip{
+  position:absolute;
+  left:50%;
+  bottom:clamp(18px, 2.8vh, 34px);
+  transform:translateX(-50%);
+  font-family:var(--mono, Consolas, monospace);
+  font-size:12px;
+  letter-spacing:.14em;
+  color:rgba(168,186,204,.52);
+  opacity:0;
+  transition:opacity .3s ease;
+}
+.p34-tx.is-phase-1 .p34-skip,
+.p34-tx.is-phase-2 .p34-skip{
+  opacity:1;
+}
+
+/* ============================================================
+   反向切回（P4 → P3）：轻量快速暗场过渡（~0.6s）
+   ============================================================ */
+.p34-tx.is-reverse .p34-glitch-ring,
+.p34-tx.is-reverse .p34-flash,
+.p34-tx.is-reverse .p34-skip{
+  display:none;
+}
+.p34-tx.is-reverse .p34-vignette{
+  background:radial-gradient(ellipse 80% 80% at 50% 50%,
+    rgba(11,18,32,.92) 0%,
+    rgba(7,10,15,.98) 100%);
+  transition:opacity .26s var(--tx-ease);
+}
+.p34-tx.is-reverse.is-phase-1 .p34-vignette{
+  opacity:1;
+}
+
+/* ============================================================
+   减动效降级（prefers-reduced-motion: reduce）
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .p34-glitch-ring,
+  .p34-skip{
+    display:none !important;
+  }
+  .p34-flash{
+    background:#070a0f;
+    transition:opacity .22s ease !important;
+  }
+  .p34-tx.is-phase-1 .p34-flash{
+    opacity:1;
+  }
+  .p34-tx.is-phase-4 .p34-flash{
+    opacity:0;
+  }
+}

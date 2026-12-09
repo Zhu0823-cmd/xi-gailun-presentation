@@ -168,6 +168,24 @@
     try { frame.contentWindow.addEventListener('keydown', forward, true); } catch (e) {}
     doc.addEventListener('keydown', forward, true);
 
+    // 02 流水线结尾「进入汽车拆解」按钮：拦截默认跳页，触发主舞台翻页与转场
+    if (src.indexOf('02-pipeline') > -1 && !doc.__p34Bound) {
+      doc.__p34Bound = true;
+      var proj = doc.getElementById('projection');
+      if (proj) {
+        proj.addEventListener('smart-auto-line:chapter', function (ev) {
+          var dir = ev && ev.detail && ev.detail.direction;
+          if (dir === 'next') {
+            ev.preventDefault();
+            navDeck(1);
+          } else if (dir === 'previous') {
+            ev.preventDefault();
+            navDeck(-1);
+          }
+        });
+      }
+    }
+
     // 交互页自身的外框/圆角去掉，并把它真实底色交给整屏背景层，避免出现 16:9 矩形边界
     try {
       var st2 = doc.createElement('style');
@@ -200,7 +218,9 @@
   }
 
   window.addEventListener('message', function (e) {
-    if (e.data && e.data.deckNav) go(idx + e.data.deckNav);
+    if (!e.data) return;
+    if (e.data.deckNav) go(idx + e.data.deckNav);
+    if (e.data.type === 'teardown:ready') p4Ready = true;
   });
 
   /* ---------- 整屏背景层 ---------- */
@@ -246,15 +266,76 @@
     });
   }
 
-  /* ---------- 导航 ---------- */
-  var pauseTimer = 0;
-  function go(i) {
-    i = Math.max(0, Math.min(slides.length - 1, i));
-    if (i === idx) return;
-    if (locked) return;
-    locked = true;
-    setTimeout(function () { locked = false; }, 380);
+  /* ---------- P3 → P4 专属转场与预加载 ---------- */
+  var p3Idx = slides.findIndex(function (s) { return s.id === 'p3'; });
+  var p4Idx = slides.findIndex(function (s) { return s.id === 'p4'; });
+  var txEl = $('#p34Transition');
+  var p4Ready = false;
+  var p4PreloadTimer = 0;
 
+  function checkP4Ready() {
+    if (p4Ready || p4Idx < 0) return p4Ready;
+    var f = $('iframe', slides[p4Idx]);
+    try {
+      if (f && f.contentWindow && f.contentWindow.__ready) p4Ready = true;
+    } catch (e) {}
+    return p4Ready;
+  }
+
+  function preloadP4Soon() {
+    if (p4Idx < 0) return;
+    clearTimeout(p4PreloadTimer);
+    p4PreloadTimer = setTimeout(function () {
+      loadEmbed(slides[p4Idx]);
+    }, 650);
+  }
+
+  function notifyPipeline(type) {
+    if (p3Idx < 0) return;
+    var f = $('iframe', slides[p3Idx]);
+    if (!f || !f.contentWindow) return;
+    try {
+      f.contentWindow.postMessage({ type: type }, '*');
+    } catch (e) {}
+  }
+
+  function notifyTeardownEnter() {
+    if (p4Idx < 0) return;
+    var f = $('iframe', slides[p4Idx]);
+    if (!f || !f.contentWindow) return;
+    try {
+      f.contentWindow.postMessage({ type: 'teardown:enter' }, '*');
+    } catch (e) {}
+  }
+
+  var p34 = {
+    running: false,
+    timers: [],
+    target: -1,
+    switched: false
+  };
+
+  function clearP34Timers() {
+    while (p34.timers.length) clearTimeout(p34.timers.pop());
+  }
+
+  function p34Later(fn, ms) {
+    p34.timers.push(setTimeout(fn, ms));
+  }
+
+  function cleanupP34() {
+    clearP34Timers();
+    if (p3Idx > -1) slides[p3Idx].classList.remove('is-p34-crossfade');
+    if (p4Idx > -1) slides[p4Idx].classList.remove('is-p34-crossfade');
+    if (txEl) txEl.className = 'p34-tx';
+    notifyPipeline('pipeline:resetCollapse');
+    p34.running = false;
+    p34.switched = false;
+    p34.target = -1;
+    locked = false;
+  }
+
+  function commitSlideSwitch(i) {
     slides[idx].classList.remove('is-active');
     idx = i;
     var s = slides[idx];
@@ -269,16 +350,139 @@
     updateChrome();
     loadEmbed(s);
     runCounters(s);
+    if (s.id === 'p3') preloadP4Soon();
 
     try {
       history.replaceState(null, '', '#' + s.id);
     } catch (e) { /* file:// 下可能受限 */ }
   }
 
+  function skipP34() {
+    if (!p34.running) return;
+    clearP34Timers();
+    if (!p34.switched && p34.target > -1) {
+      p34.switched = true;
+      commitSlideSwitch(p34.target);
+      if (p34.target === p4Idx) notifyTeardownEnter();
+    }
+    if (txEl) {
+      txEl.classList.remove('is-phase-1', 'is-phase-2', 'is-phase-3');
+      txEl.classList.add('is-phase-4');
+    }
+    p34Later(cleanupP34, 240);
+  }
+
+  function runP34Transition(targetIdx, reverse) {
+    if (!txEl) { commitSlideSwitch(targetIdx); return; }
+    clearP34Timers();
+    p34.running = true;
+    p34.target = targetIdx;
+    p34.switched = false;
+    locked = true;
+
+    if (!reverse && p4Idx > -1) loadEmbed(slides[p4Idx]);
+    try { window.focus(); } catch (e) {}
+
+    txEl.className = 'p34-tx' + (reverse ? ' is-reverse' : '');
+    void txEl.offsetWidth;
+    txEl.classList.add('is-active', 'is-phase-1');
+
+    if (reverse) {
+      notifyPipeline('pipeline:resetCollapse');
+      p34Later(function () {
+        p34.switched = true;
+        commitSlideSwitch(targetIdx);
+        txEl.classList.remove('is-phase-1');
+        txEl.classList.add('is-phase-4');
+      }, 260);
+      p34Later(cleanupP34, 580);
+      return;
+    }
+
+    if (reduced) {
+      p34Later(function () {
+        p34.switched = true;
+        commitSlideSwitch(targetIdx);
+        txEl.classList.remove('is-phase-1');
+        txEl.classList.add('is-phase-4');
+      }, 240);
+      p34Later(cleanupP34, 500);
+      return;
+    }
+
+    // Phase 1 (0 - 650ms): 触发 P3 真实像素级花屏 + UI 乱码 + 3D 环境数字抹除
+    notifyPipeline('pipeline:collapse');
+
+    // Phase 2 (650 - 1480ms): 花屏吞噬与外围空间径向塌缩至黑场
+    p34Later(function () {
+      txEl.classList.remove('is-phase-1');
+      txEl.classList.add('is-phase-2');
+    }, 650);
+
+    // Phase 3 (1480ms): 塌缩终点 1~2 帧信号断流黑场，底层切入 P4 并以微闪重新锁相显影
+    p34Later(function () {
+      txEl.classList.remove('is-phase-2');
+      txEl.classList.add('is-phase-3');
+
+      var handoffStart = Date.now();
+      function tryHandoff() {
+        var elapsed = Date.now() - handoffStart;
+        if (checkP4Ready() || elapsed >= 800) {
+          p34.switched = true;
+          commitSlideSwitch(targetIdx);
+          notifyTeardownEnter();
+
+          // Phase 4: 短促两帧信号回弹锁定，亮出图二 P4 深空拆解台
+          p34Later(function () {
+            txEl.classList.remove('is-phase-3');
+            txEl.classList.add('is-phase-4');
+          }, 110);
+          p34Later(cleanupP34, 460);
+        } else {
+          p34Later(tryHandoff, 50);
+        }
+      }
+      p34Later(tryHandoff, 60);
+    }, 1480);
+  }
+
+  /* ---------- 导航 ---------- */
+  var pauseTimer = 0;
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (p34.running) {
+      if (i === p34.target || i === idx + 1) {
+        skipP34();
+        return;
+      }
+      cleanupP34();
+    }
+    if (i === idx) return;
+    if (locked) return;
+
+    if (idx === p3Idx && i === p4Idx) {
+      runP34Transition(i, false);
+      return;
+    }
+    if (idx === p4Idx && i === p3Idx) {
+      runP34Transition(i, true);
+      return;
+    }
+
+    locked = true;
+    setTimeout(function () { locked = false; }, 380);
+    commitSlideSwitch(i);
+  }
+
   /* ---------- 键盘 ---------- */
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key;
+    if (p34.running && (k === 'ArrowRight' || k === ' ' || k === 'Enter' || k === 'Escape')) {
+      skipP34();
+      e.preventDefault();
+      return;
+    }
     if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown') {
       go(idx + 1); e.preventDefault();
     } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
@@ -351,4 +555,5 @@
   updateChrome();
   loadEmbed(slides[idx]);
   runCounters(slides[idx]);
+  if (slides[idx].id === 'p3') preloadP4Soon();
 })();
