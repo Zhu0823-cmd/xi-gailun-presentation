@@ -502,7 +502,8 @@
       (a === 'p10' && b === 'p11') || (a === 'p11' && b === 'p10') ||
       (a === 'p11' && b === 'p12') || (a === 'p12' && b === 'p11') ||
       (a === 'p12' && b === 'p13') || (a === 'p13' && b === 'p12') ||
-      (a === 'p13' && b === 'p14') || (a === 'p14' && b === 'p13');
+      (a === 'p13' && b === 'p14') || (a === 'p14' && b === 'p13') ||
+      (a === 'p14' && b === 'p15') || (a === 'p15' && b === 'p14');
   }
 
   function morphCan(prev, next) {
@@ -536,11 +537,24 @@
   function morphCtx(prev, next, toIdx, opts) {
     var D = 800;
     var EASE = 'cubic-bezier(.22,.61,.36,1)';
-    var ctx = { D: D, EASE: EASE, S: stageScale(), prev: prev, next: next, ghost: null, bd: null, bdg: null };
+    var ctx = { D: D, EASE: EASE, S: stageScale(), prev: prev, next: next, ghost: null, bd: null, bdg: null, cleanups: (opts && opts.cleanups) || [] };
     var bd = $('#backdrop');
     var bdg = bd.cloneNode(false);
     bdg.setAttribute('aria-hidden', 'true');
     bdg.style.pointerEvents = 'none';
+    /* 冻结旧 scrim / filter：跨段切 data-section 后克隆层不能换装 */
+    var cs = getComputedStyle(bd);
+    if (cs.filter && cs.filter !== 'none') bdg.style.filter = cs.filter;
+    var after = getComputedStyle(bd, '::after');
+    if (after && after.backgroundImage && after.backgroundImage !== 'none') {
+      bdg.classList.add('bd-frozen');
+      var scrim = document.createElement('div');
+      scrim.className = 'bd-frozen-scrim';
+      scrim.style.backgroundImage = after.backgroundImage;
+      scrim.style.backgroundSize = 'cover';
+      scrim.style.backgroundPosition = 'center';
+      bdg.appendChild(scrim);
+    }
     document.body.appendChild(bdg);
     ctx.bd = bd; ctx.bdg = bdg;
 
@@ -584,10 +598,13 @@
     updateChrome();
     setCountersFinal(next);
 
-    bd.animate([
-      { opacity: 0, transform: 'scale(1.035)' },
-      { opacity: 1, transform: 'scale(1)' }
-    ], { duration: 0.6 * D, delay: 0.08 * D, fill: 'both', easing: EASE });
+    /* 入页没有背景照片/纯色时，不要让 #backdrop 淡入（默认深色 scrim 会露出来） */
+    if (next.dataset.bg || next.dataset.solid) {
+      bd.animate([
+        { opacity: 0, transform: 'scale(1.035)' },
+        { opacity: 1, transform: 'scale(1)' }
+      ], { duration: 0.6 * D, delay: 0.08 * D, fill: 'both', easing: EASE });
+    }
 
     try {
       history.replaceState(null, '', '#' + next.id);
@@ -601,6 +618,10 @@
     morphTimer = setTimeout(function () {
       if (ctx.ghost && ctx.ghost.parentNode) ctx.ghost.parentNode.removeChild(ctx.ghost);
       if (ctx.bdg && ctx.bdg.parentNode) ctx.bdg.parentNode.removeChild(ctx.bdg);
+      /* 先取消背景/等高线上的 fill:both 动画，否则内联样式清掉后动画仍钉住 opacity */
+      if (ctx.bd && ctx.bd.getAnimations) ctx.bd.getAnimations().forEach(function (a) { a.cancel(); });
+      if (contour) contour.getAnimations().forEach(function (a) { a.cancel(); });
+      ctx.cleanups.forEach(function (fn) { try { fn(); } catch (e) { } });
       $$('*', ctx.next).forEach(function (el) {
         if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
         if (el.style) {
@@ -608,6 +629,8 @@
           el.style.transformOrigin = '';
           el.style.opacity = '';
           el.style.willChange = '';
+          el.style.height = '';
+          el.style.overflow = '';
         }
       });
       clearInline(ctx.next);
@@ -632,6 +655,7 @@
     else if (key === 'p11>p12' || key === 'p12>p11') runMorph1112(prev, next, toIdx);
     else if (key === 'p12>p13' || key === 'p13>p12') runMorph1213(prev, next, toIdx);
     else if (key === 'p13>p14' || key === 'p14>p13') runMorph1314(prev, next, toIdx);
+    else if (key === 'p14>p15' || key === 'p15>p14') runMorph1415(prev, next, toIdx);
     else runMorph1011(prev, next, toIdx);
   }
 
@@ -1128,6 +1152,123 @@
           { opacity: 0, transform: 'translateY(18px)' },
           { opacity: 1, transform: 'translateY(0)' }
         ], { duration: 0.4 * D, delay: 0.3 * D + idx * 50, fill: 'both', easing: EASE });
+      });
+    }
+
+    morphDone(ctx);
+  }
+
+  /* ---------- P14 国家部署 ↔ P15 对普通人（05→06 跨段：数据卡长高成生活卡） ---------- */
+  function runMorph1415(prev, next, toIdx) {
+    var cleanups = [];
+    var ctx = morphCtx(prev, next, toIdx, { ghostFade: false, cleanups: cleanups });
+    var S = ctx.S, D = ctx.D, EASE = ctx.EASE, ghost = ctx.ghost;
+    var forward = prev.id === 'p14';
+    var LAYOUT = 'cubic-bezier(.45,.05,.2,1)';
+
+    /* 等高线：display 切换改成透明度过渡 */
+    var cream = document.documentElement.getAttribute('data-sec') === 'cream';
+    var contourTarget = cream ? 0.84 : 1;
+    if (contour) {
+      cleanups.push(function () {
+        contour.style.opacity = '';
+        contour.style.display = (next.dataset.bg || next.dataset.solid) ? 'none' : 'block';
+      });
+      contour.style.display = 'block';
+      if (forward) {
+        contour.style.opacity = '0';
+        contour.animate([{ opacity: 0 }, { opacity: contourTarget }],
+          { duration: 0.62 * D, delay: 0.12 * D, fill: 'both', easing: 'linear' });
+      } else {
+        contour.animate([{ opacity: contourTarget }, { opacity: 0 }],
+          { duration: 0.5 * D, fill: 'both', easing: 'linear' });
+      }
+    }
+
+    /* 背景照片：0.12D 起推近淡出（与纸面 0.12–0.74D 对齐） */
+    if (forward && ctx.bdg) {
+      ctx.bdg.getAnimations().forEach(function (a) { a.cancel(); });
+      ctx.bdg.animate([
+        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(1.05)' }
+      ], { duration: 0.62 * D, delay: 0.12 * D, fill: 'both', easing: EASE });
+    }
+
+    /* 06 柔光：真实元素，0→1 */
+    var glow = next.querySelector('.sec-glow');
+    if (glow) {
+      glow.style.opacity = '0';
+      glow.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: 0.62 * D, delay: 0.12 * D, fill: 'both', easing: 'linear' });
+    }
+
+    /* kicker 原地换字：只做 0.4s 交叉淡化 */
+    var gk = ghost.querySelector('.kicker');
+    var nk = next.querySelector('.kicker');
+    if (gk) gk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.4 * D, fill: 'both', easing: 'linear' });
+    if (nk) {
+      nk.style.opacity = '0';
+      nk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.4 * D, fill: 'both', easing: 'linear' });
+    }
+
+    /* 标题区 */
+    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+      var n = next.querySelector(sel);
+      if (n) {
+        n.style.opacity = '0';
+        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+      }
+    });
+
+    if (forward) {
+      /* 出页：数据卡 0.02–0.24D、文件卡 0.02–0.38D 淡出 */
+      $$('.ig-stat', ghost).forEach(function (el) {
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, delay: 0.02 * D, fill: 'both', easing: 'linear' });
+      });
+      $$('.ig-pcard', ghost).forEach(function (el) {
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.36 * D, delay: 0.02 * D, fill: 'both', easing: 'linear' });
+      });
+
+      /* 入页：三张生活卡 height 131→559，外壳先实，内容 0.3D 后淡入 */
+      var cards = $$('.ig-cols > .ig-card', next);
+      if (cards.length) {
+        var natural = cards[0].getBoundingClientRect().height / S;
+        cards.forEach(function (c) {
+          c.style.overflow = 'hidden';
+          c.style.height = '131px';
+        });
+        cards.forEach(function (c) {
+          c.animate([
+            { height: '131px' },
+            { height: natural + 'px' }
+          ], { duration: 0.68 * D, fill: 'both', easing: LAYOUT });
+        });
+        $$('.imgslot, .ig-body', next).forEach(function (el, idx) {
+          el.style.opacity = '0';
+          el.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 0.3 * D, delay: 0.3 * D + idx * 30, fill: 'both', easing: EASE
+          });
+        });
+      }
+    } else {
+      /* 反向：生活卡收缩回数据卡，文件卡与数据卡入场 */
+      var gcards = $$('.ig-cols > .ig-card', ghost);
+      gcards.forEach(function (c) {
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, fill: 'both', easing: 'linear' });
+      });
+      $$('.ig-stat', next).forEach(function (el, idx) {
+        el.animate([
+          { opacity: 0, transform: 'translateY(14px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 0.4 * D, delay: 0.12 * D + idx * 50, fill: 'both', easing: EASE });
+      });
+      $$('.ig-pcard', next).forEach(function (el, idx) {
+        el.animate([
+          { opacity: 0, transform: 'translateY(18px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 0.4 * D, delay: 0.24 * D + idx * 50, fill: 'both', easing: EASE });
       });
     }
 
