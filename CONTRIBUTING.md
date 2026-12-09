@@ -2,6 +2,8 @@
 
 ## 一、谁改哪几页 / 哪些文件
 
+整场共 18 页。P18 使用 `site/parts/07-curtain/curtain-call.html`，放映预留 25 秒。
+
 | 编号 | 页码 | 改哪里 | 能改的文件 |
 | --- | --- | --- | --- |
 | 01 | P1–P2 | 封面、观察点 | `site/index.html` 里 P1/P2 两个 `<section>` · `site/assets/01/` |
@@ -10,6 +12,7 @@
 | 04 | P6 | 3D 沙盘 | `site/parts/04-sandbox/` 整个目录 |
 | 05 | P7–P14 | 城市现代化 | `site/index.html` 里 P7–P14 的 `<section>` · `site/assets/05/` |
 | 06 | P15–P17 | 回到国家 | `site/index.html` 里 P15–P17 的 `<section>` · `site/assets/01/` |
+| 07 | P18 | 尾声 · 同行 | `site/index.html` 里的 P18 `<section>` · `site/parts/07-curtain/` |
 
 **共享文件不要单独改**：`styles.css`、`themes.css`、`integrated.css`、`section-bright.css`、`app.js`、
 `bg-contour.js`。这些是全站共用的，改错会连带所有页；需要改先找队长。
@@ -50,12 +53,9 @@ git push
 
 ## 四、本地预览
 
-```bash
-node scripts/serve.mjs         # 打开 http://localhost:5173
-```
+安装 Node.js 后，双击仓库根目录的 **`启动展示.cmd`**。脚本会启动本地 HTTP 服务并打开首页，默认使用 <http://localhost:5173>。放映时请保持启动窗口运行。通过 HTTP 预览时，流水线会自动读取 GLB。
 
-没装 Node 就直接双击 `site/index.html`；但 3D 页（流水线/拆解/沙盘）在 `file://` 下加载不出来，
-要看 3D 页要么用 `serve.mjs`，要么合并后看线上。
+谢幕放在 `site/parts/07-curtain/`，复用 `02-pipeline/assets/models/su7-xiaomini.glb`。首次进入 P15–P17 任意一页时会预加载 P18。检查转场时，从 P17 按 → 进入 P18，再按 ← 返回。
 
 ## 五、红线
 

@@ -1,0 +1,99 @@
+.app > #p18 {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100vw;
+  height: 100dvh;
+  transform: none;
+}
+
+.app > #p18 :is(.s-body, .embed, iframe) {
+  width: 100%;
+  height: 100%;
+}
+
+.app.is-embed.is-curtain .chrome {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.app.is-curtain .chrome-right {
+  padding: 4px 7px 4px 12px;
+  border-radius: 999px;
+  background: #142a32db;
+}
+
+.app.is-curtain :is(.chrome-page, .chrome .ghost-btn, .chrome kbd) { color: #f4f8f8; }
+.app.is-curtain .chrome .ghost-btn { pointer-events: auto; border-color: #b1d2d580; }
+
+.slide.is-curtain-incoming {
+  transition: none;
+}
+
+.curtain-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style;
+}
+
+.curtain-snapshot,
+.curtain-snapshot-contour,
+.curtain-starlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.curtain-snapshot {
+  transform-origin: 50% 44%;
+  will-change: opacity, transform, mask-image, -webkit-mask-image;
+}
+
+.curtain-snapshot.is-dissolving {
+  -webkit-mask-image: radial-gradient(
+    ellipse 112% 88% at 50% 44%,
+    transparent 0%,
+    transparent var(--wave-inner, 0%),
+    rgba(0, 0, 0, 0.42) var(--wave-mid, 0%),
+    #000 var(--wave-outer, 0%),
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 112% 88% at 50% 44%,
+    transparent 0%,
+    transparent var(--wave-inner, 0%),
+    rgba(0, 0, 0, 0.42) var(--wave-mid, 0%),
+    #000 var(--wave-outer, 0%),
+    #000 100%
+  );
+}
+
+.curtain-snapshot-layout {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+}
+
+.curtain-starlight {
+  display: block;
+}
+
+.curtain-transition--fade {
+  animation: curtain-fade var(--curtain-duration, 280ms) ease-out forwards;
+}
+
+@keyframes curtain-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

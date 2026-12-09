@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="integrated.css">
 <link rel="stylesheet" href="section-bright.css">
+<link rel="stylesheet" href="curtain-transition.css">
 </head>
 <body>
 <canvas id="contourField" aria-hidden="true"></canvas>
@@ -17,7 +18,7 @@
 <div class="app is-cover" id="app">
     <header class="chrome">
       <div class="chrome-right">
-        <span class="chrome-page" id="chromePage">P1 / 17</span>
+        <span class="chrome-page" id="chromePage">P1 / 18</span>
         <button class="ghost-btn" id="btnFull" type="button" title="全屏（F）">全屏 <kbd>F</kbd></button>
       </div>
     </header>
@@ -72,12 +73,12 @@
       </section>
 
       <!-- ================= 02 · 流水线（整页铺满） ================= -->
-      <section class="slide slide--embed" id="p3" data-kind="page" data-p="P3" data-solid="#0b1220" data-sec="70"
+      <section class="slide slide--embed" id="p3" data-kind="page" data-p="P3" data-solid="#0D1728" data-sec="70"
         data-act="第二幕 · 造车" data-title="流水线" data-src="parts/02-pipeline/index.html">
         <div class="s-body">
           <div class="embed" data-embed>
             <div class="embed-ph">交互页载入中<b>·</b>首次打开约需几秒</div>
-            <iframe title="智能汽车流水线演示" loading="lazy"></iframe>
+            <iframe title="智能汽车流水线演示"></iframe>
           </div>
         </div>
       </section>
@@ -496,6 +497,16 @@
         <p class="s-foot">中国式现代化不是一句口号：它落在一根杆、一条道、一趟公交上。</p>
       </section>
 
+      <section class="slide slide--embed" id="p18" data-kind="page" data-p="P18" data-sec="25"
+        data-act="尾声 · 同行" data-title="感谢聆听" data-solid="#d6e2dd" data-src="parts/07-curtain/curtain-call.html">
+        <div class="s-body">
+          <div class="embed" data-embed>
+            <div class="embed-ph"><b>感谢聆听</b> 正在准备谢幕</div>
+            <iframe title="感谢聆听 · 五人 SU7 谢幕"></iframe>
+          </div>
+        </div>
+      </section>
+
     </main>
 
   </div>
@@ -503,7 +514,7 @@
   <div class="rail">
     <div class="rail-top">
       <span class="rail-time" id="railTime">00:00</span>
-      <span class="rail-total" id="railTotal">/ 14:35</span>
+      <span class="rail-total" id="railTotal">/ 15:00</span>
       <span class="rail-link">← → 翻页 · F 全屏</span>
     </div>
     <div class="rail-bar" id="railBar"></div>
@@ -511,6 +522,7 @@
 </div>
 
 <script src="bg-contour.js"></script>
+<script src="curtain-transition.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

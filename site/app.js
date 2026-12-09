@@ -16,6 +16,7 @@
   var totalSec = slides.reduce(function (n, s) { return n + (+s.dataset.sec || 0); }, 0);
   var idx = 0;
   var locked = false;
+  var nextTurnAt = 0;
 
   /* ---------- 舞台缩放 ---------- */
   function fitStage() {
@@ -23,6 +24,7 @@
     var x = (window.innerWidth - 1920 * s) / 2;
     var y = (window.innerHeight - 1080 * s) / 2;
     stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    app.style.setProperty('--stage-scale', s);
     // 顶栏/进度轨贴屏幕边，但按同一比例缩放，避免 4K 上太小、小屏上太大
     var ui = Math.max(0.62, Math.min(2.2, s));
     document.documentElement.style.setProperty('--ui', ui);
@@ -44,7 +46,7 @@
     b.className = 'seg' + (s.dataset.kind === 'act' ? ' seg--act' : '');
     b.title = (s.dataset.p || '') + ' · ' + (s.dataset.title || '');
     b.setAttribute('aria-label', '跳到 ' + (s.dataset.p || '') + ' ' + (s.dataset.title || ''));
-    b.addEventListener('click', function () { go(i); });
+    b.addEventListener('click', function () { go(i, true); });
     railBar.appendChild(b);
   });
   var segs = $$('.seg', railBar);
@@ -120,7 +122,7 @@
     // 方向键规则：
     // - Ctrl + ←/→ 随时翻页（各交互页原快捷键不受影响）
     // - 02 到最后一条工位、03 产业链到最后一个图层后，再按 → 自动翻到下一页
-    // - 03 拆解 / 04 沙盘本身不用方向键，←/→ 直接翻页
+    // - 03 拆解 / 04 沙盘 / 07 谢幕本身不用方向键，←/→ 直接翻页
     function atLastStation(d) {
       var btns = d.querySelectorAll('#timeline button');
       if (!btns.length) return false;
@@ -143,6 +145,12 @@
     }
     function forward(e) {
       var k = e.key;
+      if (s.id === 'p18' && !e.ctrlKey && !e.metaKey && !e.altKey && k.toLowerCase() === 'f') {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFullscreen();
+        return;
+      }
       if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
       var dir = k === 'ArrowRight' ? 1 : -1;
 
@@ -152,13 +160,12 @@
         return;
       }
 
-      var src = frame.getAttribute('src') || '';
       var turn = false;
       if (src.indexOf('02-pipeline') > -1) {
         turn = k === 'ArrowRight' && atLastStation(doc);
       } else if (src.indexOf('03-supply') > -1) {
         turn = k === 'ArrowRight' && atLastLayer(doc);
-      } else if (src.indexOf('03-teardown') > -1 || src.indexOf('04-sandbox') > -1) {
+      } else if (src.indexOf('03-teardown') > -1 || src.indexOf('04-sandbox') > -1 || s.id === 'p18') {
         turn = true;
       }
       if (!turn) return;
@@ -190,13 +197,34 @@
     var frame = $('iframe', wrap);
     var src = s.dataset.src;
     if (!frame || !src) return;
-    if (frame.dataset.loaded === '1') { skinEmbed(frame, src, s); return; }
+    if (frame.dataset.loaded === '1') return;
     frame.dataset.loaded = '1';
     frame.addEventListener('load', function () {
       wrap.classList.add('is-loaded');
       skinEmbed(frame, src, s);
-    });
+    }, { once: true });
     frame.src = src;
+  }
+
+  var pipeline = $('#p3');
+  var curtain = $('#p18');
+  // Move the empty iframe before assigning src. The warmed document stays mounted thereafter.
+  if (curtain) app.append(curtain);
+  var pendingPreloads = new Set();
+  function preloadEmbeds(s) {
+    if (location.protocol === 'file:') return;
+    var target = ['p1', 'p2'].includes(s.id) ? pipeline
+      : ['p15', 'p16', 'p17'].includes(s.id) ? curtain : null;
+    if (!target || pendingPreloads.has(target)) return;
+    pendingPreloads.add(target);
+    // Start the hidden frame after this slide has updated, without waiting for its model.
+    setTimeout(function () { loadEmbed(target); }, 0);
+  }
+
+  function reduceCurtainMotion() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    var frame = pipeline && $('iframe', pipeline);
+    return !!frame?.contentDocument?.documentElement?.hasAttribute('data-reduced-motion');
   }
 
   window.addEventListener('message', function (e) {
@@ -232,6 +260,7 @@
     var s = slides[idx];
     app.classList.toggle('is-cover', s.id === 'p1');
     app.classList.toggle('is-embed', s.classList.contains('slide--embed'));
+    app.classList.toggle('is-curtain', s === curtain);
     var act = s.dataset.act || '';
     document.body.dataset.section = act.indexOf('第三幕') === 0 ? '05' : (act.indexOf('第四幕') === 0 ? '06' : '');
     updateBackdrop(s);
@@ -248,16 +277,21 @@
 
   /* ---------- 导航 ---------- */
   var pauseTimer = 0;
-  function go(i) {
+  function go(i, direct) {
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (i === idx) return;
-    if (locked) return;
-    locked = true;
-    setTimeout(function () { locked = false; }, 380);
+    if (locked || performance.now() < nextTurnAt) return;
+    var previous = slides[idx];
+    var s = slides[i];
+    var entrance = !direct && previous.id === 'p17' && s === curtain
+      ? window.prepareCurtainTransition(app, previous, s, contour, reduceCurtainMotion())
+      : null;
 
-    slides[idx].classList.remove('is-active');
+    locked = Boolean(entrance);
+    if (!locked) nextTurnAt = performance.now() + 380;
+    previous.classList.remove('is-active');
     idx = i;
-    var s = slides[idx];
+    var arrival = entrance && entrance();
     s.classList.add('is-active');
 
     if (window.__contour) {
@@ -266,9 +300,17 @@
       pauseTimer = setTimeout(function () { window.__contour.resume(); }, 420);
     }
 
-    updateChrome();
+    if (arrival) {
+      arrival.then(function () {
+        updateChrome();
+        locked = false;
+      });
+    } else {
+      updateChrome();
+    }
     loadEmbed(s);
     runCounters(s);
+    preloadEmbeds(s);
 
     try {
       history.replaceState(null, '', '#' + s.id);
@@ -277,6 +319,14 @@
 
   /* ---------- 键盘 ---------- */
   document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      var id = slides[idx].id;
+      if (id === 'p18' && e.key === 'ArrowLeft') {
+        go(idx - 1); e.preventDefault();
+      } else if ((id === 'p17' || id === 'p18') && e.key === 'ArrowRight') {
+        go(idx + 1); e.preventDefault();
+      }
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key;
     if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown') {
@@ -284,9 +334,9 @@
     } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
       go(idx - 1); e.preventDefault();
     } else if (k === 'Home') {
-      go(0); e.preventDefault();
+      go(0, true); e.preventDefault();
     } else if (k === 'End') {
-      go(slides.length - 1); e.preventDefault();
+      go(slides.length - 1, true); e.preventDefault();
     } else if (k === 'f' || k === 'F') {
       toggleFullscreen();
     }
@@ -351,4 +401,8 @@
   updateChrome();
   loadEmbed(slides[idx]);
   runCounters(slides[idx]);
+  preloadEmbeds(slides[idx]);
+  window.addEventListener('hashchange', function () {
+    if (curtain && location.hash.toLowerCase() === '#p18') go(slides.indexOf(curtain), true);
+  });
 })();

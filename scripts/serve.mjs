@@ -4,11 +4,14 @@
 //   默认端口 5173，默认根目录 site/
 //   想看源文件里的独立 demo：node scripts/serve.mjs 5174 源文件/02
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 
-const port = Number(process.argv[2] || 5173);
-const rootArg = process.argv[3] || 'site';
+const args = process.argv.slice(2);
+const open = args.includes('--open');
+const [portArg = '5173', rootArg = 'site'] = args.filter(arg => arg !== '--open');
+const port = Number(portArg);
 const root = resolve(import.meta.dirname, '..', rootArg);
 
 if (!existsSync(root)) {
@@ -46,7 +49,7 @@ function send(res, code, text) {
   res.end(text);
 }
 
-createServer((req, res) => {
+const server = createServer((req, res) => {
   let pathname;
   try {
     pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -72,7 +75,40 @@ createServer((req, res) => {
     'Cache-Control': 'no-store',
   });
   createReadStream(target).pipe(res);
-}).listen(port, () => {
-  console.log(`本地预览：http://localhost:${port}`);
-  console.log(`根目录：${root}`);
 });
+
+function openBrowser(url) {
+  const browser = spawn('rundll32.exe', ['url.dll,FileProtocolHandler', url], {
+    detached: true, stdio: 'ignore', windowsHide: true,
+  });
+  browser.on('error', () => console.log(`请在浏览器打开 ${url}`));
+  browser.unref();
+}
+
+server.on('listening', () => {
+  const url = `http://localhost:${server.address().port}/`;
+  console.log(`本地预览：${url}`);
+  console.log(`根目录：${root}`);
+  if (open) openBrowser(url);
+});
+server.on('error', async error => {
+  if (!open || error.code !== 'EADDRINUSE') {
+    console.error(error.message);
+    process.exitCode = 1;
+    return;
+  }
+  const url = `http://localhost:${port}/`;
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(1500) });
+    if (response.ok && await response.text() === readFileSync(join(root, 'index.html'), 'utf8')) {
+      console.log(`使用已启动的预览：${url}`);
+      openBrowser(url);
+      return;
+    }
+  } catch {
+    // A different service may be using the requested port.
+  }
+  server.listen(0, 'localhost');
+});
+if (open) server.listen(port, 'localhost');
+else server.listen(port);

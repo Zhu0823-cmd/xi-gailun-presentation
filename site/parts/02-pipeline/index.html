@@ -8,6 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="factory.css">
   <title>从一辆车，看一座未来之城</title>
+  <script defer src="activation-effects.js"></script>
   <script defer src="assets/runtime/factory-webgl.js"></script>
   <script defer src="factory.js"></script>
 </head>
@@ -42,11 +43,11 @@
   </svg>
 
   <header class="topbar">
-    <span class="series">智能汽车制造流水线</span>
+    <p class="series"><span class="series-number">02</span> 第二幕 · 造车</p>
     <details id="presentation-menu" class="presentation-menu">
       <summary>汇报菜单</summary>
       <nav class="tools" aria-label="汇报工具">
-        <p class="tool-help">← → 切换工位 · 空格 推进或暂停 · M 打开菜单</p>
+        <p class="tool-help">← → 切换工位，到站自动演示 · 空格 暂停、继续或推进 · M 打开菜单</p>
         <button id="notes" type="button" aria-haspopup="dialog">讲者备注</button>
         <button id="sources" type="button" aria-haspopup="dialog">资料来源</button>
         <button id="captions" type="button" aria-pressed="false">工艺字幕</button>
@@ -89,9 +90,9 @@
     <p id="vehicle-relation" class="vehicle-relation" hidden></p>
     <div class="interaction" id="interaction">
       <p id="interaction-hint"></p>
-      <button id="action" class="action" type="button" aria-describedby="interaction-hint">
+      <button id="action" class="action" type="button" aria-labelledby="action-label" aria-describedby="interaction-hint">
         <span id="action-meter" class="action-meter" aria-hidden="true"></span>
-        <span class="action-label" id="action-label">进入流水线</span><svg aria-hidden="true"><use id="action-icon" href="#i-play"/></svg>
+        <span class="action-label" id="action-label">进入流水线</span><svg aria-hidden="true"><use id="action-icon" href="#i-next"/></svg>
       </button>
     </div>
     <p id="announcement" class="sr-only" aria-live="polite"></p>

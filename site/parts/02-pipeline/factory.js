@@ -17,7 +17,6 @@
       "绿色发展",
       "雄安样本"
     ],
-    "action": "进入流水线",
     "caption": "前方是材料与骨架工位，钢板将从这里进入成形工序。",
     "notes": "现在，屏幕上还没有一辆完整的汽车。我们看到的是一条等待启动的流水线。接下来，车身、能源系统、电子感知系统、座舱和软件将依次完成组装。但我不准备逐个介绍零件，而是借这条流水线讨论：为什么中国能够规模化制造智能汽车？这种能力又为什么与雄安有关？"
   },
@@ -31,7 +30,6 @@
     ],
     "conclusion": "先把方向和规则定清楚，技术才有落点。",
     "keywords": [],
-    "action": "启动冲压焊装",
     "caption": "板材在模具中成形，骨架分组进入夹具，再依次连接、检测。",
     "notes": "第一，是战略定力和制度供给。智能汽车不是某一家企业突然做出的产品。新能源汽车、智能网联、绿色交通和数字基础设施长期被放在国家发展战略中推进，企业才敢持续投入研发，产业链才有时间完成积累。"
   },
@@ -45,7 +43,6 @@
     ],
     "conclusion": "雄安不是先建满城市再补智能，而是规划与建设同步推进。",
     "keywords": [],
-    "action": "启动分层喷涂",
     "caption": "喷涂轨迹沿机盖、溜背车顶、车门和后翼子板变化。",
     "notes": "雄安同样体现了这种长期主义：它不是先把城市建满，再补智能系统，而是坚持数字城市与现实城市同步规划、同步建设。无论是造一辆车，还是建一座城，先把方向和规则定清楚，后面的技术才有落点。"
   },
@@ -59,7 +56,6 @@
     ],
     "conclusion": "整车竞争背后，是产业链、供应链和创新链的协同。",
     "keywords": [],
-    "action": "启动动力合装",
     "caption": "先定位与紧固电池，再装电机、电控、高压线束、充电接口和冷却回路。",
     "notes": "第二，是完整产业体系。屏幕上每一个工位背后，都不只是一个零件。车身连接材料和装备，电池连接能源和化工，传感器连接芯片和算法，座舱连接软件和通信，检测下线连接标准和质量体系。智能汽车的竞争，表面上是整车竞争，实质上是产业链、供应链和创新链的系统竞争。"
   },
@@ -73,7 +69,6 @@
     ],
     "conclusion": "工厂解决能不能造出来，雄安检验能不能真正用好。",
     "keywords": [],
-    "action": "启动感知标定",
     "caption": "摄像头、激光雷达、毫米波雷达和整车线束汇入控制器与芯片。",
     "notes": "雄安承接北京非首都功能，集聚总部、科研机构和创新企业，也是在把研发、转化和应用连接起来。工厂解决“能不能造出来”，雄安这样的城市场景则进一步检验“造出来以后能不能真正用好”。"
   },
@@ -87,7 +82,6 @@
     ],
     "conclusion": "车辆、道路调度与公共交通将被纳入城市整体运行。",
     "keywords": [],
-    "action": "启动座舱总装",
     "caption": "座舱和玻璃先就位，前后灯组点亮后，四条通道同步送轮并紧固，最后检查车门间隙。",
     "notes": "第三，是绿色发展。雄安规划强调绿色低碳，智能汽车也把电动化、轻量化和能源管理结合起来。汽车不再只是消耗能源的交通工具，而开始成为城市能源系统的一部分。未来，车辆什么时候充电、道路如何调度、公共交通如何组织，都可以被纳入城市的整体运行。"
   },
@@ -101,7 +95,6 @@
     ],
     "conclusion": "流水线展示中国制造业向高端化、智能化、绿色化升级。",
     "keywords": [],
-    "action": "启动整车检测",
     "caption": "启动操作系统和座舱，接通融合与数据链路，复核 OTA 状态和整车检测。",
     "notes": "所以，这条流水线展示的不只是机器代替人工。它展示的是中国制造业向高端化、智能化、绿色化升级的过程，也展示了新质生产力如何从政策、产业和技术中生长出来。到这里，汽车已经制造完成。但“造出来”还不等于“智能”。它的眼睛、大脑、心脏和神经系统分别在哪里？接下来，我们把这辆车拆开。"
   }
@@ -156,8 +149,8 @@
   const drawer = id('drawer');
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const timelineNav = id('timeline');
+  const storyPanel = document.querySelector('.story');
   const menu = id('presentation-menu');
-  const story = projection.querySelector('.story');
   const params = new URLSearchParams(location.search);
   let stage = 0;
   let travelTarget = null;
@@ -176,6 +169,41 @@
   let completed = new Set();
   let arrivalEffect = null;
   let completionSweep = null;
+  let storyDirection = 1;
+  let storyTimer = 0;
+
+  function clearStoryMotion() {
+    clearTimeout(storyTimer);
+    storyTimer = 0;
+    if (storyPanel) delete storyPanel.dataset.storyState;
+  }
+
+  function exitStory(direction) {
+    if (!storyPanel || !cuesCanMove()) return;
+    clearTimeout(storyTimer);
+    storyDirection = direction < 0 ? -1 : 1;
+    storyPanel.style.setProperty('--story-dir', String(storyDirection));
+    delete storyPanel.dataset.storyState;
+    void storyPanel.offsetWidth;
+    storyPanel.dataset.storyState = 'exit';
+  }
+
+  function enterStory(direction) {
+    if (!storyPanel) return;
+    clearTimeout(storyTimer);
+    if (!cuesCanMove()) {
+      delete storyPanel.dataset.storyState;
+      return;
+    }
+    if (direction !== undefined) storyDirection = direction < 0 ? -1 : 1;
+    storyPanel.style.setProperty('--story-dir', String(storyDirection));
+    delete storyPanel.dataset.storyState;
+    void storyPanel.offsetWidth;
+    storyPanel.dataset.storyState = 'enter';
+    storyTimer = setTimeout(() => {
+      if (storyPanel.dataset.storyState === 'enter') delete storyPanel.dataset.storyState;
+    }, 860);
+  }
 
   function text(tag, content, className) {
     const node = document.createElement(tag);
@@ -201,10 +229,8 @@
   });
 
   function stopCueEffects() {
-    if (arrivalEffect) {
-      for (const animation of arrivalEffect.animations) animation.cancel();
-      arrivalEffect = null;
-    }
+    arrivalEffect?.cancel();
+    arrivalEffect = null;
     completionSweep?.cancel();
     completionSweep = null;
   }
@@ -219,10 +245,8 @@
     const land=button.querySelector('.station-face').animate([
       {transform:'translateY(0)'}, {transform:'translateY(-2px)',offset:.45}, {transform:'translateY(0)'},
     ],{duration:380,easing:'ease-out'});
-    const reveal=story.animate([{opacity:.65},{opacity:1}],{duration:290,easing:'ease-out'});
-    const current={button,animations:[land,reveal]};
-    arrivalEffect=current;
-    land.onfinish=()=>{if(arrivalEffect===current)arrivalEffect=null;};
+    arrivalEffect=land;
+    land.onfinish=()=>{if(arrivalEffect===land)arrivalEffect=null;};
   }
 
   function cueCompletion(button) {
@@ -247,7 +271,6 @@
     '感知系统标定完成', '座舱、灯组与四轮已合装', '整车检测完成 · 车辆下线',
   ];
   function updateEffect() {
-    const station=stations[stage];
     const done=value>=1;
     const moving=travelTarget!==null;
     const index=navigationIndex();
@@ -255,13 +278,14 @@
     scenes.set({index:stage,value,reduced,release,seeking,playing:effectRunning,details:detailsOn});
     action.style.setProperty('--amount',`${effectRunning||(!done&&value>0)?Math.round(value*100):0}%`);
     projection.dataset.finale=String(exiting&&done);
-    projection.dataset.playback=moving?'travel':seeking?'seek':effectRunning?'play':done?'complete':value>0?'pause':'ready';
+    projection.dataset.playback=moving?'travel':seeking?'seek':effectRunning?'play':done?'complete':stage>0?'pause':'ready';
     const icon=effectRunning&&!moving?'pause':moving||done||stage===0?'next':'play';
     id('action-icon').setAttribute('href',`#i-${icon}`);
     const label=moving?`前往${stations[travelTarget].short}`:
       seeking?'工序定位中':effectRunning?'暂停演示':done?(stage===6?'进入汽车拆解':`下一站 · ${stations[stage+1].short}`):
-      value>0?'继续演示':station.action;
-    if(id('action-label').textContent!==label)id('action-label').textContent=label;
+      stage===0?'进入流水线':'继续演示';
+    const actionLabel=id('action-label');
+    if(actionLabel.textContent!==label)actionLabel.textContent=label;
     const hint=stage===0&&!moving?'点击或按空格':moving&&queued.some(item=>item.index!==undefined)?
       `接着前往${stations[index].short}`:'';
     if(id('interaction-hint').textContent!==hint)id('interaction-hint').textContent=hint;
@@ -274,7 +298,15 @@
     if(finale!==showFinale){
       showFinale=finale;
       renderStory();
-      if(finale&&cuesCanMove())story.animate([{opacity:.58},{opacity:1}],{duration:460,easing:'ease-out'});
+      const handoff=id('handoff');
+      const code=id('station-code');
+      handoff.classList.remove('is-handoff-enter');
+      code.classList.remove('is-code-pulse');
+      if(showFinale&&cuesCanMove()){
+        void handoff.offsetWidth;
+        handoff.classList.add('is-handoff-enter');
+        code.classList.add('is-code-pulse');
+      }
     }
 
     const controls=id('part-controls');
@@ -384,7 +416,10 @@
     });
     updateEffect();
     updateNavigation();
-    if(changed)cueArrival(timeline[stage]);
+    if(changed){
+      enterStory(storyDirection);
+      cueArrival(timeline[stage]);
+    }
   }
 
   function stopEffect() {
@@ -409,7 +444,6 @@
       const intent=queued.shift();
       if(intent.reset)reset();
       else if(intent.index!==undefined)go(intent.index,intent.moveFocus);
-
     }
   }
 
@@ -435,6 +469,7 @@
     }
     if (index===stage) return;
     stopEffect();
+    exitStory(index > stage ? 1 : -1);
     travelTarget=index;
     updateEffect();
     updateNavigation();
@@ -445,7 +480,15 @@
       travelTarget=null;
       updateStation();
       drain();
-      if (travelTarget===null && moveFocus && !drawer.open) id('scene-title').focus({preventScroll:true});
+      if (travelTarget!==null) return;
+      if (moveFocus && !drawer.open) id('scene-title').focus({preventScroll:true});
+      // Travel has ended. The runtime renders this arrival before the next assembly frame.
+      if (stage!==0) {
+        animateEffect();
+        id('announcement').textContent=`已到达${stations[stage].short}，${stage===2?'涂装':'组装'}演示已自动开始。按空格暂停。`;
+      } else {
+        id('announcement').textContent='已回到开场。';
+      }
     });
   }
 
@@ -463,6 +506,7 @@
       drain();
     };
     if(stage===0) {finish();return;}
+    exitStory(-1);
     travelTarget=0;
     updateEffect();
     updateNavigation();
@@ -500,7 +544,7 @@
 
   function nextSegment(point) {
     return program[stage].slice(point.step+1).find(part=>
-      part.start>(point.segment?.start??-1)&&(part.id||stage===2));
+      part.start>(point.segment?.start??-1)&&(part.id||stage===2||stage===6));
   }
 
   function seek(segment,play=true) {
@@ -523,10 +567,10 @@
       setValue(initial+(goal-initial)*quintic(amount));
       if(amount<1) {effectFrame=requestAnimationFrame(tick);return;}
       seeking=false;
+      updateEffect();
       updateNavigation();
-      if(play)animateEffect();
-      else updateEffect();
       drain();
+      if(play&&travelTarget===null)animateEffect();
     };
     effectFrame=requestAnimationFrame(tick);
   }
@@ -534,21 +578,26 @@
   function run() {
     if(action.disabled||menu.open)return;
     if(stage===0) {go(1,true);return;}
-    if(effectRunning) {stopEffect();updateEffect();return;}
+    if(effectRunning) {
+      stopEffect();
+      updateEffect();
+      id('announcement').textContent='演示已暂停。按空格继续。';
+      return;
+    }
     if(value>=1){
       if(stage===6)chapter('next');
       else go(stage+1,true);
       return;
     }
-    id('announcement').textContent='';
     animateEffect();
+    id('announcement').textContent='演示已继续。';
   }
 
   action.addEventListener('click',run);
   function partControl(command) {
     if(travelTarget!==null||seeking||stage===0||value===0||stage===6&&value>=.77)return;
     const point=assemblyPoint(stage,value);
-    const current=point.segment?.id||stage===2?point.segment:program[stage].slice(0,point.step).findLast(item=>item.id);
+    const current=point.segment?.id||stage===2||stage===6?point.segment:program[stage].slice(0,point.step).findLast(item=>item.id);
     const segment=command==='next-part'?nextSegment(point):current;
     if(segment){
       menu.open=false;
@@ -680,7 +729,7 @@
 
   function setMotion() {
     reduced=manualReduction||motionPreference.matches;
-    if(!cuesCanMove())stopCueEffects();
+    if(!cuesCanMove()){stopCueEffects();clearStoryMotion();}
     id('motion').setAttribute('aria-pressed',String(reduced));
     id('motion').disabled=motionPreference.matches;
     document.documentElement.toggleAttribute('data-reduced-motion',reduced);
@@ -723,7 +772,7 @@
     } else if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault();
       go(index-1, true);
-    } else if (event.code === 'Space' && !event.target.closest('a, input, textarea, select, summary')) {
+    } else if (event.code === 'Space' && !event.target.closest('button:not(#action), a, input, textarea, select, summary')) {
       event.preventDefault();
       run();
     }
