@@ -16,17 +16,14 @@
   var FADE_IN = 900;      /* 进入有音乐页渐起 */
   var FADE_OUT = 900;     /* 离开有音乐页渐收 */
 
-  /* P18 谢幕：07 段渐升，"感谢聆听"文字出现时渐降 */
+  /* P18 谢幕：07 段渐升到峰值，之后保持峰值到片尾 */
   var CURTAIN_PEAK = 0.50;
   var CURTAIN_RISE_MS = 6000;
-  var CURTAIN_LOW = 0.12;
-  var CURTAIN_DUCK_MS = 2200;
 
   var currentId = null;
   var muted = false;
   var curtainRoot = null;
   var curtainFrame = null;
-  var curtainObserver = null;
   var unlocked = false;
 
   audio.loop = true;
@@ -132,11 +129,6 @@
     return Boolean(curtainRoot && curtainRoot.classList.contains('is-finale'));
   }
 
-  function cueCurtainFinale() {
-    if (currentId !== 'p18' || muted) return;
-    setLevel(CURTAIN_LOW, CURTAIN_DUCK_MS);
-  }
-
   function bindCurtain() {
     var frame = document.querySelector('#p18 iframe');
     if (!frame) return;
@@ -155,12 +147,6 @@
     } catch (err) { return; }
     if (!root || root === curtainRoot) return;
     curtainRoot = root;
-    if (curtainObserver) curtainObserver.disconnect();
-    curtainObserver = new MutationObserver(function () {
-      if (currentId === 'p18' && curtainRoot.classList.contains('is-finale')) cueCurtainFinale();
-    });
-    curtainObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
-    if (currentId === 'p18' && root.classList.contains('is-finale')) cueCurtainFinale();
   }
 
   function startCurtain() {
@@ -171,8 +157,7 @@
     }
     tryPlay();
     bindCurtain();
-    if (curtainFinaleShown()) setLevel(CURTAIN_LOW, 600);
-    else setLevel(CURTAIN_PEAK, CURTAIN_RISE_MS);
+    setLevel(CURTAIN_PEAK, curtainFinaleShown() ? 600 : CURTAIN_RISE_MS);
   }
 
   function startMusic() {
