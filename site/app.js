@@ -1706,7 +1706,7 @@
     sandboxMask = document.createElement('div');
     sandboxMask.id = 'sandboxMask';
     sandboxMask.setAttribute('aria-hidden', 'true');
-    sandboxMask.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease;';
+    sandboxMask.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 80% at 50% 35%, #ffffff 0%, #f2fcff 48%, #c9edf5 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 1.1s ease;';
     document.body.appendChild(sandboxMask);
     return sandboxMask;
   }
@@ -1748,9 +1748,9 @@
         setTimeout(function () {
           mask.style.visibility = 'hidden';
           sandboxExiting = false;
-        }, 340);
-      }, 180);
-    }, 320);
+        }, 1250);
+      }, 900);
+    }, 900);
   }
 
   // 供应链页（P5）进入内嵌沙盘：角标切到屏幕顶部并改成「04 第四部分 · 推演场」
@@ -1758,7 +1758,11 @@
     var d = e.data || {};
     var badge = $('#partBadgeOut');
     var deckEl = $('#deck');
-    if (d.type === 'supply:enter-sandbox') {
+    if (d.type === 'supply:sandbox-ending') {
+      var p5tEnding = $('#p5 .part-tag');
+      if (p5tEnding) p5tEnding.style.opacity = '0';
+      if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); badge.style.opacity = '0'; }
+    } else if (d.type === 'supply:enter-sandbox') {
       sandboxOn = true;
       if (deckEl) deckEl.classList.add('is-sandbox');
       if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); }
