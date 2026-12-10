@@ -157,6 +157,11 @@
     }
     function forward(e) {
       var k = e.key;
+      /* 03 拆解页的 AI 四段黑幕打开时，方向键留给黑幕翻页 */
+      try {
+        var aiStory = doc && doc.getElementById('aiStory');
+        if (aiStory && aiStory.classList.contains('is-open')) return;
+      } catch (err) { /* ignore */ }
       if (s.id === 'p18' && !e.ctrlKey && !e.metaKey && !e.altKey && k.toLowerCase() === 'f') {
         e.preventDefault();
         e.stopPropagation();

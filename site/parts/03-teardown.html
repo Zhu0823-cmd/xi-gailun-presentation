@@ -188,6 +188,131 @@ body.is-entered .ctrls{transition-delay:.14s;}
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01ms !important;animation-duration:.01ms !important;}
 }
+
+/* ============================================================
+   04 软件与 AI：左侧渐透明黑幕 + 四段文字
+   ============================================================ */
+.ai-story{
+  position:fixed;inset:0;z-index:80;
+  pointer-events:none;visibility:hidden;
+  transition:visibility 0s linear .76s;
+}
+.ai-story.is-open{visibility:visible;transition-delay:0s;}
+body.is-ai-story-open .hud,
+body.is-ai-story-open .caption,
+body.is-ai-story-open .layers,
+body.is-ai-story-open .ctrls,
+body.is-ai-story-open .credit{
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+
+.ai-story__panel{
+  position:absolute;left:0;top:0;bottom:0;
+  width:62%;min-width:720px;max-width:1040px;
+  padding:34px 44px 28px;
+  transform:translateX(-104%);
+  transition:transform .72s cubic-bezier(.2,.7,.2,1);
+  background:linear-gradient(90deg,
+    rgba(4,9,13,.99) 0%,
+    rgba(4,9,13,.98) 62%,
+    rgba(4,9,13,.96) 78%,
+    rgba(4,9,13,.55) 90%,
+    rgba(4,9,13,0) 100%);
+  color:var(--ink);
+  outline:none;cursor:pointer;
+  pointer-events:auto;
+}
+.ai-story.is-open .ai-story__panel{transform:translateX(0);}
+.ai-story__head{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  position:relative;z-index:2;
+}
+.ai-story__kick{
+  display:flex;align-items:center;gap:10px;
+  margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  color:var(--cy);
+}
+.ai-story__kick .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--cy);
+  box-shadow:0 0 12px var(--cy);
+}
+.ai-story__hint{
+  margin:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+  color:var(--dim);white-space:nowrap;
+}
+.ai-story__slides{
+  position:absolute;left:44px;right:18%;top:104px;bottom:84px;
+}
+.ai-story__slide{display:none;}
+.ai-story__slide.is-current{
+  display:block;
+  animation:aiStoryIn .42s var(--ease) both;
+}
+@keyframes aiStoryIn{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.ai-story__num{
+  margin:0 0 12px;
+  font-family:var(--mono);font-size:54px;line-height:1;
+  letter-spacing:.04em;color:var(--cy);
+}
+.ai-story__slide h2{
+  margin:0;
+  font-size:clamp(22px,1.65vw,30px);line-height:1.35;
+  font-weight:500;letter-spacing:.02em;color:var(--ink);
+}
+.ai-story__rows{
+  list-style:none;margin:26px 0 0;padding:0;
+  border-top:1px solid rgba(255,255,255,.13);
+}
+.ai-story__rows li{
+  display:grid;grid-template-columns:1fr auto;gap:22px;
+  align-items:baseline;
+  padding:13px 0;
+  border-bottom:1px solid rgba(255,255,255,.09);
+}
+.ai-story__rows--three li{
+  grid-template-columns:1.05fr .72fr 1.35fr;
+  gap:18px;
+}
+.ai-story__rows b{
+  font-size:17px;line-height:1.4;font-weight:500;color:var(--ink);
+}
+.ai-story__rows span{
+  font-size:13.5px;line-height:1.55;color:var(--muted);
+}
+.ai-story__rows--three em{
+  font-style:normal;font-family:var(--mono);font-size:13.5px;
+  letter-spacing:.04em;color:var(--cy);
+}
+.ai-story__rows li.is-key{
+  margin-left:-14px;padding-left:14px;
+  background:linear-gradient(90deg, rgba(95,211,230,.15), rgba(95,211,230,0));
+  box-shadow:inset 2px 0 0 var(--cy);
+}
+.ai-story__rows li.is-key b{color:#fff;}
+.ai-story__rows li.is-key span{color:var(--cy);}
+.ai-story__foot{
+  position:absolute;left:44px;right:18%;bottom:28px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.ai-story__progress{display:flex;gap:8px;}
+.ai-story__progress span{
+  display:block;width:36px;height:2px;border-radius:2px;
+  background:rgba(255,255,255,.16);
+  transition:background .3s var(--ease);
+}
+.ai-story__progress span.is-on{background:var(--cy);box-shadow:0 0 10px rgba(95,211,230,.4);}
+.ai-story__count{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);
+}
+@media (prefers-reduced-motion:reduce){
+  .ai-story__panel{transition:none;transform:none;}
+  .ai-story__slide.is-current{animation:none;}
+}
+
 </style>
 <script src="../sfx.js"></script>
 </head>
@@ -205,6 +330,61 @@ body.is-entered .ctrls{transition-delay:.14s;}
 </main>
 
 <p class="credit">三维模型 SU7 · s1657270997 · CC BY 4.0</p>
+
+<!-- 04 软件与 AI：四段左侧黑幕（点击推进） -->
+<section class="ai-story" id="aiStory" aria-hidden="true" aria-label="软件与 AI 的四层说明">
+  <div class="ai-story__panel" id="aiStoryPanel" role="dialog" aria-modal="true" aria-labelledby="aiStoryKicker" tabindex="-1">
+    <header class="ai-story__head">
+      <p class="ai-story__kick" id="aiStoryKicker"><span class="dot" aria-hidden="true"></span>04 · 软件与 AI</p>
+      <p class="ai-story__hint" id="aiStoryHint">点击黑幕 / → 继续</p>
+    </header>
+    <div class="ai-story__slides">
+      <article class="ai-story__slide is-current" data-step="1">
+        <p class="ai-story__num">01</p>
+        <h2>四层里，只有一层与城市交换信息</h2>
+        <ul class="ai-story__rows">
+          <li><b>材料与车身</b><span>条件</span></li>
+          <li><b>能源与动力</b><span>条件</span></li>
+          <li><b>电子与感知</b><span>硬件通道</span></li>
+          <li class="is-key"><b>软件与 AI</b><span>信息与判断</span></li>
+        </ul>
+      </article>
+      <article class="ai-story__slide" data-step="2">
+        <p class="ai-story__num">02</p>
+        <h2>软件与AI</h2>
+        <ul class="ai-story__rows">
+          <li><b>感知与融合</b><span>盲区由路侧补齐</span></li>
+          <li><b>决策与规划</b><span>规则由城市提供</span></li>
+          <li><b>提示与接管</b><span>意图由驾驶员读懂</span></li>
+        </ul>
+      </article>
+      <article class="ai-story__slide" data-step="3">
+        <p class="ai-story__num">03</p>
+        <ul class="ai-story__rows ai-story__rows--three">
+          <li><b>车端</b><em>毫秒级</em><span>控制</span></li>
+          <li><b>路侧</b><em>秒级</em><span>路口协调</span></li>
+          <li><b>云端</b><em>分钟级</em><span>全局调度</span></li>
+        </ul>
+      </article>
+      <article class="ai-story__slide" data-step="4">
+        <p class="ai-story__num">04</p>
+        <h2>车速走过的三步</h2>
+        <ul class="ai-story__rows">
+          <li><b>城市</b><span>算出建议车速并下发</span></li>
+          <li><b>车辆</b><span>判断是否执行、如何执行</span></li>
+          <li><b>驾驶员</b><span>保留最后的接管权</span></li>
+        </ul>
+      </article>
+    </div>
+    <footer class="ai-story__foot">
+      <div class="ai-story__progress" id="aiStoryProgress" aria-hidden="true">
+        <span class="is-on"></span><span></span><span></span><span></span>
+      </div>
+      <span class="ai-story__count" id="aiStoryCount">01 / 04</span>
+    </footer>
+  </div>
+</section>
+
 
 <section class="caption" id="caption" aria-live="polite">
   <p class="k" id="capK"></p>
@@ -10245,5 +10425,151 @@ loop();
 
 
 </script>
+
+<script>
+(function () {
+  'use strict';
+
+  var story = document.getElementById('aiStory');
+  var panel = document.getElementById('aiStoryPanel');
+  if (!story || !panel) return;
+
+  var slides = Array.prototype.slice.call(story.querySelectorAll('.ai-story__slide'));
+  var progress = Array.prototype.slice.call(story.querySelectorAll('#aiStoryProgress span'));
+  var count = document.getElementById('aiStoryCount');
+  var hint = document.getElementById('aiStoryHint');
+  var layer4 = document.querySelector('.layer[data-layer="4"]');
+  var parentTag = null;
+  try {
+    if (window.parent && window.parent !== window && window.parent.document) {
+      parentTag = window.parent.document.querySelector('#p4 .part-tag');
+    }
+  } catch (err) { parentTag = null; }
+  var current = 1;
+  var open = false;
+  var openTimer = 0;
+
+  function render() {
+    slides.forEach(function (slide) {
+      slide.classList.toggle('is-current', Number(slide.dataset.step) === current);
+    });
+    progress.forEach(function (bar, i) {
+      bar.classList.toggle('is-on', i === current - 1);
+    });
+    count.textContent = '0' + current + ' / 04';
+    hint.textContent = current === 4 ? '点击返回四层' : '点击黑幕 / → 继续';
+  }
+
+  function setParentTag(hidden) {
+    if (!parentTag) return;
+    parentTag.style.opacity = hidden ? '0' : '';
+    parentTag.style.visibility = hidden ? 'hidden' : '';
+  }
+
+  function openStory() {
+    if (open) return;
+    if (!layer4 || layer4.getAttribute('aria-pressed') !== 'true') return;
+    open = true;
+    current = 1;
+    render();
+    story.classList.add('is-open');
+    story.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('is-ai-story-open');
+    setParentTag(true);
+    try { panel.focus({ preventScroll: true }); } catch (err) { panel.focus(); }
+  }
+
+  function closeStory() {
+    if (!open) return;
+    open = false;
+    story.classList.remove('is-open');
+    story.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('is-ai-story-open');
+    setParentTag(false);
+    current = 1;
+    render();
+  }
+
+  function advance() {
+    if (!open) return;
+    if (current < 4) {
+      current += 1;
+      render();
+    } else {
+      closeStory();
+    }
+  }
+
+  function scheduleOpen() {
+    clearTimeout(openTimer);
+    openTimer = setTimeout(function () {
+      openTimer = 0;
+      if (layer4 && layer4.getAttribute('aria-pressed') === 'true') openStory();
+    }, 2200);
+  }
+
+  function cancelOpen() {
+    clearTimeout(openTimer);
+    openTimer = 0;
+  }
+
+  /* 点击黑幕推进 / 第四段收回 */
+  panel.addEventListener('click', function (event) {
+    event.preventDefault();
+    advance();
+  });
+
+  /* 04 层按钮：页面自身的 setLayer 先执行，这里读 aria-pressed 再决定拉幕 */
+  Array.prototype.forEach.call(document.querySelectorAll('.layer'), function (btn) {
+    btn.addEventListener('click', function () {
+      var n = parseInt(btn.dataset.layer, 10);
+      if (n === 4 && btn.getAttribute('aria-pressed') === 'true') scheduleOpen();
+      else cancelOpen();
+    });
+  });
+
+  /* 数字键 4 进入 04；1–3 / 0 取消待拉幕 */
+  window.addEventListener('keydown', function (event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === '4') {
+      setTimeout(function () {
+        if (layer4 && layer4.getAttribute('aria-pressed') === 'true') scheduleOpen();
+      }, 0);
+    } else if (['1', '2', '3', '0'].indexOf(event.key) > -1) {
+      cancelOpen();
+    }
+  });
+
+  /* 黑幕打开时：→ / 空格 / Enter 推进，Esc 收起；屏蔽页面自己的 1–4 快捷键 */
+  window.addEventListener('keydown', function (event) {
+    if (!open) return;
+    var key = event.key;
+    if (key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      closeStory();
+      return;
+    }
+    if (key === 'ArrowRight' || key === ' ' || key === 'Spacebar' || key === 'Enter' || key === 'PageDown') {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      advance();
+      return;
+    }
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+  }, true);
+
+  /* 离开 03 拆解页再回来时收起黑幕 */
+  window.addEventListener('message', function (event) {
+    if (event.data && event.data.type === 'teardown:enter') closeStory();
+  });
+
+  render();
+})();
+</script>
+
 </body>
 </html>
