@@ -172,3 +172,40 @@ body:has(#p7.is-active) .seg.is-now{background:#7fe3c9;box-shadow:0 0 16px rgba(
 /* 新版 05/06 不用等高线：整段隐藏，避免快照抬升时顶部露出线条 */
 body[data-section="05"] #contourField,
 body[data-section="06"] #contourField{display:none!important;}
+
+/* ===== 2026-12-10 逐页微调 ===== */
+/* P8：删掉问句，放大「答案就是五个字」 */
+#p8 .ig-statement{gap:36px;}
+#p8 .ig-statement .a{font-size:64px;line-height:1.25;font-weight:700;}
+#p8 .ig-statement .a em{font-size:inherit;}
+
+/* P9：卡片内文字拉开行距，纵向撑满 */
+#p9 .ig-card{justify-content:center;gap:22px;}
+#p9 .ig-card h3{margin:0;}
+#p9 .ig-list{gap:24px;}
+#p9 .ig-list li{line-height:1.8;}
+
+/* P12：图注不发光，加粗 */
+#p12 .ig-photo figcaption{text-shadow:none;font-weight:700;color:#46525f;}
+
+/* P14：四张文件卡片文字撑满，保留间距 */
+#p14 .pcard{justify-content:flex-start;gap:18px;}
+#p14 .pcard h3{font-size:30px;line-height:1.35;}
+#p14 .pcard p{font-size:23px;line-height:1.65;margin-top:auto;}
+
+/* P15：三张图的图片区等高 */
+#p15 .ig-card.has-img{grid-template-rows:1fr 224px;}
+#p15 .ig-body{height:224px;overflow:hidden;}
+
+/* P16：难点压到卡片底部，正文加大、上下留白 */
+#p16 .ig-card.has-img{grid-template-rows:180px 1fr;}
+#p16 .ig-body{display:flex;flex-direction:column;gap:13px;height:100%;}
+#p16 .ig-body h3{font-size:32px;margin-top:auto;}
+#p16 .ig-body p{font-size:24px;line-height:1.65;}
+#p16 .ig-tag{margin-top:auto;font-size:23px;line-height:1.55;padding:12px 14px;}
+
+/* P17：能源 / 产业 / 治理 三个词放大 */
+#p17 .ig-card h3{font-size:42px;line-height:1.2;}
+
+/* P8：删掉问句后仍保持左对齐，不要被网格自动列宽居中 */
+#p8 .ig-statement{grid-template-columns:1fr;justify-items:stretch;}
