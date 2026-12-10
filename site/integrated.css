@@ -499,3 +499,12 @@ html[data-sec="cream"] body[data-section="06"] .chrome .ghost-btn{
 }
 
 
+
+/* P1 背景视频：双层交叉淡化循环（铺满全屏，scrim 由 #backdrop::after 负责） */
+#backdrop .bg-video{position:absolute;inset:0;display:none;overflow:hidden;pointer-events:none;}
+#backdrop.is-video .bg-video{display:block;}
+#backdrop .bg-video video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:0;transition:opacity .6s ease;
+}
+#backdrop .bg-video video.is-on{opacity:1;}

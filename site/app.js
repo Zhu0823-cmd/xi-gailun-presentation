@@ -286,6 +286,7 @@
     var bg = s.dataset.bg;
     var solid = s.dataset.solid;
     backdrop.className = '';
+    backdrop.classList.toggle('is-video', s.id === 'p1');
     if (bg) {
       backdrop.style.backgroundImage = "url('" + bg + "')";
       backdrop.style.backgroundColor = '';
