@@ -1584,6 +1584,8 @@
   var badgeTimer = 0;
   var sandboxOn = false;
   function go(i, direct) {
+    var vp = document.getElementById('videoPlayer');
+    if (vp && vp.classList.contains('is-open')) return;
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (p34.running) {
       if (i === p34.target || i === idx + 1) {

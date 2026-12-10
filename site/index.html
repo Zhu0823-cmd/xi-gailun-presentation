@@ -397,6 +397,11 @@
           </div>
         </div>
         <p class="s-foot">4 份文件、2 个国家级部署、1 座城市：雄安不是孤例，是一套做法的先手。</p>
+        <button class="video-cta" id="btnP14Video" type="button">
+          <img src="assets/video/p14-poster.jpg" alt="">
+          <span class="video-cta__text"><b>现场视频</b><small>雄安之眼 · 02:07</small></span>
+          <span class="video-cta__play" aria-hidden="true"></span>
+        </button>
       </section>
 
 <section class="slide slide--up slide--full" id="p15" data-kind="page" data-p="P15" data-sec="45"
@@ -559,6 +564,21 @@
 </div>
 
 <audio id="bgm-track" src="assets/audio/bgm.mp3" loop preload="auto" aria-hidden="true"></audio>
+<div class="video-player" id="videoPlayer" aria-hidden="true">
+  <div class="video-player__dialog" role="dialog" aria-modal="true" aria-label="现场视频">
+    <div class="video-player__bar">
+      <span class="video-player__title">现场视频 · 雄安之眼</span>
+      <button class="video-player__close" id="videoClose" type="button">关闭 ×</button>
+    </div>
+    <div class="video-player__stage">
+      <video id="videoEl" preload="none" playsinline controls poster="assets/video/p14-poster.jpg">
+        <source src="assets/video/p14-video.mp4" type="video/mp4">
+      </video>
+      <p class="video-player__fallback" id="videoFallback" hidden>线上版本未随包发布视频文件；现场请用本地文件播放。</p>
+    </div>
+  </div>
+</div>
+<script src="video.js"></script>
 <script src="bg-contour.js"></script>
 <script src="curtain-transition.js"></script>
 <script src="app.js"></script>
