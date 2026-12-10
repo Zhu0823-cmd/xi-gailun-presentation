@@ -209,3 +209,20 @@ body[data-section="06"] #contourField{display:none!important;}
 
 /* P8：删掉问句后仍保持左对齐，不要被网格自动列宽居中 */
 #p8 .ig-statement{grid-template-columns:1fr;justify-items:stretch;}
+
+/* P17→P18 幕布转场读取 body 背景；05/06 纸面主题下保持纸色，避免大幕变成深色 */
+body[data-section="05"],
+body[data-section="06"]{background:#f7f5f0;}
+html[data-theme] body[data-section="05"],
+html[data-theme] body[data-section="06"]{background:#f7f5f0;}
+
+/* 05/06 纸面主题：同步 body 变量，幕布转场读取 --text/--muted/--data 时得到深色墨 */
+html[data-theme] body[data-section="05"],
+html[data-theme] body[data-section="06"]{
+  background:#f7f5f0;
+  --page:#f7f5f0;
+  --text:#0f141b;
+  --muted:#46525f;
+  --data:#0d5c78;
+  --accent:#0d5c78;
+}
