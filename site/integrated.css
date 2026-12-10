@@ -470,3 +470,6 @@ html[data-sec="cream"] body[data-section="06"] .chrome .ghost-btn{
 .part-badge-out.is-compact .owner{
   width:calc(22px * var(--ui));height:calc(22px * var(--ui));font-size:calc(10px * var(--ui));
 }
+
+/* 进入 P6 时，上一页（P5）的 03 角标立即消失，避免压在沙盘标题上 */
+.deck.is-p6 .slide:not(.is-active) .part-tag{opacity:0!important;transition:none!important;}

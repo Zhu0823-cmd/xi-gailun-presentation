@@ -297,6 +297,8 @@
     $('#chromePage').textContent = (s.dataset.kind === 'page')
       ? (s.dataset.p || '') + ' / ' + totalPages
       : '转场';
+    var deckEl = $('#deck');
+    if (deckEl) deckEl.classList.toggle('is-p6', s.id === 'p6');
     var badge = $('#partBadgeOut');
     if (badge) {
       clearTimeout(badgeTimer);
