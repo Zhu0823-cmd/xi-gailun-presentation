@@ -503,7 +503,8 @@
       (a === 'p11' && b === 'p12') || (a === 'p12' && b === 'p11') ||
       (a === 'p12' && b === 'p13') || (a === 'p13' && b === 'p12') ||
       (a === 'p13' && b === 'p14') || (a === 'p14' && b === 'p13') ||
-      (a === 'p14' && b === 'p15') || (a === 'p15' && b === 'p14');
+      (a === 'p14' && b === 'p15') || (a === 'p15' && b === 'p14') ||
+      (a === 'p15' && b === 'p16') || (a === 'p16' && b === 'p15');
   }
 
   function morphCan(prev, next) {
@@ -539,24 +540,31 @@
     var EASE = 'cubic-bezier(.22,.61,.36,1)';
     var ctx = { D: D, EASE: EASE, S: stageScale(), prev: prev, next: next, ghost: null, bd: null, bdg: null, cleanups: (opts && opts.cleanups) || [] };
     var bd = $('#backdrop');
-    var bdg = bd.cloneNode(false);
-    bdg.setAttribute('aria-hidden', 'true');
-    bdg.style.pointerEvents = 'none';
-    /* 冻结旧 scrim / filter：跨段切 data-section 后克隆层不能换装 */
-    var cs = getComputedStyle(bd);
-    if (cs.filter && cs.filter !== 'none') bdg.style.filter = cs.filter;
-    var after = getComputedStyle(bd, '::after');
-    if (after && after.backgroundImage && after.backgroundImage !== 'none') {
-      bdg.classList.add('bd-frozen');
-      var scrim = document.createElement('div');
-      scrim.className = 'bd-frozen-scrim';
-      scrim.style.backgroundImage = after.backgroundImage;
-      scrim.style.backgroundSize = 'cover';
-      scrim.style.backgroundPosition = 'center';
-      bdg.appendChild(scrim);
+    var prevHasBg = !!(prev.dataset.bg || prev.dataset.solid);
+    var nextHasBg = !!(next.dataset.bg || next.dataset.solid);
+    var bdg = null;
+    ctx.bd = bd; ctx.bdg = null;
+    /* 只在出页有背景时才做背景快照；纸面页不克隆，避免默认 scrim 露出来 */
+    if (prevHasBg) {
+      bdg = bd.cloneNode(false);
+      bdg.setAttribute('aria-hidden', 'true');
+      bdg.style.pointerEvents = 'none';
+      /* 冻结旧 scrim / filter：跨段切 data-section 后克隆层不能换装 */
+      var cs = getComputedStyle(bd);
+      if (cs.filter && cs.filter !== 'none') bdg.style.filter = cs.filter;
+      var after = getComputedStyle(bd, '::after');
+      if (after && after.backgroundImage && after.backgroundImage !== 'none') {
+        bdg.classList.add('bd-frozen');
+        var scrim = document.createElement('div');
+        scrim.className = 'bd-frozen-scrim';
+        scrim.style.backgroundImage = after.backgroundImage;
+        scrim.style.backgroundSize = 'cover';
+        scrim.style.backgroundPosition = 'center';
+        bdg.appendChild(scrim);
+      }
+      document.body.appendChild(bdg);
+      ctx.bdg = bdg;
     }
-    document.body.appendChild(bdg);
-    ctx.bd = bd; ctx.bdg = bdg;
 
     /* 入页可见、关过渡 */
     next.style.transition = 'none';
@@ -589,17 +597,19 @@
     /* 背景双层交叉淡化 */
     bd.style.transition = 'none';
     bd.style.opacity = '0';
-    bdg.animate([
-      { opacity: 1, transform: 'scale(1)' },
-      { opacity: 0, transform: 'scale(1.045)' }
-    ], { duration: 0.6 * D, fill: 'both', easing: EASE });
+    if (bdg) {
+      bdg.animate([
+        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(1.045)' }
+      ], { duration: 0.6 * D, fill: 'both', easing: EASE });
+    }
 
     idx = toIdx;
     updateChrome();
     setCountersFinal(next);
 
     /* 入页没有背景照片/纯色时，不要让 #backdrop 淡入（默认深色 scrim 会露出来） */
-    if (next.dataset.bg || next.dataset.solid) {
+    if (nextHasBg) {
       bd.animate([
         { opacity: 0, transform: 'scale(1.035)' },
         { opacity: 1, transform: 'scale(1)' }
@@ -656,6 +666,7 @@
     else if (key === 'p12>p13' || key === 'p13>p12') runMorph1213(prev, next, toIdx);
     else if (key === 'p13>p14' || key === 'p14>p13') runMorph1314(prev, next, toIdx);
     else if (key === 'p14>p15' || key === 'p15>p14') runMorph1415(prev, next, toIdx);
+    else if (key === 'p15>p16' || key === 'p16>p15') runMorph1516(prev, next, toIdx);
     else runMorph1011(prev, next, toIdx);
   }
 
@@ -1270,6 +1281,82 @@
           { opacity: 1, transform: 'translateY(0)' }
         ], { duration: 0.4 * D, delay: 0.24 * D + idx * 50, fill: 'both', easing: EASE });
       });
+    }
+
+    morphDone(ctx);
+  }
+
+  /* ---------- P15 三件事 ↔ P16 四个特点（3 竖卡 → 2×2 四格） ---------- */
+  function runMorph1516(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx, { ghostFade: false });
+    var S = ctx.S, D = ctx.D, EASE = ctx.EASE, ghost = ctx.ghost;
+    var LAYOUT = 'cubic-bezier(.45,.05,.2,1)';
+    var forward = prev.id === 'p15';
+
+    var fromCards = $$('.ig-cols > .ig-card', ghost);
+    var toCards = $$('.ig-cols > .ig-card', next);
+    var gr = ghost.getBoundingClientRect();
+
+    $$('.kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+
+    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+      var n = next.querySelector(sel);
+      if (n) {
+        n.style.opacity = '0';
+        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+      }
+    });
+
+    /* 出页前三张：脱离网格，动画到目标格；内容 0–0.5D 淡出 */
+    fromCards.slice(0, 3).forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      el.style.position = 'absolute';
+      el.style.margin = '0';
+      el.style.zIndex = '2';
+      el.style.left = ((r.left - gr.left) / S) + 'px';
+      el.style.top = ((r.top - gr.top) / S) + 'px';
+      el.style.width = (r.width / S) + 'px';
+      el.style.height = (r.height / S) + 'px';
+    });
+
+    fromCards.slice(0, 3).forEach(function (el, i) {
+      var t = toCards[i];
+      if (!t) return;
+      var tr = t.getBoundingClientRect();
+      el.animate([
+        { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height },
+        {
+          left: ((tr.left - gr.left) / S) + 'px',
+          top: ((tr.top - gr.top) / S) + 'px',
+          width: (tr.width / S) + 'px',
+          height: (tr.height / S) + 'px'
+        }
+      ], { duration: 0.68 * D, fill: 'both', easing: LAYOUT });
+
+      $$('.imgslot, .ig-body', el).forEach(function (c) {
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.5 * D, fill: 'both', easing: 'linear' });
+      });
+    });
+
+    /* 入页前三张：0–0.64D 透明，0.64–0.8D 换入 */
+    toCards.slice(0, 3).forEach(function (t) {
+      t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 0.64 * D, fill: 'both' });
+      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.16 * D, delay: 0.64 * D, fill: 'both', easing: 'linear' });
+    });
+
+    if (forward) {
+      /* 第 4 格新增：0.45D 起淡入 + 上浮 */
+      var c4 = toCards[3];
+      if (c4) c4.animate([
+        { opacity: 0, transform: 'translateY(18px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 0.4 * D, delay: 0.45 * D, fill: 'both', easing: EASE });
+    } else {
+      /* 反向：P16 的第 4 格退场 */
+      var g4 = fromCards[3];
+      if (g4) g4.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, fill: 'both', easing: 'linear' });
     }
 
     morphDone(ctx);
