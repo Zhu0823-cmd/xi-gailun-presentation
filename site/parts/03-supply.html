@@ -3144,7 +3144,9 @@ var UI = (function () {
 <script>
 window.addEventListener('message', function (event) {
   var d = event.data || {};
-  if (d.type === 'sandbox:ending') {
+  if (d.type === 'sandbox:dark') {
+    try { window.parent.postMessage({ type: 'supply:sandbox-dark' }, '*'); } catch (err) {}
+  } else if (d.type === 'sandbox:ending') {
     try { window.parent.postMessage({ type: 'supply:sandbox-ending' }, '*'); } catch (err) {}
   } else if (d.type === 'sandbox:end') {
     try { window.parent.postMessage({ type: 'supply:exit-sandbox' }, '*'); } catch (err) {}

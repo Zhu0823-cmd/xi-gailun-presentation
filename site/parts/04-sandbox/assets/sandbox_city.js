@@ -4784,6 +4784,7 @@ window.initCitySandbox = function (ctx) {
   let flashOpacity = 0;
   let diveStart = null;
   let deckNavSent = false;
+  let darkSent = false;
 
   function triggerEnding() {
     if (endPhase !== 'idle') return;
@@ -4802,6 +4803,7 @@ window.initCitySandbox = function (ctx) {
       radius: camState.radius, theta: camState.theta, phi: camState.phi
     };
     deckNavSent = false;
+    darkSent = false;
     endPhase = 'river_dive';
     endTimer = 0;
   }
@@ -4913,7 +4915,13 @@ window.initCitySandbox = function (ctx) {
         }
         if (u >= 1) {
           endPhase = 'underwater_dark';
+          if (!darkSent && window.parent) {
+            darkSent = true;
+            try { window.parent.postMessage({ type: 'sandbox:dark' }, '*'); } catch (err) {}
+          }
           if (window.SFX) SFX.play('underwater');
+          // 入水即断：后面的雨滴/擦镜部分不再播，Deck 接手渐亮到 P7
+          endPhase = 'cut';
           endTimer = 0;
           endFlashEl.style.opacity = '1';
           endSplashEl.style.opacity = '0';

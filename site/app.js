@@ -1694,6 +1694,7 @@
 
   /* ---------- 沙盘结束：遮罩 → 隐藏 P5 → 落到 P7，不让 P5 的 iframe/角标叠在 P7 上 ---------- */
   var sandboxExiting = false;
+  var sandboxDark = false;
   var sandboxMask = null;
 
   function ensureSandboxMask() {
@@ -1704,6 +1705,50 @@
     sandboxMask.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 80% at 50% 35%, #ffffff 0%, #f2fcff 48%, #c9edf5 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 1.1s ease;';
     document.body.appendChild(sandboxMask);
     return sandboxMask;
+  }
+
+  function enterSandboxDarkToP7() {
+    if (sandboxDark) return;
+    if (!slides[idx] || slides[idx].id !== 'p5') return;
+    var p7Index = slides.findIndex(function (s) { return s.id === 'p7'; });
+    if (p7Index < 0) return;
+
+    sandboxDark = true;
+    var mask = ensureSandboxMask();
+    mask.style.background = '#000';
+    mask.style.transition = 'none';
+    mask.style.visibility = 'visible';
+    mask.style.opacity = '1';
+    mask.style.pointerEvents = 'auto';
+
+    var p5 = $('#p5');
+    if (p5) {
+      var frame = p5.querySelector('iframe');
+      if (frame) {
+        frame.style.visibility = 'hidden';
+        frame.style.pointerEvents = 'none';
+      }
+      var tag = p5.querySelector('.part-tag');
+      if (tag) tag.style.opacity = '0';
+    }
+    sandboxOn = false;
+    if (app) app.classList.remove('is-sandbox');
+    var badge = $('#partBadgeOut');
+    if (badge) {
+      badge.classList.remove('is-on');
+      badge.style.opacity = '0';
+    }
+    commitSlideSwitch(p7Index);
+
+    setTimeout(function () {
+      mask.style.transition = 'opacity 1.7s ease';
+      requestAnimationFrame(function () { mask.style.opacity = '0'; });
+      setTimeout(function () {
+        mask.style.visibility = 'hidden';
+        mask.style.pointerEvents = 'none';
+        sandboxDark = false;
+      }, 1900);
+    }, 420);
   }
 
   function exitSandboxToP7() {
@@ -1743,6 +1788,8 @@
       var p5tEnding = $('#p5 .part-tag');
       if (p5tEnding) p5tEnding.style.opacity = '0';
       if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); badge.style.opacity = '0'; }
+    } else if (d.type === 'supply:sandbox-dark') {
+      enterSandboxDarkToP7();
     } else if (d.type === 'supply:enter-sandbox') {
       sandboxOn = true;
       if (deckEl) deckEl.classList.add('is-sandbox');
