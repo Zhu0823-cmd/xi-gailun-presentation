@@ -26,6 +26,9 @@
   var curtainFrame = null;
   var pauseTimer = 0;
   var unlocked = false;
+  var desiredLevel = 0.24;
+  var loopFading = false;
+  var lastTime = 0;
 
   audio.loop = true;
   audio.volume = 1;
@@ -79,8 +82,15 @@
       var now = ctx.currentTime;
       var param = gain.gain;
       try {
-        param.cancelScheduledValues(now);
-        param.setValueAtTime(param.value, now);
+        if (typeof param.cancelAndHoldAtTime === 'function') {
+          /* 关键：先把正在进行的 ramp 冻结在当前值，再重新排程。
+             只用 cancelScheduledValues + param.value 会读到 ramp 的目标值，导致音量瞬间跳变（爆音）。 */
+          param.cancelAndHoldAtTime(now);
+        } else {
+          var held = param.value;
+          param.cancelScheduledValues(now);
+          param.setValueAtTime(held, now);
+        }
         if (duration <= 0) param.setValueAtTime(value, now);
         else param.linearRampToValueAtTime(value, now + duration / 1000);
       } catch (err) {
@@ -128,9 +138,8 @@
 
   function pauseAudio() {
     audio.pause();
-    if (ctx && ctx.state === 'running') {
-      try { ctx.suspend(); } catch (err) { /* ignore */ }
-    }
+    /* 不再 suspend AudioContext：反复 suspend/resume 会在部分浏览器产生爆音和起播卡顿。
+       仅暂停 media element，上下文保持运行，增益为 0 时本来就没有声音。 */
   }
 
   function resumeContext() {
@@ -167,6 +176,7 @@
   function startCurtain() {
     clearPause();
     resumeContext();
+    desiredLevel = CURTAIN_PEAK;
     bindCurtain();
     var wasPaused = audio.paused;
     if (wasPaused) {
@@ -186,6 +196,7 @@
   function startMusic() {
     clearPause();
     resumeContext();
+    desiredLevel = LEVEL;
     var wasPaused = audio.paused;
     if (wasPaused) {
       audio.volume = 1;
@@ -219,6 +230,23 @@
       stopMusic();
     }
   }
+
+  /* 循环接缝处理：mp3 循环回绕瞬间容易“啪”一声，先淡出再淡入。 */
+  audio.addEventListener('timeupdate', function () {
+    var d = audio.duration;
+    if (!d || !isFinite(d) || audio.paused) { lastTime = audio.currentTime; return; }
+    var t = audio.currentTime;
+    if (!loopFading && d - t < 0.35) {
+      loopFading = true;
+      setLevel(0, 250);
+    }
+    if (t < lastTime - 0.5) {
+      /* 已回绕到开头 */
+      loopFading = false;
+      if (!muted && hasMusic(activeId())) setLevel(curtainFinaleShown() && activeId() === 'p18' ? CURTAIN_PEAK : desiredLevel, 380);
+    }
+    lastTime = t;
+  });
 
   /* 第一次真实点击/按键解锁音频并恢复 AudioContext */
   function onGesture() {
@@ -313,8 +341,11 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       clearPause();
-      setLevel(0, 0);
-      pauseAudio();
+      setLevel(0, 120);
+      pauseTimer = setTimeout(function () {
+        pauseTimer = 0;
+        pauseAudio();
+      }, 140);
     } else if (!muted && hasMusic(activeId())) {
       resumeContext();
       sync(true);
