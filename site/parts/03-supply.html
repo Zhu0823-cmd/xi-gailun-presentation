@@ -3141,5 +3141,13 @@ var UI = (function () {
   });
 })();
 </script>
+<script>
+window.addEventListener('message', function (event) {
+  var d = event.data || {};
+  if (d.type === 'sandbox:end') {
+    try { window.parent.postMessage({ type: 'supply:exit-sandbox' }, '*'); } catch (err) {}
+  }
+});
+</script>
 </body>
 </html>

@@ -1700,5 +1700,16 @@ window.addEventListener('resize', () => {
 });
 })();
 </script>
+<script>
+(function () {
+  var btn = document.getElementById('btn-end-show');
+  if (!btn) return;
+  btn.addEventListener('click', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    try { window.parent.postMessage({ type: 'sandbox:end' }, '*'); } catch (err) {}
+  });
+})();
+</script>
 </body>
 </html>

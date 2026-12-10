@@ -327,6 +327,12 @@
       var p5tag = $('#p5 .part-tag');
       if (p5tag) p5tag.style.opacity = '';
     }
+    if (s.id === 'p5') {
+      var p5f = $('#p5 iframe');
+      if (p5f) { p5f.style.visibility = ''; p5f.style.pointerEvents = ''; }
+      var p5tagBack = $('#p5 .part-tag');
+      if (p5tagBack) p5tagBack.style.opacity = '';
+    }
     var t = $('#railTime');
     if (t) t.textContent = mmss(starts[idx]);
     segs.forEach(function (seg, i) {
@@ -1690,6 +1696,63 @@
   // 给 3D 页 iframe 内部用：翻页暗门（Ctrl+←/→）
   window.__deckNav = function (dir) { go(idx + dir); };
 
+
+  /* ---------- 沙盘结束：遮罩 → 隐藏 P5 → 落到 P7，不让 P5 的 iframe/角标叠在 P7 上 ---------- */
+  var sandboxExiting = false;
+  var sandboxMask = null;
+
+  function ensureSandboxMask() {
+    if (sandboxMask) return sandboxMask;
+    sandboxMask = document.createElement('div');
+    sandboxMask.id = 'sandboxMask';
+    sandboxMask.setAttribute('aria-hidden', 'true');
+    sandboxMask.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease;';
+    document.body.appendChild(sandboxMask);
+    return sandboxMask;
+  }
+
+  function exitSandboxToP7() {
+    if (sandboxExiting) return;
+    if (!slides[idx] || slides[idx].id !== 'p5') return;
+    var p7Index = slides.findIndex(function (s) { return s.id === 'p7'; });
+    if (p7Index < 0) return;
+
+    sandboxExiting = true;
+    var mask = ensureSandboxMask();
+    mask.style.visibility = 'visible';
+    mask.style.pointerEvents = 'auto';
+    requestAnimationFrame(function () { mask.style.opacity = '1'; });
+
+    setTimeout(function () {
+      var p5 = $('#p5');
+      if (p5) {
+        var frame = p5.querySelector('iframe');
+        if (frame) {
+          frame.style.visibility = 'hidden';
+          frame.style.pointerEvents = 'none';
+        }
+        var tag = p5.querySelector('.part-tag');
+        if (tag) tag.style.opacity = '0';
+      }
+      sandboxOn = false;
+      if (app) app.classList.remove('is-sandbox');
+      var badge = $('#partBadgeOut');
+      if (badge) {
+        badge.classList.remove('is-on');
+        badge.style.opacity = '0';
+      }
+      commitSlideSwitch(p7Index);
+      setTimeout(function () {
+        mask.style.opacity = '0';
+        mask.style.pointerEvents = 'none';
+        setTimeout(function () {
+          mask.style.visibility = 'hidden';
+          sandboxExiting = false;
+        }, 340);
+      }, 180);
+    }, 320);
+  }
+
   // 供应链页（P5）进入内嵌沙盘：角标切到屏幕顶部并改成「04 第四部分 · 推演场」
   window.addEventListener('message', function (e) {
     var d = e.data || {};
@@ -1707,6 +1770,7 @@
       if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); }
       var p5x = $('#p5 .part-tag');
       if (p5x) p5x.style.opacity = '';
+      exitSandboxToP7();
     }
   });
 
