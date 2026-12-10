@@ -505,6 +505,15 @@ html[data-sec="cream"] body[data-section="06"] .chrome .ghost-btn{
 #backdrop.is-video .bg-video{display:block;}
 #backdrop .bg-video video{
   position:absolute;inset:0;width:100%;height:100%;
-  object-fit:cover;opacity:0;transition:opacity .6s ease;
+  object-fit:cover;opacity:0;transition:opacity .5s ease;
 }
 #backdrop .bg-video video.is-on{opacity:1;}
+
+/* P1 视频：右侧适当提亮，左侧保持标题可读 */
+#backdrop.is-video.is-cover::after{
+  background:linear-gradient(100deg,
+    rgba(11,20,35,.95) 0%,
+    rgba(11,20,35,.80) 46%,
+    rgba(11,20,35,.40) 74%,
+    rgba(11,20,35,.10) 100%);
+}

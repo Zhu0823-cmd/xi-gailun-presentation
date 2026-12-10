@@ -14,15 +14,20 @@
 
   var cur = 0, active = false, crossing = false, retryBound = false;
 
-  var swapTimer = 0;
+  var swapTimer = 0, preloadTimer = 0;
 
   function scheduleSwap() {
     clearTimeout(swapTimer);
+    clearTimeout(preloadTimer);
     if (!active) return;
     var v = vids[cur];
     var d = v && v.duration;
     if (!d || !isFinite(d)) { swapTimer = setTimeout(scheduleSwap, 800); return; }
     var delay = Math.max(400, d * 1000 - 650);
+    var nextV = vids[1 - cur];
+    preloadTimer = setTimeout(function () {
+      try { if (nextV.readyState < 3) nextV.load(); } catch (e) {}
+    }, Math.max(0, delay - 3500));
     swapTimer = setTimeout(function () { crossfade(); }, delay);
   }
 
@@ -62,7 +67,7 @@
       cur = next;
       crossing = false;
       scheduleSwap();
-    }, 620);
+    }, 520);
   }
 
 
@@ -80,6 +85,7 @@
   function stop() {
     active = false;
     clearTimeout(swapTimer);
+    clearTimeout(preloadTimer);
     vids.forEach(function (v) { try { v.pause(); } catch (e) {} });
   }
 
