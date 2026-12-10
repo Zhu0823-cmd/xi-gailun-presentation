@@ -405,6 +405,7 @@
     idx = i;
     var arrival = entrance && entrance();
     s.classList.add('is-active');
+    try { document.dispatchEvent(new CustomEvent('deck:slide', { detail: { id: s.id } })); } catch (err) { /* ignore */ }
 
     if (window.__contour) {
       window.__contour.pause();

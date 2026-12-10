@@ -168,7 +168,12 @@
     event.stopPropagation();
   }, { passive: true });
 
-  /* 离开 P2 时收起，回来时保持关闭 */
+  /* 切到别的页时立即收起 */
+  document.addEventListener('deck:slide', function (event) {
+    if (event.detail && event.detail.id !== 'p2') close(true);
+  });
+
+  /* 兜底：离开 P2 时收起，回来时保持关闭 */
   new MutationObserver(function () {
     if (!p2.classList.contains('is-active')) close(true);
   }).observe(p2, { attributes: true, attributeFilter: ['class'] });
