@@ -384,7 +384,6 @@ body{background:#101a2e;}
   bottom:calc(14px * var(--ui));
 }
 .rail-top{font-size:calc(12px * var(--ui));gap:calc(14px * var(--ui));}
-.rail-time{font-size:calc(13px * var(--ui));}
 .rail-bar{margin-top:calc(8px * var(--ui));height:calc(8px * var(--ui));}
 .seg{height:calc(3px * var(--ui));}
 .seg.is-now{height:calc(8px * var(--ui));}
