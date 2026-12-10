@@ -543,12 +543,12 @@
     return morphOn && !morphReduce && !morphRunning && morphPair(prev, next);
   }
 
-  function setCountersFinal(root) {
+  function setCountersZero(root) {
     $$('[data-count]', root).forEach(function (el) {
       if (el._raf) cancelAnimationFrame(el._raf);
+      clearTimeout(el._ct);
       var dec = +(el.dataset.dec || 0);
-      var target = parseFloat(el.dataset.count);
-      el.textContent = dec ? target.toFixed(dec) : String(Math.round(target));
+      el.textContent = dec ? (0).toFixed(dec) : '0';
     });
   }
 
@@ -638,7 +638,7 @@
 
     idx = toIdx;
     updateChrome();
-    setCountersFinal(next);
+    setCountersZero(next);
 
     /* 入页没有背景照片/纯色时，不要让 #backdrop 淡入（默认深色 scrim 会露出来） */
     if (nextHasBg) {
@@ -686,6 +686,8 @@
       morphRunning = false;
       locked = false;
       nextTurnAt = performance.now() + 60;
+      /* 平滑落定后再跑数字增长，避免和 morph 打架 */
+      runCounters(ctx.next);
     }, ctx.D + 100);
   }
 
