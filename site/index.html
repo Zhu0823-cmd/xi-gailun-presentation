@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="integrated.css">
+<link rel="stylesheet" href="p2-interaction.css">
 <link rel="stylesheet" href="section-up.css">
 <link rel="stylesheet" href="curtain-transition.css">
 <link rel="stylesheet" href="transition-p34.css">
@@ -44,25 +45,50 @@
         data-act="序章 · 雄安" data-title="观察点：雄安">
         <div class="s-head">
           <p class="kicker"><span class="owner">01</span> 第一部分 · 观察点</p>
-          <h2>观察点：雄安</h2>
+          <div class="p2-headline">
+            <span class="p2-rule" aria-hidden="true"></span>
+            <div class="p2-title-mask"><h2>观察点：雄安</h2></div>
+          </div>
           <p class="dek">从一辆车，到一条路，到一张网。三个尺度，看出同一种做事方法。</p>
         </div>
         <div class="s-body">
           <div class="ig-observe">
             <div class="imgslot filled"><img src="assets/01/w1-city.jpg" alt="雄安容东片区"></div>
             <div class="ig-obs-rows">
-              <div class="ig-obs-row">
+              <div class="ig-obs-row" data-p2-key="bus" role="button" tabindex="0" aria-controls="p2-module" aria-label="查看车：在固定线路上常态运行">
                 <div class="imgslot filled"><img src="assets/01/w1-bus.jpg" alt="智能网联巴士"></div>
                 <div class="t"><b>车</b><span>在固定线路上常态运行，不是展台上的演示。</span></div>
               </div>
-              <div class="ig-obs-row">
+              <div class="ig-obs-row" data-p2-key="road" role="button" tabindex="0" aria-controls="p2-module" aria-label="查看路：杆柱合一，信号跟着车流走">
                 <div class="imgslot filled"><img src="assets/01/w1-pole.jpg" alt="多功能信息杆柱"></div>
                 <div class="t"><b>路</b><span>杆柱合一，信号跟着车流走。</span></div>
               </div>
-              <div class="ig-obs-row">
+              <div class="ig-obs-row" data-p2-key="net" role="button" tabindex="0" aria-controls="p2-module" aria-label="查看网：数字城市与现实城市同步生长">
                 <div class="imgslot filled"><img src="assets/01/r-grid.jpg" alt="城市路网"></div>
                 <div class="t"><b>网</b><span>数字城市与现实城市同步生长。</span></div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p2-module" id="p2-module" aria-hidden="true">
+          <div class="p2-module__scrim" data-p2-close></div>
+          <div class="p2-module__panel" role="dialog" aria-modal="true" aria-labelledby="p2-module-title">
+            <button class="p2-module__close" type="button" data-p2-close aria-label="关闭图文模块">
+              <span aria-hidden="true">×</span><span class="p2-module__close-label">关闭</span>
+            </button>
+            <figure class="p2-module__media">
+              <img id="p2-module-img" src="assets/01/w1-bus.jpg" alt="">
+              <figcaption id="p2-module-cap"></figcaption>
+            </figure>
+            <div class="p2-module__text">
+              <p class="p2-module__eyebrow">
+                <span id="p2-module-idx">01 / 03</span><i aria-hidden="true"></i><span id="p2-module-cat">车</span>
+              </p>
+              <h3 id="p2-module-title">车</h3>
+              <p class="p2-module__lead" id="p2-module-lead">固定线路上的常态运行</p>
+              <p class="p2-module__body" id="p2-module-body"></p>
+              <div class="p2-module__stats" id="p2-module-stats"></div>
             </div>
           </div>
         </div>
@@ -530,5 +556,6 @@
 <script src="bg-contour.js"></script>
 <script src="curtain-transition.js"></script>
 <script src="app.js"></script>
+<script src="p2-module.js"></script>
 </body>
 </html>

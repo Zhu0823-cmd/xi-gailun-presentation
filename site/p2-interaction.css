@@ -1,0 +1,313 @@
+/* =========================================================
+   P2 · 观察点：雄安
+   1) 标题：细线拉开 → 遮罩升起 → 副标题延迟
+   2) 车 / 路 / 网：点击后横向拉出图文模块
+   ========================================================= */
+
+/* ---------- 标题入场 ---------- */
+#p2 .p2-headline{margin-top:34px;}
+
+#p2 .p2-rule{
+  display:block;
+  width:0;
+  height:2px;
+  margin-bottom:18px;
+  border-radius:2px;
+  background:var(--data);
+  box-shadow:0 0 18px color-mix(in srgb, var(--data) 55%, transparent);
+}
+
+#p2 .p2-title-mask{
+  overflow:hidden;
+  padding-bottom:8px;
+  margin-bottom:-8px;
+}
+
+#p2 .p2-headline h2{
+  margin:0;
+  transform:translateY(108%);
+}
+
+#p2 .kicker,
+#p2 .dek{
+  opacity:0;
+  transform:translateY(12px);
+}
+
+#p2.is-active .kicker{
+  animation:p2-kicker-in .55s cubic-bezier(.22,.75,.2,1) .05s both;
+}
+#p2.is-active .p2-rule{
+  animation:p2-rule-in .58s cubic-bezier(.22,.75,.2,1) .16s both;
+}
+#p2.is-active .p2-headline h2{
+  animation:p2-title-in .92s cubic-bezier(.16,1,.3,1) .34s both;
+}
+#p2.is-active .dek{
+  animation:p2-dek-in .68s cubic-bezier(.22,.75,.2,1) .74s both;
+}
+
+@keyframes p2-kicker-in{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes p2-rule-in{
+  from{width:0}
+  to{width:84px}
+}
+@keyframes p2-title-in{
+  from{transform:translateY(108%)}
+  to{transform:translateY(0)}
+}
+@keyframes p2-dek-in{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ---------- 车 / 路 / 网：可点击 ---------- */
+#p2 .ig-obs-row{
+  position:relative;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:background .25s ease, border-color .25s ease, transform .25s ease;
+}
+#p2 .ig-obs-row::after{
+  content:"↗";
+  position:absolute;
+  right:18px;
+  bottom:14px;
+  font-size:15px;
+  line-height:1;
+  color:rgba(238,244,250,.38);
+  transition:color .25s ease, transform .25s ease;
+}
+#p2 .ig-obs-row:hover,
+#p2 .ig-obs-row:focus-visible{
+  background:rgba(255,255,255,.10);
+  border-color:color-mix(in srgb, var(--data) 42%, transparent);
+  transform:translateX(4px);
+}
+#p2 .ig-obs-row:hover::after,
+#p2 .ig-obs-row:focus-visible::after{
+  color:var(--data);
+  transform:translate(2px,-2px);
+}
+#p2 .ig-obs-row:focus-visible{
+  outline:2px solid var(--data);
+  outline-offset:3px;
+}
+
+/* ---------- 图文模块 ---------- */
+#p2 .p2-module{
+  position:absolute;
+  inset:0;
+  z-index:40;
+  visibility:hidden;
+  pointer-events:none;
+  transition:visibility 0s linear .74s;
+}
+#p2 .p2-module.is-open{
+  visibility:visible;
+  pointer-events:auto;
+  transition-delay:0s;
+}
+
+#p2 .p2-module__scrim{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  background:rgba(3,8,15,.64);
+  backdrop-filter:blur(3px);
+  transition:opacity .42s ease;
+}
+#p2 .p2-module.is-open .p2-module__scrim{opacity:1;}
+
+#p2 .p2-module__panel{
+  position:absolute;
+  inset:92px 96px 96px;
+  display:grid;
+  grid-template-columns:1.02fr .98fr;
+  min-width:0;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:24px;
+  background:linear-gradient(150deg,#0d1a2d 0%,#091322 100%);
+  box-shadow:0 36px 100px rgba(0,0,0,.52);
+  clip-path:inset(0 100% 0 0);
+  transition:clip-path .72s cubic-bezier(.22,.75,.2,1);
+}
+#p2 .p2-module.is-open .p2-module__panel{
+  clip-path:inset(0 0 0 0);
+}
+
+#p2 .p2-module__media{
+  position:relative;
+  min-width:0;
+  margin:0;
+  overflow:hidden;
+  background:#081220;
+}
+#p2 .p2-module__media img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scale(1.06);
+  transition:transform 1.15s .08s cubic-bezier(.2,.7,.2,1);
+}
+#p2 .p2-module.is-open .p2-module__media img{transform:scale(1);}
+#p2 .p2-module__media::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(90deg, rgba(9,19,34,0) 58%, rgba(9,19,34,.82) 100%),
+    linear-gradient(0deg, rgba(4,10,18,.72) 0%, rgba(4,10,18,0) 38%);
+  pointer-events:none;
+}
+#p2 .p2-module__media figcaption{
+  position:absolute;
+  left:32px;
+  bottom:28px;
+  z-index:1;
+  font-size:15px;
+  line-height:1.5;
+  letter-spacing:.06em;
+  color:rgba(238,244,250,.78);
+}
+
+#p2 .p2-module__text{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+  padding:56px 60px;
+}
+#p2 .p2-module__eyebrow{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1;
+  letter-spacing:.18em;
+  color:var(--data);
+}
+#p2 .p2-module__eyebrow i{
+  display:block;
+  width:28px;
+  height:1px;
+  background:rgba(238,244,250,.24);
+}
+#p2 .p2-module__text h3{
+  margin:16px 0 0;
+  font-size:76px;
+  line-height:1.05;
+  font-weight:800;
+  color:#fff;
+}
+#p2 .p2-module__lead{
+  margin-top:12px;
+  font-size:24px;
+  line-height:1.45;
+  color:rgba(238,244,250,.88);
+}
+#p2 .p2-module__body{
+  max-width:620px;
+  margin-top:26px;
+  font-size:21px;
+  line-height:1.82;
+  color:rgba(206,218,232,.84);
+}
+#p2 .p2-module__stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  margin-top:36px;
+  padding-top:30px;
+  border-top:1px solid rgba(255,255,255,.13);
+}
+#p2 .p2-module__stats div{min-width:0;}
+#p2 .p2-module__stats b{
+  display:block;
+  font-size:32px;
+  line-height:1.15;
+  font-weight:700;
+  color:var(--data);
+  white-space:nowrap;
+}
+#p2 .p2-module__stats span{
+  display:block;
+  margin-top:7px;
+  font-size:13px;
+  line-height:1.5;
+  letter-spacing:.06em;
+  color:rgba(196,210,224,.62);
+}
+
+#p2 .p2-module__close{
+  position:absolute;
+  top:20px;
+  right:22px;
+  z-index:4;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 15px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;
+  background:rgba(8,16,28,.58);
+  color:rgba(238,244,250,.82);
+  font:inherit;
+  font-size:13px;
+  letter-spacing:.08em;
+  cursor:pointer;
+  transition:border-color .2s ease, color .2s ease, background .2s ease;
+}
+#p2 .p2-module__close:hover{
+  border-color:var(--data);
+  color:#fff;
+  background:rgba(13,26,45,.9);
+}
+#p2 .p2-module__close > span[aria-hidden]{
+  font-size:16px;
+  line-height:1;
+}
+
+/* 内容比幕布晚一点出现，形成“拉出后落位”的层次 */
+#p2 .p2-module__media,
+#p2 .p2-module__text,
+#p2 .p2-module__close{
+  opacity:0;
+  transform:translateX(36px);
+  transition:opacity .42s ease, transform .58s cubic-bezier(.22,.75,.2,1);
+}
+#p2 .p2-module.is-open .p2-module__media,
+#p2 .p2-module.is-open .p2-module__text,
+#p2 .p2-module.is-open .p2-module__close{
+  opacity:1;
+  transform:translateX(0);
+  transition-delay:.16s;
+}
+#p2 .p2-module.is-open .p2-module__close{transition-delay:.3s;}
+
+/* ---------- 降动效 ---------- */
+@media (prefers-reduced-motion: reduce){
+  #p2 .kicker,
+  #p2 .dek,
+  #p2 .p2-headline h2,
+  #p2 .p2-module__media,
+  #p2 .p2-module__text,
+  #p2 .p2-module__close{
+    opacity:1;
+    transform:none;
+  }
+  #p2 .p2-rule{width:84px;}
+  #p2 .kicker,
+  #p2 .dek,
+  #p2 .p2-rule,
+  #p2 .p2-headline h2{animation:none;}
+  #p2 .p2-module__panel,
+  #p2 .p2-module__scrim,
+  #p2 .p2-module__media img{transition:none;}
+}
