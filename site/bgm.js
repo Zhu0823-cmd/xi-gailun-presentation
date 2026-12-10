@@ -4,7 +4,7 @@
   var audio = document.getElementById('bgm-track');
   if (!audio) return;
 
-  /* 有背景音乐的页：P1–P2、P7–P18（P18 单独做 07 段渐升/文字渐降） */
+  /* 有背景音乐的页：P1–P2、P7–P18（P18 渐升到峰值后保持） */
   var MUSIC_PAGES = {
     p1: 1, p2: 1,
     p7: 1, p8: 1, p9: 1, p10: 1, p11: 1,
@@ -24,6 +24,7 @@
   var muted = false;
   var curtainRoot = null;
   var curtainFrame = null;
+  var pauseTimer = 0;
   var unlocked = false;
 
   audio.loop = true;
@@ -118,6 +119,20 @@
     }
   }
 
+  function clearPause() {
+    if (pauseTimer) {
+      clearTimeout(pauseTimer);
+      pauseTimer = 0;
+    }
+  }
+
+  function pauseAudio() {
+    audio.pause();
+    if (ctx && ctx.state === 'running') {
+      try { ctx.suspend(); } catch (err) { /* ignore */ }
+    }
+  }
+
   function resumeContext() {
     if (ctx && ctx.state === 'suspended') {
       var p = ctx.resume();
@@ -150,28 +165,45 @@
   }
 
   function startCurtain() {
+    clearPause();
     resumeContext();
-    if (audio.paused) {
+    bindCurtain();
+    var wasPaused = audio.paused;
+    if (wasPaused) {
       audio.volume = 1;
       setLevel(0, 0);
     }
     tryPlay();
-    bindCurtain();
-    setLevel(CURTAIN_PEAK, curtainFinaleShown() ? 600 : CURTAIN_RISE_MS);
+    if (curtainFinaleShown()) {
+      setLevel(CURTAIN_PEAK, 600);
+      return;
+    }
+    if (wasPaused || Math.abs(currentLevel() - CURTAIN_PEAK) > 0.02) {
+      setLevel(CURTAIN_PEAK, CURTAIN_RISE_MS);
+    }
   }
 
   function startMusic() {
+    clearPause();
     resumeContext();
-    if (audio.paused) {
+    var wasPaused = audio.paused;
+    if (wasPaused) {
       audio.volume = 1;
       setLevel(0, 0);
     }
     tryPlay();
-    setLevel(LEVEL, FADE_IN);
+    if (wasPaused || Math.abs(currentLevel() - LEVEL) > 0.02) {
+      setLevel(LEVEL, FADE_IN);
+    }
   }
 
   function stopMusic() {
+    clearPause();
     setLevel(0, FADE_OUT);
+    pauseTimer = setTimeout(function () {
+      pauseTimer = 0;
+      if (!hasMusic(activeId()) || muted) pauseAudio();
+    }, FADE_OUT + 80);
   }
 
   function sync(force) {
@@ -196,18 +228,17 @@
     resumeContext();
     if (muted) return;
 
-    /* 第一次手势即让音频元素起播（无音乐页先静音），后续切页才能顺利渐起 */
-    if (audio.paused) {
-      audio.volume = 1;
-      setLevel(0, 0);
-    }
-    tryPlay();
-
     var id = activeId();
-    if (hasMusic(id)) {
-      if (id === 'p18') startCurtain();
-      else setLevel(LEVEL, FADE_IN);
+    if (!hasMusic(id)) return;
+
+    /* 已经在目标音量附近时不要重复起播/重排增益，避免切页时的细小卡顿 */
+    if (!audio.paused) {
+      var lvl = currentLevel();
+      if (id === 'p18' ? lvl > 0.02 : lvl > LEVEL - 0.02) return;
     }
+
+    if (id === 'p18') startCurtain();
+    else startMusic();
   }
 
   document.addEventListener('pointerdown', onGesture, true);
@@ -221,14 +252,15 @@
       event.stopPropagation();
       muted = !muted;
       if (muted) {
+        clearPause();
         setLevel(0, 420);
+        pauseTimer = setTimeout(function () {
+          pauseTimer = 0;
+          pauseAudio();
+        }, 460);
       } else {
+        clearPause();
         resumeContext();
-        if (audio.paused) {
-          audio.volume = 1;
-          setLevel(0, 0);
-        }
-        tryPlay();
         sync(true);
       }
     }
@@ -277,6 +309,18 @@
   Array.prototype.forEach.call(document.querySelectorAll('iframe'), bindFrameGestures);
 
   /* 初始页：尝试自动起播；被拦截时等第一次点击/按键 */
+  /* 切到后台标签/最小化：立即停，回来按当前页恢复 */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      clearPause();
+      setLevel(0, 0);
+      pauseAudio();
+    } else if (!muted && hasMusic(activeId())) {
+      resumeContext();
+      sync(true);
+    }
+  });
+
   bindCurtain();
   sync(true);
 
