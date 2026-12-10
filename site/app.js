@@ -28,6 +28,13 @@
     // 顶栏/进度轨贴屏幕边，但按同一比例缩放，避免 4K 上太小、小屏上太大
     var ui = Math.max(0.62, Math.min(2.2, s));
     document.documentElement.style.setProperty('--ui', ui);
+    var badge = $('#partBadgeOut');
+    if (badge) {
+      badge.style.left = (x + 72 * s) + 'px';
+      var roomy = y > 40;
+      badge.classList.toggle('is-compact', !roomy);
+      badge.style.top = (roomy ? (y / 2 - 17 * ui) : 2) + 'px';
+    }
   }
   window.addEventListener('resize', fitStage);
   fitStage();
@@ -290,6 +297,15 @@
     $('#chromePage').textContent = (s.dataset.kind === 'page')
       ? (s.dataset.p || '') + ' / ' + totalPages
       : '转场';
+    var badge = $('#partBadgeOut');
+    if (badge) {
+      clearTimeout(badgeTimer);
+      if (s.id === 'p6') {
+        badgeTimer = setTimeout(function () { badge.classList.add('is-on'); }, 380);
+      } else {
+        badge.classList.remove('is-on');
+      }
+    }
     var t = $('#railTime');
     if (t) t.textContent = mmss(starts[idx]);
     segs.forEach(function (seg, i) {
@@ -1539,6 +1555,7 @@
 
   /* ---------- 导航 ---------- */
   var pauseTimer = 0;
+  var badgeTimer = 0;
   function go(i, direct) {
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (p34.running) {

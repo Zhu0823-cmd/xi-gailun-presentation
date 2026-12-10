@@ -444,3 +444,29 @@ html[data-sec="cream"] body[data-section="06"] .chrome .ghost-btn{
 /* morph 背景克隆层：冻结旧 scrim，避免跨段切 data-section 时闪暗 */
 #backdrop.bd-frozen::after{content:none!important;}
 #backdrop .bd-frozen-scrim{position:absolute;inset:0;pointer-events:none;z-index:0;}
+
+/* P6 沙盘页：角标移到舞台外（屏幕顶部留白），避免压住沙盘自带的标题卡 */
+.part-badge-out{
+  position:absolute;left:calc(72px * var(--ui));top:calc(10px * var(--ui));
+  z-index:6;display:flex;align-items:center;gap:calc(10px * var(--ui));
+  font-family:var(--mono);font-size:calc(19px * var(--ui));letter-spacing:.16em;
+  color:#E9EEF6;text-shadow:0 2px 12px rgba(0,0,0,.65);
+  opacity:0;transform:translateY(-6px);
+  transition:opacity .3s var(--ease),transform .3s var(--ease);
+  pointer-events:none;white-space:nowrap;
+}
+.part-badge-out.is-on{opacity:1;transform:translateY(0);}
+.part-badge-out .owner{
+  width:calc(32px * var(--ui));height:calc(32px * var(--ui));
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50%;
+  color:var(--accent);font-size:calc(13px * var(--ui));letter-spacing:.04em;
+}
+/* 舞台内不再重复显示 P6 角标 */
+#p6 .part-tag{display:none;}
+
+/* 没有顶部留白时：紧凑角标贴顶，只压卡片圆角边、不碰文字 */
+.part-badge-out.is-compact{font-size:calc(13px * var(--ui));letter-spacing:.12em;gap:calc(7px * var(--ui));}
+.part-badge-out.is-compact .owner{
+  width:calc(22px * var(--ui));height:calc(22px * var(--ui));font-size:calc(10px * var(--ui));
+}
