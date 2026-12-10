@@ -4,19 +4,29 @@
   var audio = document.getElementById('bgm-track');
   if (!audio) return;
 
-  /* 有背景音乐的页：P1–P2、P7–P17 */
+  /* 有背景音乐的页：P1–P2、P7–P18（P18 单独做 07 段渐升/文字渐降） */
   var MUSIC_PAGES = {
     p1: 1, p2: 1,
     p7: 1, p8: 1, p9: 1, p10: 1, p11: 1,
-    p12: 1, p13: 1, p14: 1, p15: 1, p16: 1, p17: 1
+    p12: 1, p13: 1, p14: 1, p15: 1, p16: 1, p17: 1,
+    p18: 1
   };
 
   var LEVEL = 0.24;       /* 背景音量，约 24% */
   var FADE_IN = 900;      /* 进入有音乐页渐起 */
   var FADE_OUT = 900;     /* 离开有音乐页渐收 */
 
+  /* P18 谢幕：07 段渐升，"感谢聆听"文字出现时渐降 */
+  var CURTAIN_PEAK = 0.50;
+  var CURTAIN_RISE_MS = 6000;
+  var CURTAIN_LOW = 0.12;
+  var CURTAIN_DUCK_MS = 2200;
+
   var currentId = null;
   var muted = false;
+  var curtainRoot = null;
+  var curtainFrame = null;
+  var curtainObserver = null;
   var unlocked = false;
 
   audio.loop = true;
@@ -118,6 +128,53 @@
     }
   }
 
+  function curtainFinaleShown() {
+    return Boolean(curtainRoot && curtainRoot.classList.contains('is-finale'));
+  }
+
+  function cueCurtainFinale() {
+    if (currentId !== 'p18' || muted) return;
+    setLevel(CURTAIN_LOW, CURTAIN_DUCK_MS);
+  }
+
+  function bindCurtain() {
+    var frame = document.querySelector('#p18 iframe');
+    if (!frame) return;
+    if (frame !== curtainFrame) {
+      curtainFrame = frame;
+      frame.addEventListener('load', attachCurtainRoot);
+    }
+    attachCurtainRoot();
+  }
+
+  function attachCurtainRoot() {
+    var root = null;
+    try {
+      root = curtainFrame && curtainFrame.contentDocument &&
+        curtainFrame.contentDocument.querySelector('#curtain-call');
+    } catch (err) { return; }
+    if (!root || root === curtainRoot) return;
+    curtainRoot = root;
+    if (curtainObserver) curtainObserver.disconnect();
+    curtainObserver = new MutationObserver(function () {
+      if (currentId === 'p18' && curtainRoot.classList.contains('is-finale')) cueCurtainFinale();
+    });
+    curtainObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
+    if (currentId === 'p18' && root.classList.contains('is-finale')) cueCurtainFinale();
+  }
+
+  function startCurtain() {
+    resumeContext();
+    if (audio.paused) {
+      audio.volume = 1;
+      setLevel(0, 0);
+    }
+    tryPlay();
+    bindCurtain();
+    if (curtainFinaleShown()) setLevel(CURTAIN_LOW, 600);
+    else setLevel(CURTAIN_PEAK, CURTAIN_RISE_MS);
+  }
+
   function startMusic() {
     resumeContext();
     if (audio.paused) {
@@ -139,7 +196,8 @@
     currentId = id;
 
     if (hasMusic(id) && !muted) {
-      startMusic();
+      if (id === 'p18') startCurtain();
+      else startMusic();
     } else {
       stopMusic();
     }
@@ -152,13 +210,18 @@
     if (wasSuspended) setLevel(0, 0);
     resumeContext();
     if (muted) return;
-    if (hasMusic(activeId())) {
-      if (audio.paused) {
-        audio.volume = 1;
-        setLevel(0, 0);
-      }
-      tryPlay();
-      setLevel(LEVEL, FADE_IN);
+
+    /* 第一次手势即让音频元素起播（无音乐页先静音），后续切页才能顺利渐起 */
+    if (audio.paused) {
+      audio.volume = 1;
+      setLevel(0, 0);
+    }
+    tryPlay();
+
+    var id = activeId();
+    if (hasMusic(id)) {
+      if (id === 'p18') startCurtain();
+      else setLevel(LEVEL, FADE_IN);
     }
   }
 
@@ -209,7 +272,27 @@
     audio.volume = 0;
   }
 
+  /* 嵌入页的点击/按键也能解锁主页面音频 */
+  function bindFrameGestures(frame) {
+    if (!frame || frame.__bgmFrameBound) return;
+    frame.__bgmFrameBound = true;
+    function attach() {
+      try {
+        var doc = frame.contentDocument;
+        if (!doc || doc.__bgmGestureBound) return;
+        doc.__bgmGestureBound = true;
+        doc.addEventListener('pointerdown', onGesture, true);
+        doc.addEventListener('keydown', onGesture, true);
+      } catch (err) { /* 跨域时忽略 */ }
+    }
+    frame.addEventListener('load', attach);
+    attach();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('iframe'), bindFrameGestures);
+
   /* 初始页：尝试自动起播；被拦截时等第一次点击/按键 */
+  bindCurtain();
   sync(true);
 
   window.__bgm = {
@@ -226,6 +309,7 @@
         paused: audio.paused,
         level: +Number(currentLevel()).toFixed(3),
         context: ctx ? ctx.state : null,
+        curtainFinale: curtainFinaleShown(),
         graph: useGraph
       };
     }
