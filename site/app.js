@@ -65,9 +65,6 @@
     acc += (+s.dataset.sec || 0);
   });
 
-  var railTotal = $('#railTotal');
-  if (railTotal) railTotal.textContent = '/ ' + mmss(totalSec);
-
   /* ---------- 数据卡数字增长 ---------- */
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -333,8 +330,6 @@
       var p5tagBack = $('#p5 .part-tag');
       if (p5tagBack) p5tagBack.style.opacity = '';
     }
-    var t = $('#railTime');
-    if (t) t.textContent = mmss(starts[idx]);
     segs.forEach(function (seg, i) {
       seg.classList.toggle('is-now', i === idx);
       seg.classList.toggle('is-done', i < idx);
@@ -1718,39 +1713,25 @@
     if (p7Index < 0) return;
 
     sandboxExiting = true;
-    var mask = ensureSandboxMask();
-    mask.style.visibility = 'visible';
-    mask.style.pointerEvents = 'auto';
-    requestAnimationFrame(function () { mask.style.opacity = '1'; });
-
-    setTimeout(function () {
-      var p5 = $('#p5');
-      if (p5) {
-        var frame = p5.querySelector('iframe');
-        if (frame) {
-          frame.style.visibility = 'hidden';
-          frame.style.pointerEvents = 'none';
-        }
-        var tag = p5.querySelector('.part-tag');
-        if (tag) tag.style.opacity = '0';
+    var p5 = $('#p5');
+    if (p5) {
+      var frame = p5.querySelector('iframe');
+      if (frame) {
+        frame.style.visibility = 'hidden';
+        frame.style.pointerEvents = 'none';
       }
-      sandboxOn = false;
-      if (app) app.classList.remove('is-sandbox');
-      var badge = $('#partBadgeOut');
-      if (badge) {
-        badge.classList.remove('is-on');
-        badge.style.opacity = '0';
-      }
-      commitSlideSwitch(p7Index);
-      setTimeout(function () {
-        mask.style.opacity = '0';
-        mask.style.pointerEvents = 'none';
-        setTimeout(function () {
-          mask.style.visibility = 'hidden';
-          sandboxExiting = false;
-        }, 1250);
-      }, 900);
-    }, 900);
+      var tag = p5.querySelector('.part-tag');
+      if (tag) tag.style.opacity = '0';
+    }
+    sandboxOn = false;
+    if (app) app.classList.remove('is-sandbox');
+    var badge = $('#partBadgeOut');
+    if (badge) {
+      badge.classList.remove('is-on');
+      badge.style.opacity = '0';
+    }
+    commitSlideSwitch(p7Index);
+    sandboxExiting = false;
   }
 
   // 供应链页（P5）进入内嵌沙盘：角标切到屏幕顶部并改成「04 第四部分 · 推演场」

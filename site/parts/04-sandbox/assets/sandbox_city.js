@@ -4794,6 +4794,7 @@ window.initCitySandbox = function (ctx) {
     const dnBtn = document.getElementById('btn-day-night');
     if (dnBtn) dnBtn.textContent = '切换白天';
     document.body.classList.add('ending-active');
+    try { window.parent.postMessage({ type: 'sandbox:ending' }, '*'); } catch (err) {}
     nodeListPanel.style.display = 'none';
     detailPanel.style.display = 'none';
     diveStart = {
@@ -4998,10 +4999,12 @@ window.initCitySandbox = function (ctx) {
           restoreBtn.style.opacity = '0.32';
           restoreBtn.style.pointerEvents = 'auto';
           // 全屏彻底清晰后，若在全组整合主站内则静默无缝交接至真 P7
-          if (!deckNavSent && window.top && window.top !== window) {
+          if (!deckNavSent && window.parent) {
             deckNavSent = true;
-            const step = 1; // P6 沙盘页已删除，结束后前进 1 页到 P7
-            try { window.top.postMessage({ deckNav: step }, '*'); } catch (err) {}
+            // 原动画彻底落定后再交接，给最后的清晰 P7 画面留 0.75s 呼吸
+            setTimeout(function () {
+              try { window.parent.postMessage({ type: 'sandbox:end' }, '*'); } catch (err) {}
+            }, 750);
           }
         }
       }

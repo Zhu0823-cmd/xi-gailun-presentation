@@ -889,68 +889,6 @@
     aside.metrics-panel { height: auto; border-left: none; border-top: 1px solid var(--panel-border); }
     .metric-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
   }
-
-/* ---------- 结束：从城市俯冲入河 → 水幕 → 白场交棒 P7 ---------- */
-.ending-water{
-  position:fixed;inset:0;z-index:30000;pointer-events:none;overflow:hidden;
-  opacity:0;visibility:hidden;
-  transition:opacity 2.8s cubic-bezier(.2,.7,.2,1),visibility 0s linear 2.8s;
-  background:
-    radial-gradient(120% 90% at 50% -10%, #d9fbff 0%, #66d3ea 16%, #12789d 40%, #06364f 70%, #010b14 100%);
-}
-.ending-water.is-on{
-  opacity:1;visibility:visible;transition-delay:0s;
-  animation:endingSink 3.2s cubic-bezier(.2,.7,.2,1) both;
-}
-@keyframes endingSink{
-  from{transform:scale(1.16) translateY(-2%);}
-  to{transform:scale(1.02) translateY(1%);}
-}
-.ending-water::before{
-  content:"";position:absolute;inset:-24%;
-  background:
-    radial-gradient(ellipse 60% 28% at 20% 18%, rgba(220,255,255,.42), transparent 60%),
-    radial-gradient(ellipse 50% 22% at 78% 32%, rgba(180,250,255,.32), transparent 62%),
-    radial-gradient(ellipse 70% 30% at 50% 66%, rgba(80,210,235,.22), transparent 65%),
-    repeating-linear-gradient(112deg, transparent 0 42px, rgba(210,255,255,.12) 42px 44px, transparent 44px 96px);
-  mix-blend-mode:screen;opacity:.68;
-  animation:endingCaustic 5.6s linear infinite;
-}
-@keyframes endingCaustic{
-  from{transform:translate3d(-3%,-2%,0) rotate(0deg);}
-  to{transform:translate3d(3%,2%,0) rotate(2deg);}
-}
-.ending-water::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg, rgba(235,255,255,.70) 0%, rgba(120,225,245,.22) 22%, transparent 48%, rgba(0,8,16,.35) 100%);
-}
-.ending-water__surface{
-  position:absolute;left:-8%;right:-8%;top:-2%;height:34%;
-  background:linear-gradient(180deg, rgba(238,255,255,.92), rgba(140,235,250,.32) 40%, transparent);
-  filter:blur(8px);
-  animation:endingSurface 3.8s ease-in-out infinite alternate;
-}
-@keyframes endingSurface{
-  from{transform:translateY(-2%) scaleY(.94);opacity:.72;}
-  to{transform:translateY(3%) scaleY(1.06);opacity:.98;}
-}
-.ending-water__bubbles{
-  position:absolute;inset:0;
-  background-image:
-    radial-gradient(circle at 18% 78%, rgba(220,255,255,.55) 0 2px, transparent 3px),
-    radial-gradient(circle at 72% 62%, rgba(220,255,255,.45) 0 3px, transparent 4px),
-    radial-gradient(circle at 42% 88%, rgba(220,255,255,.38) 0 2px, transparent 3px),
-    radial-gradient(circle at 84% 84%, rgba(220,255,255,.42) 0 2px, transparent 3px),
-    radial-gradient(circle at 28% 48%, rgba(220,255,255,.30) 0 2px, transparent 3px);
-  background-size:260px 260px,340px 340px,220px 220px,300px 300px,240px 240px;
-  opacity:.7;
-  animation:endingBubbles 4.2s linear infinite;
-}
-@keyframes endingBubbles{
-  from{transform:translate3d(0,6%,0);}
-  to{transform:translate3d(0,-8%,0);}
-}
-
 </style>
 <script src="../../sfx.js"></script>
 </head>
@@ -1742,43 +1680,13 @@ function setMode(m) { citySandbox.setMode(m); }
 function setFocus(k) { citySandbox.setFocus(k); }
 function handleSandboxClick(x, y) { citySandbox.handleSandboxClick(x, y); }
 
-
-let ending = false;
-let endingT = 0;
-const endingStartPos = new THREE.Vector3();
-const endingEndPos = new THREE.Vector3(DEFAULT_CAM.tx + 46, 6, DEFAULT_CAM.tz + 96);
-
-function startEnding() {
-  if (ending) return;
-  ending = true;
-  endingT = 0;
-  endingStartPos.copy(camera.position);
-  document.body.classList.add('ending-active');
-  var water = document.getElementById('endingWater');
-  if (water) water.classList.add('is-on');
-  try { window.parent.postMessage({ type: 'sandbox:ending' }, '*'); } catch (err) {}
-  setTimeout(function () {
-    try { window.parent.postMessage({ type: 'sandbox:end' }, '*'); } catch (err) {}
-  }, 3000);
-}
-window.__sandboxEnding = startEnding;
-
-function updateEndingCamera(dt) {
-  endingT += dt;
-  var p = Math.min(1, endingT / 2.8);
-  var e = p * p * (3 - 2 * p);
-  camera.position.lerpVectors(endingStartPos, endingEndPos, e);
-  camera.lookAt(DEFAULT_CAM.tx, 10, DEFAULT_CAM.tz);
-}
-
 let lastTime = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   citySandbox.update(dt);
-  if (ending) updateEndingCamera(dt);
-  else updateCameraAndIntro(dt, citySandbox.getSimTime());
+  updateCameraAndIntro(dt, citySandbox.getSimTime());
   renderer.render(activeRenderScene, camera);
 }
 requestAnimationFrame(animate);
@@ -1792,21 +1700,5 @@ window.addEventListener('resize', () => {
 });
 })();
 </script>
-<script>
-(function () {
-  var btn = document.getElementById('btn-end-show');
-  if (!btn) return;
-  btn.addEventListener('click', function (event) {
-    event.preventDefault();
-    event.stopPropagation();
-    if (window.__sandboxEnding) window.__sandboxEnding();
-    else { try { window.parent.postMessage({ type: 'sandbox:end' }, '*'); } catch (err) {} }
-  });
-})();
-</script>
-<div class="ending-water" id="endingWater" aria-hidden="true">
-  <div class="ending-water__surface"></div>
-  <div class="ending-water__bubbles"></div>
-</div>
 </body>
 </html>
