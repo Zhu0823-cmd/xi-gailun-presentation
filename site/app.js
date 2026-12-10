@@ -303,11 +303,11 @@
     var badge = $('#partBadgeOut');
     if (badge) {
       clearTimeout(badgeTimer);
-      if (sandboxOn) {
-        badgeTimer = setTimeout(function () { badge.classList.add('is-on'); }, 120);
-      } else {
-        badge.classList.remove('is-on');
-      }
+      badge.classList.remove('is-on');
+    }
+    if (s.id !== 'p5') {
+      var p5tag = $('#p5 .part-tag');
+      if (p5tag) p5tag.style.opacity = '';
     }
     var t = $('#railTime');
     if (t) t.textContent = mmss(starts[idx]);
@@ -1675,17 +1675,15 @@
     if (d.type === 'supply:enter-sandbox') {
       sandboxOn = true;
       if (deckEl) deckEl.classList.add('is-sandbox');
-      if (badge) {
-        clearTimeout(badgeTimer);
-        badgeTimer = setTimeout(function () { badge.classList.add('is-on'); }, 120);
-      }
+      if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); }
+      var p5t = $('#p5 .part-tag');
+      if (p5t) p5t.style.opacity = '0';
     } else if (d.type === 'supply:exit-sandbox') {
       sandboxOn = false;
       if (deckEl) deckEl.classList.remove('is-sandbox');
-      if (badge) {
-        clearTimeout(badgeTimer);
-        badge.classList.remove('is-on');
-      }
+      if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); }
+      var p5x = $('#p5 .part-tag');
+      if (p5x) p5x.style.opacity = '';
     }
   });
 
