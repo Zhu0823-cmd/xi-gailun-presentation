@@ -187,7 +187,6 @@ h1 span{color:var(--muted);font-weight:400;}
   *{transition-duration:.01ms !important;animation-duration:.01ms !important;}
 }
 </style>
-<script src="../sfx.js"></script>
 </head>
 <body>
 
@@ -2270,7 +2269,6 @@ var UI = (function () {
       el.setAttribute('aria-label', '查看：' + n.prov + ' ' + n.name);
       el.addEventListener('click', function (ev) {
         ev.stopPropagation();
-        if (window.SFX) SFX.play('ping');
         select(STATE.selected === n.id ? null : n.id);
       });
       el.addEventListener('pointerenter', function () { setHover(n.id); });
@@ -2600,7 +2598,6 @@ var UI = (function () {
 
     $$('.layer').forEach(function (b) {
       b.addEventListener('click', function () {
-        if (window.SFX) { SFX.play('whoosh'); SFX.play('toggle'); }
         switchView(+b.dataset.view);
       });
     });
