@@ -890,6 +890,7 @@
     .metric-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
   }
 </style>
+<script src="../../sfx.js"></script>
 </head>
 <body class="mode-normal stage-intro">
 <div id="app">
@@ -1083,8 +1084,12 @@
   function resetCamera() {
     setFocus('overview');
   }
-  document.getElementById('btn-reset-view').addEventListener('click', resetCamera);
+  document.getElementById('btn-reset-view').addEventListener('click', function () {
+    if (window.SFX) SFX.play('whoosh');
+    resetCamera();
+  });
   document.getElementById('btn-replay-intro').addEventListener('click', () => {
+    if (window.SFX) SFX.play('click');
     replayIntro();
   });
   window.addEventListener('keydown', (e) => {

@@ -3119,6 +3119,7 @@ window.initCitySandbox = function (ctx) {
   const listBody = nodeListPanel.querySelector('#ch5-list-body');
   const listToggle = nodeListPanel.querySelector('#ch5-list-toggle');
   listToggle.onclick = () => {
+    if (window.SFX) SFX.play('toggle');
     listCollapsed = !listCollapsed;
     listBody.style.display = listCollapsed ? 'none' : 'block';
     listToggle.textContent = listCollapsed ? '展开' : '收起';
@@ -3137,7 +3138,7 @@ window.initCitySandbox = function (ctx) {
         <span style="overflow:hidden;text-overflow:ellipsis;">${d.name}</span>
       </span>
       <span style="font-size:10px;color:#94a3b8;flex-shrink:0;">${d.zone}</span>`;
-    row.onclick = () => selectEntity(id);
+    row.onclick = () => { if (window.SFX) SFX.play('ping'); selectEntity(id); };
     listBody.appendChild(row);
     listRowMap.set(id, row);
   });
@@ -4338,6 +4339,7 @@ window.initCitySandbox = function (ctx) {
     dnBtn.textContent = '切换白天';
     dnBtn.title = '平滑切换数字孪生夜景 / 清透晴昼模式';
     dnBtn.onclick = () => {
+      if (window.SFX) SFX.play('toggle');
       isDayTarget = !isDayTarget;
       dnBtn.textContent = isDayTarget ? '切换夜景' : '切换白天';
     };
@@ -4785,6 +4787,7 @@ window.initCitySandbox = function (ctx) {
 
   function triggerEnding() {
     if (endPhase !== 'idle') return;
+    if (window.SFX) SFX.play('whooshLong');
     clearSelection(false);
     isDayTarget = false;
     const dnBtn = document.getElementById('btn-day-night');
@@ -4802,6 +4805,7 @@ window.initCitySandbox = function (ctx) {
   }
 
   function triggerSupernovaBurst() {
+    if (window.SFX) SFX.play('burst');
     endPhase = 'burst';
     endTimer = 0;
     cityRoot.visible = false;
@@ -4907,6 +4911,7 @@ window.initCitySandbox = function (ctx) {
         }
         if (u >= 1) {
           endPhase = 'underwater_dark';
+          if (window.SFX) SFX.play('underwater');
           endTimer = 0;
           endFlashEl.style.opacity = '1';
           endSplashEl.style.opacity = '0';
@@ -4916,6 +4921,7 @@ window.initCitySandbox = function (ctx) {
         endTimer += dt;
         if (endTimer >= 0.30) {
           endPhase = 'wet_reveal';
+          if (window.SFX) SFX.play('splash');
           endTimer = 0;
           buildRealisticLensDrops();
           renderDropsWithZigzagWipe(0, 1);
@@ -4953,6 +4959,7 @@ window.initCitySandbox = function (ctx) {
         endTimer += dt;
         if (endTimer >= 0.35) {
           endPhase = 'wipe_band';
+          if (window.SFX) SFX.play('wipe');
           endTimer = 0;
         }
       } else if (endPhase === 'wipe_band') {
@@ -4983,6 +4990,7 @@ window.initCitySandbox = function (ctx) {
         dropCanvas.style.opacity = (1 - qEase).toFixed(4);
         if (q >= 1) {
           endPhase = 'done';
+          if (window.SFX) SFX.play('chime');
           endTimer = 0;
           endP7El.style.opacity = '1';
           dropCanvas.style.opacity = '0';

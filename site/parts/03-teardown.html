@@ -189,6 +189,7 @@ body.is-entered .ctrls{transition-delay:.14s;}
   *{transition-duration:.01ms !important;animation-duration:.01ms !important;}
 }
 </style>
+<script src="../sfx.js"></script>
 </head>
 <body>
 
@@ -9487,6 +9488,7 @@ function selectPart(id) {
     var p = PART_MAP[id];
     if (!p) return;
     STATE.selected = id;
+    if (window.SFX) SFX.play('ping');
     STATE.layer = p.layer;
     ensurePickBox(p);
   }
@@ -10067,15 +10069,24 @@ function bindUI() {
   $$('.layer').forEach(function (b) {
     b.addEventListener('click', function () {
       stopStep();
-      setLayer(parseInt(b.dataset.layer, 10));
+      var ln = parseInt(b.dataset.layer, 10);
+      setLayer(ln);
+      if (window.SFX) SFX.play('layer' + ln);
     });
   });
 
   $('#btnStep').addEventListener('click', function () {
-    if (STATE.allExplode) assembleAll(); else explodeAll();
+    if (STATE.allExplode) { if (window.SFX) SFX.play('assemble'); assembleAll(); }
+    else { if (window.SFX) SFX.play('explode'); explodeAll(); }
   });
-  $('#btnAssemble').addEventListener('click', assembleAll);
-  $('#btnCam').addEventListener('click', function () { stage.resetView(); });
+  $('#btnAssemble').addEventListener('click', function () {
+    if (window.SFX) SFX.play('assemble');
+    assembleAll();
+  });
+  $('#btnCam').addEventListener('click', function () {
+    if (window.SFX) SFX.play('whoosh');
+    stage.resetView();
+  });
 
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;

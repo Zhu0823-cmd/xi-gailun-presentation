@@ -187,6 +187,7 @@ h1 span{color:var(--muted);font-weight:400;}
   *{transition-duration:.01ms !important;animation-duration:.01ms !important;}
 }
 </style>
+<script src="../sfx.js"></script>
 </head>
 <body>
 
@@ -2269,6 +2270,7 @@ var UI = (function () {
       el.setAttribute('aria-label', '查看：' + n.prov + ' ' + n.name);
       el.addEventListener('click', function (ev) {
         ev.stopPropagation();
+        if (window.SFX) SFX.play('ping');
         select(STATE.selected === n.id ? null : n.id);
       });
       el.addEventListener('pointerenter', function () { setHover(n.id); });
@@ -2597,7 +2599,10 @@ var UI = (function () {
     });
 
     $$('.layer').forEach(function (b) {
-      b.addEventListener('click', function () { switchView(+b.dataset.view); });
+      b.addEventListener('click', function () {
+        if (window.SFX) { SFX.play('whoosh'); SFX.play('toggle'); }
+        switchView(+b.dataset.view);
+      });
     });
 
     window.addEventListener('keydown', function (e) {
@@ -2747,6 +2752,7 @@ var UI = (function () {
   function enterSandbox(){
     if (phase !== 'ready' || !activeCam || !activeXaPos) return;
     phase = 'diving';
+    if (window.SFX) SFX.play('whooshLong');
     if (introHud) { introHud.style.opacity = '0'; introHud.style.pointerEvents = 'none'; }
     diveStartTime = performance.now();
     diveCamStart = activeCam.position.clone();
@@ -2760,6 +2766,11 @@ var UI = (function () {
   function goNext(){
     if (phase !== 'supply') return;
     phase = 'morphing';
+    if (window.SFX) {
+      SFX.play('riser', { dur: 3.5 });
+      setTimeout(function () { SFX.play('airy'); }, 900);
+      setTimeout(function () { SFX.play('scanWave'); }, 1700);
+    }
     try { window.parent.postMessage({ type: 'supply:enter-sandbox' }, '*'); } catch (e) {}
 
     // 1) 仅淡出文字、引导线、底部栏、右上角南海诸岛小图与按钮，淡出后彻底 display:none 并停用原 UI.update，绝不复现！
@@ -3051,6 +3062,7 @@ var UI = (function () {
       // 实体化完成 → 先丝滑浮现雄安开场白，等淡入完成后 800ms 再后台静默预加载轻量 3D 沙盘（跳过重复 4K 地球解码，零卡顿！）
       if (p2 >= 1 && phase === 'morphing') {
         phase = 'ready';
+        if (window.SFX) SFX.play('chime');
         if (introHud) {
           introHud.style.display = 'block';
           requestAnimationFrame(function(){ introHud.style.opacity = '1'; });
@@ -3072,9 +3084,11 @@ var UI = (function () {
         cam.lookAt(new THREE.Vector3().lerpVectors(diveLookStart, diveLookEnd, Math.min(1, dEase * 1.35)));
         if (dp > 0.58 && cloudFlash) {
           cloudFlash.style.opacity = String(Math.min(1, (dp - 0.58) / 0.32));
+          if (!window.__cloudSfx) { window.__cloudSfx = true; if (window.SFX) SFX.play('airy'); }
         }
         if (dp >= 1) {
           phase = 'sandbox';
+          if (window.SFX) { SFX.play('impact'); SFX.windStart(); }
           if (introHud) introHud.style.display = 'none';
           if (sandboxFrame) {
             if (!sandboxFrame.src) { sandboxFrame.style.display = 'block'; sandboxFrame.src = './04-sandbox/index.html?direct=1'; }

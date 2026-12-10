@@ -450,6 +450,7 @@
     clearP34Timers();
     p34.running = true;
     p34.target = targetIdx;
+    if (window.SFX) SFX.play('glitch');
     p34.switched = false;
     locked = true;
 
@@ -1598,6 +1599,7 @@
     var previous = slides[idx];
     var s = slides[i];
     if (!direct && morphCan(previous, s)) { runMorph(previous, s, i); return; }
+    if (!direct && previous.id === 'p17' && s === curtain && window.SFX) SFX.play('curtain');
     var entrance = !direct && previous.id === 'p17' && s === curtain
       ? window.prepareCurtainTransition(app, previous, s, contour, reduceCurtainMotion())
       : null;

@@ -400,6 +400,7 @@
     if (swapped) return;
     swapped = true;
 
+    if (window.SFX) { SFX.play('takeoff'); SFX.windStart(); SFX.padStart(26); }
     if (videoEl && videoAvailable) {
       usingVideo = true;
       // 立即设置片头拉平速率（无需依赖 HTTP Range seek，任何服务器下首帧即保持流畅掠门速度）
@@ -610,6 +611,7 @@
         if (!finaleShown && (videoEl.ended || (validDur && cur >= dur - 1.62))) {
           finaleShown = true;
           root.classList.add('is-finale');
+          if (window.SFX) { SFX.play('finaleChord'); SFX.windStop(2.4); SFX.padStop(2.4); }
         }
 
         // 两阶段纯 GPU 60fps 无缝交棒（彻底消除 24fps 降速卡顿与锁帧急停）：

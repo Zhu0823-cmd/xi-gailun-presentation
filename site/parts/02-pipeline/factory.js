@@ -307,6 +307,7 @@
         void handoff.offsetWidth;
         handoff.classList.add('is-handoff-enter');
         code.classList.add('is-code-pulse');
+        if (window.SFX) SFX.play('engine');
       }
     }
 
@@ -469,6 +470,7 @@
       return;
     }
     if (index===stage) return;
+    if (window.SFX) SFX.play('whoosh');
     stopEffect();
     exitStory(index > stage ? 1 : -1);
     travelTarget=index;
@@ -525,11 +527,16 @@
     setValue(1);
     updateNavigation();
     cueCompletion(timeline[stage]);
+    if (window.SFX) SFX.play('check');
     id('announcement').textContent = stage === 6 ? '整车检测完成。下一站，拆开这辆车。' : `${stations[stage].short}工序已完成。`;
   }
 
   function animateEffect(){
     effectRunning=true;
+    if (window.SFX) {
+      var cueMap = { 1: 'weld', 2: 'spray', 3: 'wrench', 4: 'scanBeep', 5: 'clunk', 6: 'scanBeep' };
+      SFX.play(cueMap[stage] || 'clunk');
+    }
     release=stage===6;
     const initial=timeAtValue(stage,value);
     const started=performance.now();
@@ -578,7 +585,7 @@
 
   function run() {
     if(action.disabled||menu.open)return;
-    if(stage===0) {go(1,true);return;}
+    if(stage===0) { if (window.SFX) SFX.play('mechStart'); go(1,true);return; }
     if(effectRunning) {
       stopEffect();
       updateEffect();
@@ -586,6 +593,7 @@
       return;
     }
     if(value>=1){
+      if (window.SFX) SFX.play('click');
       if(stage===6)chapter('next');
       else go(stage+1,true);
       return;
