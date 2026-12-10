@@ -37,3 +37,5 @@ dist/
 
 # 例外：P1 首屏背景视频（体积约 8MB，随仓库部署）
 !site/assets/01/p1-bg.mp4
+# 例外：P18 谢幕穿云运镜视频（体积约 7.7MB，随仓库部署）
+!site/parts/07-curtain/assets/video/curtain-flight.mp4
