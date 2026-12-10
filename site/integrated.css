@@ -573,7 +573,7 @@ html[data-sec="cream"] #p12 .ig-photo figcaption{
 
 .video-player{
   position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;
-  background:rgba(5,8,12,.96);backdrop-filter:blur(7px);
+  background:#05080c;
 }
 .video-player.is-open{display:flex;}
 .video-player__dialog{width:min(92vw,1480px);}
@@ -608,3 +608,8 @@ body.is-video-open .rail{opacity:0;pointer-events:none;}
   bottom:46px;
   z-index:6;
 }
+
+
+/* 视频播放时彻底让嵌入式 3D 页面退出合成 */
+body.is-video-open .slide--embed iframe{visibility:hidden !important;pointer-events:none !important;}
+body.is-video-open .bg-video video{visibility:hidden !important;}

@@ -18,12 +18,26 @@
     } catch (err) {}
   }
 
+  function pauseDeckMotion() {
+    try { if (window.__contour && window.__contour.pause) window.__contour.pause(); } catch (err) {}
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('video'), function (v) {
+        if (v !== video) { try { v.pause(); } catch (err) {} }
+      });
+    } catch (err) {}
+  }
+
+  function resumeDeckMotion() {
+    try { if (window.__contour && window.__contour.resume) window.__contour.resume(); } catch (err) {}
+  }
+
   function open() {
     player.classList.add('is-open');
     player.setAttribute('aria-hidden', 'false');
     document.body.classList.add('is-video-open');
     if (fallback) fallback.hidden = true;
     pauseBgm();
+    pauseDeckMotion();
     try { video.currentTime = 0; } catch (err) {}
     var p = video.play();
     if (p && p.catch) p.catch(function () {});
@@ -36,6 +50,7 @@
     player.classList.remove('is-open');
     player.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('is-video-open');
+    resumeDeckMotion();
     resumeBgm();
     btn.focus();
   }
