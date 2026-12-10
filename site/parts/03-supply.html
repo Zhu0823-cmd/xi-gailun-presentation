@@ -92,17 +92,45 @@ h1 span{color:var(--muted);font-weight:400;}
 /* ---------- 说明 ---------- */
 .caption{
   position:absolute;
-  left:clamp(24px,3vw,44px);
+  left:clamp(26px,3vw,48px);
   top:50%;
   bottom:auto;
   transform:translateY(-50%);
-  width:min(620px,34vw);
+  width:min(700px,40vw);
   transition:opacity .34s var(--ease),transform .34s var(--ease);
   pointer-events:none;
 }
-.caption .k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--cy);}
-.caption h2{font-size:clamp(26px,1.9vw,36px);font-weight:600;margin:8px 0 10px;letter-spacing:.02em;text-wrap:balance;}
-.caption p{font-size:clamp(17px,1.2vw,23px);line-height:1.75;color:var(--muted);text-wrap:balance;}
+.caption .k{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;color:var(--cy);}
+.caption h2{
+  position:relative;z-index:1;
+  font-size:clamp(34px,2.35vw,44px);font-weight:600;
+  margin:10px 0 14px;letter-spacing:.01em;line-height:1.28;
+  text-wrap:balance;
+}
+/* 青蓝“重影”叠层：同标题文字，偏移 + 模糊 + 低透明度 */
+.caption h2{
+  text-shadow:0 0 26px rgba(95,211,230,.16);
+}
+.caption h2::before{
+  content:attr(data-ghost);
+  position:absolute;left:10px;top:13px;right:-10px;
+  z-index:-1;
+  color:var(--cy);
+  opacity:.34;
+  filter:blur(1px) saturate(1.25);
+  pointer-events:none;
+  white-space:inherit;
+}
+.caption h2::after{
+  content:attr(data-ghost);
+  position:absolute;left:-5px;top:-6px;right:5px;
+  z-index:-2;
+  color:rgba(95,211,230,.16);
+  filter:blur(3px);
+  pointer-events:none;
+  white-space:inherit;
+}
+.caption p{font-size:clamp(19px,1.32vw,25px);line-height:1.82;color:var(--muted);text-wrap:balance;}
 
 /* ---------- 层级导航 ---------- */
 .layers{
@@ -2226,6 +2254,12 @@ var UI = (function () {
     '判断发生在这里'
   ];
 
+  function setCapTitle(text) {
+    var el = $('#capT');
+    el.textContent = text;
+    el.setAttribute('data-ghost', text);
+  }
+
   var LABELS = [];
   var raycaster = new T.Raycaster();
   var ndc = new T.Vector2();
@@ -2520,12 +2554,12 @@ var UI = (function () {
 
     if (STATE.selected) {
       var n = NODE_MAP[STATE.selected];
-      $('#capT').textContent = n.prov + '　' + n.name;
+      setCapTitle(n.prov + '　' + n.name);
       $('#capD').textContent = n.desc;
       cap.style.opacity = '1';
       return;
     }
-    $('#capT').textContent = LEAD[STATE.view];
+    setCapTitle(LEAD[STATE.view]);
     $('#capD').textContent = v.desc;
     cap.style.opacity = '1';
   }
