@@ -4991,7 +4991,7 @@ window.initCitySandbox = function (ctx) {
           // 全屏彻底清晰后，若在全组整合主站内则静默无缝交接至真 P7
           if (!deckNavSent && window.top && window.top !== window) {
             deckNavSent = true;
-            const step = (window.parent !== window.top) ? 2 : 1;
+            const step = 1; // P6 沙盘页已删除，结束后前进 1 页到 P7
             try { window.top.postMessage({ deckNav: step }, '*'); } catch (err) {}
           }
         }

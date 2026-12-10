@@ -260,9 +260,16 @@
     return !!frame?.contentDocument?.documentElement?.hasAttribute('data-reduced-motion');
   }
 
+  var lastDeckNavAt = 0;
   window.addEventListener('message', function (e) {
     if (!e.data) return;
-    if (e.data.deckNav) go(idx + e.data.deckNav);
+    if (e.data.deckNav) {
+      var nowNav = performance.now();
+      if (nowNav - lastDeckNavAt < 600) return;
+      lastDeckNavAt = nowNav;
+      var step = e.data.deckNav > 1 ? 1 : (e.data.deckNav < -1 ? -1 : e.data.deckNav);
+      go(idx + step);
+    }
     if (e.data.type === 'teardown:ready') p4Ready = true;
   });
 
