@@ -4788,6 +4788,7 @@ window.initCitySandbox = function (ctx) {
   function triggerEnding() {
     if (endPhase !== 'idle') return;
     if (window.SFX) SFX.play('whooshLong');
+    try { if (window.parent && window.parent.SFX) window.parent.SFX.windStop(1.2); } catch (e) {}
     clearSelection(false);
     isDayTarget = false;
     const dnBtn = document.getElementById('btn-day-night');
