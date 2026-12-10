@@ -517,3 +517,18 @@ html[data-sec="cream"] body[data-section="06"] .chrome .ghost-btn{
     rgba(11,20,35,.40) 74%,
     rgba(11,20,35,.10) 100%);
 }
+
+/* P1 封面：成员署名，与标题文字左对齐、贴底 */
+.ig-credits{
+  position:absolute;
+  left:120px;
+  bottom:56px;
+  margin:0;
+  font-family:var(--mono);
+  font-size:15px;
+  letter-spacing:.22em;
+  color:rgba(214,226,238,.78);
+  text-shadow:0 1px 10px rgba(6,12,22,.55);
+  pointer-events:none;
+  white-space:nowrap;
+}
