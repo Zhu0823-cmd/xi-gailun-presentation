@@ -264,6 +264,33 @@ body{background:#101a2e;}
 .ig-obs-row .t b{font-size:30px;font-weight:600;color:var(--text);}
 .ig-obs-row .t span{font-size:15px;line-height:1.6;color:rgba(160,175,195,.9);}
 
+/* P2 观察点：按上传页的放大版式（1920 基准）
+   pad 77/96 → kicker 77、h2 137（70px）、dek 237（28px）、内容区 315–1003（688 高） */
+#p2{padding:77px 96px;}
+#p2 h2{
+  font-size:70px;line-height:1.2;font-weight:800;
+  margin:34px 0 0;
+}
+#p2 .dek{
+  font-size:28px;line-height:1.5;font-weight:400;max-width:none;
+  margin-top:16px;color:rgba(176,190,210,.92);
+}
+#p2 .s-body{margin-top:36px;}
+#p2 .ig-observe{gap:26px;}
+#p2 .ig-obs-rows{gap:19px;}
+#p2 .ig-obs-row{
+  grid-template-columns:163px 1fr;gap:22px;
+  padding:17px;border-radius:19px;
+  background:rgba(255,255,255,.06);
+  align-items:center;
+}
+#p2 .ig-obs-row .imgslot{height:100%;border-radius:14px;overflow:hidden;}
+#p2 .ig-obs-row .imgslot img{border-radius:14px;}
+#p2 .ig-obs-row .t{gap:10px;}
+#p2 .ig-obs-row .t b{font-size:36px;font-weight:700;}
+#p2 .ig-obs-row .t span{font-size:20px;line-height:1.55;color:rgba(176,190,210,.92);}
+#p2 .ig-observe > .imgslot.filled img{border-radius:19px;}
+
 /* 照片卡（05 内嵌图） */
 .ig-photo{display:flex;flex-direction:column;min-height:0;margin:0;}
 .ig-photo img{width:100%;flex:1 1 0;min-height:120px;object-fit:cover;border-radius:14px;

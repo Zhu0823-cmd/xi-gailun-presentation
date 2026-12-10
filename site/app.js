@@ -115,6 +115,11 @@
         else el.textContent = dec ? target.toFixed(dec) : String(Math.round(target));
       }
       el._raf = requestAnimationFrame(frame);
+      clearTimeout(el._ct);
+      el._ct = setTimeout(function () {
+        if (el._raf) cancelAnimationFrame(el._raf);
+        el.textContent = dec ? target.toFixed(dec) : String(Math.round(target));
+      }, dur + 250);
     });
   }
 
@@ -611,7 +616,7 @@
       ghost.animate([
         { opacity: 1, transform: 'translateY(0) scale(1)' },
         { opacity: 0, transform: 'translateY(-12px) scale(1.006)' }
-      ], { duration: 0.54 * D, delay: 0.04 * D, fill: 'both', easing: EASE });
+      ], { duration: 0.42 * D, delay: 0.02 * D, fill: 'both', easing: EASE });
     }
 
     /* 背景双层交叉淡化 */
