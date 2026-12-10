@@ -640,9 +640,12 @@
           el.style.transformOrigin = '';
           el.style.opacity = '';
           el.style.willChange = '';
-          el.style.height = '';
-          el.style.overflow = '';
         }
+      });
+      $$('[data-morph-h]', ctx.next).forEach(function (el) {
+        el.style.height = '';
+        el.style.overflow = '';
+        el.removeAttribute('data-morph-h');
       });
       clearInline(ctx.next);
       clearInline(ctx.prev);
@@ -679,6 +682,10 @@
     var LAYOUT = 'cubic-bezier(.45,.05,.2,1)';
     var forward = prev.id === 'p16';
 
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 0.2 * D, delay: 0.1 * D, fill: 'both', easing: 'linear'
+    });
+
     var fromCards = $$('.ig-cols > .ig-card', ghost);
     var toCards = $$('.ig-cols > .ig-card', next);
     var gr = ghost.getBoundingClientRect();
@@ -696,13 +703,15 @@
     });
 
     /* 出页前三格：脱离网格，动画到目标竖卡；内容 0–0.5D 淡出 */
-    fromCards.slice(0, 3).forEach(function (el) {
-      var r = el.getBoundingClientRect();
+    var ghostRects = fromCards.slice(0, 3).map(function (el) { return el.getBoundingClientRect(); });
+    fromCards.slice(0, 3).forEach(function (el, i) {
+      var r = ghostRects[i];
       el.style.position = 'absolute';
       el.style.margin = '0';
       el.style.zIndex = '2';
-      el.style.left = ((r.left - gr.left) / S) + 'px';
-      el.style.top = ((r.top - gr.top) / S) + 'px';
+      var sp = (el.offsetParent || ghost).getBoundingClientRect();
+      el.style.left = ((r.left - sp.left) / S) + 'px';
+      el.style.top = ((r.top - sp.top) / S) + 'px';
       el.style.width = (r.width / S) + 'px';
       el.style.height = (r.height / S) + 'px';
     });
@@ -711,30 +720,24 @@
       var t = toCards[i];
       if (!t) return;
       var tr = t.getBoundingClientRect();
+      var tp = (t.offsetParent || next).getBoundingClientRect();
       el.animate([
         { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height },
         {
-          left: ((tr.left - gr.left) / S) + 'px',
-          top: ((tr.top - gr.top) / S) + 'px',
+          left: ((tr.left - tp.left) / S) + 'px',
+          top: ((tr.top - tp.top) / S) + 'px',
           width: (tr.width / S) + 'px',
           height: (tr.height / S) + 'px'
         }
-      ], { duration: 0.68 * D, fill: 'both', easing: LAYOUT });
+      ], { duration: 0.5 * D, fill: 'both', easing: LAYOUT });
 
-      $$('.imgslot, .ig-body', el).forEach(function (c) {
-        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.5 * D, fill: 'both', easing: 'linear' });
-      });
-
-      /* 外壳在 0.64–0.8D 与入页交叉，避免空壳盖住入页卡片 */
-      el.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 0.16 * D, delay: 0.64 * D, fill: 'both', easing: 'linear'
-      });
+      var gBody = el.querySelector('.ig-body');
+      if (gBody) gBody.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.12 * D, fill: 'both', easing: 'linear' });
     });
 
     /* 入页前三张：0–0.64D 透明，0.64–0.8D 换入 */
     toCards.slice(0, 3).forEach(function (t) {
-      t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 0.64 * D, fill: 'both' });
-      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.16 * D, delay: 0.64 * D, fill: 'both', easing: 'linear' });
+      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.2 * D, delay: 0.15 * D, fill: 'both', easing: 'linear' });
     });
 
     if (forward) {
@@ -932,13 +935,15 @@
     $$('.kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
 
     /* 出页卡片脱离网格，绝对定位到当前几何，再动画到目标几何 */
-    fromEls.forEach(function (el) {
-      var r = el.getBoundingClientRect();
+    var fromRects = fromEls.map(function (el) { return el.getBoundingClientRect(); });
+    fromEls.forEach(function (el, i) {
+      var r = fromRects[i];
       el.style.position = 'absolute';
       el.style.margin = '0';
       el.style.zIndex = '2';
-      el.style.left = ((r.left - gr.left) / S) + 'px';
-      el.style.top = ((r.top - gr.top) / S) + 'px';
+      var sp = (el.offsetParent || ghost).getBoundingClientRect();
+      el.style.left = ((r.left - sp.left) / S) + 'px';
+      el.style.top = ((r.top - sp.top) / S) + 'px';
       el.style.width = (r.width / S) + 'px';
       el.style.height = (r.height / S) + 'px';
     });
@@ -946,6 +951,7 @@
     fromEls.forEach(function (el, i) {
       var t = toEls[i];
       var tr = t ? t.getBoundingClientRect() : null;
+      var tp = t ? (t.offsetParent || next).getBoundingClientRect() : null;
       var start = {
         left: parseFloat(el.style.left),
         top: parseFloat(el.style.top),
@@ -953,8 +959,8 @@
         height: parseFloat(el.style.height)
       };
       var end = tr ? {
-        left: (tr.left - gr.left) / S,
-        top: (tr.top - gr.top) / S,
+        left: (tr.left - tp.left) / S,
+        top: (tr.top - tp.top) / S,
         width: tr.width / S,
         height: tr.height / S
       } : start;
@@ -966,14 +972,21 @@
       /* 内容先淡出，避免缩小时文字挤在一起 */
       $$('.ig-en, h3, .ig-list, .v, .k', el).forEach(function (c) {
         if (c.querySelector('*')) return;
-        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.55 * D, fill: 'both', easing: 'linear' });
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.3 * D, fill: 'both', easing: 'linear' });
+      });
+
+      /* 外壳 0.45–0.60D 退场，接到入页数据卡的换入 */
+      el.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 0.18 * D, delay: 0.12 * D, fill: 'both', easing: 'linear'
       });
     });
 
     /* 入页配对元素：0–0.62D 保持透明，0.62–0.8D 交叉换入 */
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 0.25 * D, delay: 0.1 * D, fill: 'both', easing: 'linear'
+    });
     toEls.forEach(function (t) {
-      t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 0.62 * D, fill: 'both' });
-      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.18 * D, delay: 0.62 * D, fill: 'both', easing: 'linear' });
+      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.15 * D, delay: 0.3 * D, fill: 'both', easing: 'linear' });
     });
 
     /* 标题区交叉淡化 */
@@ -1325,7 +1338,7 @@
         el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, delay: 0.02 * D, fill: 'both', easing: 'linear' });
       });
       $$('.ig-pcard', ghost).forEach(function (el) {
-        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.36 * D, delay: 0.02 * D, fill: 'both', easing: 'linear' });
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.18 * D, delay: 0 * D, fill: 'both', easing: 'linear' });
       });
 
       /* 入页：三张生活卡 height 131→559，外壳先实，内容 0.3D 后淡入 */
@@ -1333,6 +1346,7 @@
       if (cards.length) {
         var natural = cards[0].getBoundingClientRect().height / S;
         cards.forEach(function (c) {
+          c.setAttribute('data-morph-h', '1');
           c.style.overflow = 'hidden';
           c.style.height = '131px';
         });
@@ -1340,12 +1354,12 @@
           c.animate([
             { height: '131px' },
             { height: natural + 'px' }
-          ], { duration: 0.68 * D, fill: 'both', easing: LAYOUT });
+          ], { duration: 0.5 * D, fill: 'both', easing: LAYOUT });
         });
         $$('.imgslot, .ig-body', next).forEach(function (el, idx) {
           el.style.opacity = '0';
           el.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 0.3 * D, delay: 0.3 * D + idx * 30, fill: 'both', easing: EASE
+            duration: 0.26 * D, delay: 0.12 * D + idx * 25, fill: 'both', easing: EASE
           });
         });
       }
@@ -1379,6 +1393,10 @@
     var LAYOUT = 'cubic-bezier(.45,.05,.2,1)';
     var forward = prev.id === 'p15';
 
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 0.2 * D, delay: 0.1 * D, fill: 'both', easing: 'linear'
+    });
+
     var fromCards = $$('.ig-cols > .ig-card', ghost);
     var toCards = $$('.ig-cols > .ig-card', next);
     var gr = ghost.getBoundingClientRect();
@@ -1396,13 +1414,15 @@
     });
 
     /* 出页前三张：脱离网格，动画到目标格；内容 0–0.5D 淡出 */
-    fromCards.slice(0, 3).forEach(function (el) {
-      var r = el.getBoundingClientRect();
+    var ghostRects = fromCards.slice(0, 3).map(function (el) { return el.getBoundingClientRect(); });
+    fromCards.slice(0, 3).forEach(function (el, i) {
+      var r = ghostRects[i];
       el.style.position = 'absolute';
       el.style.margin = '0';
       el.style.zIndex = '2';
-      el.style.left = ((r.left - gr.left) / S) + 'px';
-      el.style.top = ((r.top - gr.top) / S) + 'px';
+      var sp = (el.offsetParent || ghost).getBoundingClientRect();
+      el.style.left = ((r.left - sp.left) / S) + 'px';
+      el.style.top = ((r.top - sp.top) / S) + 'px';
       el.style.width = (r.width / S) + 'px';
       el.style.height = (r.height / S) + 'px';
     });
@@ -1411,30 +1431,24 @@
       var t = toCards[i];
       if (!t) return;
       var tr = t.getBoundingClientRect();
+      var tp = (t.offsetParent || next).getBoundingClientRect();
       el.animate([
         { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height },
         {
-          left: ((tr.left - gr.left) / S) + 'px',
-          top: ((tr.top - gr.top) / S) + 'px',
+          left: ((tr.left - tp.left) / S) + 'px',
+          top: ((tr.top - tp.top) / S) + 'px',
           width: (tr.width / S) + 'px',
           height: (tr.height / S) + 'px'
         }
-      ], { duration: 0.68 * D, fill: 'both', easing: LAYOUT });
+      ], { duration: 0.5 * D, fill: 'both', easing: LAYOUT });
 
-      $$('.imgslot, .ig-body', el).forEach(function (c) {
-        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.5 * D, fill: 'both', easing: 'linear' });
-      });
-
-      /* 外壳在 0.64–0.8D 与入页交叉，避免空壳盖住入页卡片 */
-      el.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 0.16 * D, delay: 0.64 * D, fill: 'both', easing: 'linear'
-      });
+      var gBody = el.querySelector('.ig-body');
+      if (gBody) gBody.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.12 * D, fill: 'both', easing: 'linear' });
     });
 
     /* 入页前三张：0–0.64D 透明，0.64–0.8D 换入 */
     toCards.slice(0, 3).forEach(function (t) {
-      t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 0.64 * D, fill: 'both' });
-      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.16 * D, delay: 0.64 * D, fill: 'both', easing: 'linear' });
+      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.2 * D, delay: 0.15 * D, fill: 'both', easing: 'linear' });
     });
 
     if (forward) {
