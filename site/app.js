@@ -504,7 +504,8 @@
       (a === 'p12' && b === 'p13') || (a === 'p13' && b === 'p12') ||
       (a === 'p13' && b === 'p14') || (a === 'p14' && b === 'p13') ||
       (a === 'p14' && b === 'p15') || (a === 'p15' && b === 'p14') ||
-      (a === 'p15' && b === 'p16') || (a === 'p16' && b === 'p15');
+      (a === 'p15' && b === 'p16') || (a === 'p16' && b === 'p15') ||
+      (a === 'p16' && b === 'p17') || (a === 'p17' && b === 'p16');
   }
 
   function morphCan(prev, next) {
@@ -667,7 +668,92 @@
     else if (key === 'p13>p14' || key === 'p14>p13') runMorph1314(prev, next, toIdx);
     else if (key === 'p14>p15' || key === 'p15>p14') runMorph1415(prev, next, toIdx);
     else if (key === 'p15>p16' || key === 'p16>p15') runMorph1516(prev, next, toIdx);
+    else if (key === 'p16>p17' || key === 'p17>p16') runMorph1617(prev, next, toIdx);
     else runMorph1011(prev, next, toIdx);
+  }
+
+  /* ---------- P16 四个特点 ↔ P17 从一座城看一个国家（2×2 → 3 竖卡） ---------- */
+  function runMorph1617(prev, next, toIdx) {
+    var ctx = morphCtx(prev, next, toIdx, { ghostFade: false });
+    var S = ctx.S, D = ctx.D, EASE = ctx.EASE, ghost = ctx.ghost;
+    var LAYOUT = 'cubic-bezier(.45,.05,.2,1)';
+    var forward = prev.id === 'p16';
+
+    var fromCards = $$('.ig-cols > .ig-card', ghost);
+    var toCards = $$('.ig-cols > .ig-card', next);
+    var gr = ghost.getBoundingClientRect();
+
+    $$('.kicker', ghost).forEach(function (el) { el.style.opacity = '0'; });
+
+    ['h2', '.dek', '.s-foot'].forEach(function (sel) {
+      var g = ghost.querySelector(sel);
+      if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.22 * D, fill: 'both', easing: 'linear' });
+      var n = next.querySelector(sel);
+      if (n) {
+        n.style.opacity = '0';
+        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.42 * D, delay: 0.3 * D, fill: 'both', easing: EASE });
+      }
+    });
+
+    /* 出页前三格：脱离网格，动画到目标竖卡；内容 0–0.5D 淡出 */
+    fromCards.slice(0, 3).forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      el.style.position = 'absolute';
+      el.style.margin = '0';
+      el.style.zIndex = '2';
+      el.style.left = ((r.left - gr.left) / S) + 'px';
+      el.style.top = ((r.top - gr.top) / S) + 'px';
+      el.style.width = (r.width / S) + 'px';
+      el.style.height = (r.height / S) + 'px';
+    });
+
+    fromCards.slice(0, 3).forEach(function (el, i) {
+      var t = toCards[i];
+      if (!t) return;
+      var tr = t.getBoundingClientRect();
+      el.animate([
+        { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height },
+        {
+          left: ((tr.left - gr.left) / S) + 'px',
+          top: ((tr.top - gr.top) / S) + 'px',
+          width: (tr.width / S) + 'px',
+          height: (tr.height / S) + 'px'
+        }
+      ], { duration: 0.68 * D, fill: 'both', easing: LAYOUT });
+
+      $$('.imgslot, .ig-body', el).forEach(function (c) {
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.5 * D, fill: 'both', easing: 'linear' });
+      });
+
+      /* 外壳在 0.64–0.8D 与入页交叉，避免空壳盖住入页卡片 */
+      el.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 0.16 * D, delay: 0.64 * D, fill: 'both', easing: 'linear'
+      });
+    });
+
+    /* 入页前三张：0–0.64D 透明，0.64–0.8D 换入 */
+    toCards.slice(0, 3).forEach(function (t) {
+      t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 0.64 * D, fill: 'both' });
+      t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 0.16 * D, delay: 0.64 * D, fill: 'both', easing: 'linear' });
+    });
+
+    if (forward) {
+      /* 第 4 格无对应：0–0.3D 淡出 + 下移 */
+      var g4 = fromCards[3];
+      if (g4) g4.animate([
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: 'translateY(12px)' }
+      ], { duration: 0.3 * D, fill: 'both', easing: 'linear' });
+    } else {
+      /* 反向：P17→P16 的第 4 格新增 */
+      var c4 = toCards[3];
+      if (c4) c4.animate([
+        { opacity: 0, transform: 'translateY(18px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 0.4 * D, delay: 0.45 * D, fill: 'both', easing: EASE });
+    }
+
+    morphDone(ctx);
   }
 
   /* ---------- P7 封面 ↔ P8 设问 ---------- */
@@ -1337,6 +1423,11 @@
 
       $$('.imgslot, .ig-body', el).forEach(function (c) {
         c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 0.5 * D, fill: 'both', easing: 'linear' });
+      });
+
+      /* 外壳在 0.64–0.8D 与入页交叉，避免空壳盖住入页卡片 */
+      el.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 0.16 * D, delay: 0.64 * D, fill: 'both', easing: 'linear'
       });
     });
 
