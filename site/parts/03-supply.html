@@ -2760,6 +2760,7 @@ var UI = (function () {
   function goNext(){
     if (phase !== 'supply') return;
     phase = 'morphing';
+    try { window.parent.postMessage({ type: 'supply:enter-sandbox' }, '*'); } catch (e) {}
 
     // 1) 仅淡出文字、引导线、底部栏、右上角南海诸岛小图与按钮，淡出后彻底 display:none 并停用原 UI.update，绝不复现！
     var fadeSels = ['header.hud', '#leaders', '#labels', '#caption', '#layers', 'figure.inset', 'p.disclaim', '#btn-to-xiongan-transition'];

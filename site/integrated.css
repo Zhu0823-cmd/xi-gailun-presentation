@@ -462,8 +462,8 @@ html[data-sec="cream"] body[data-section="06"] .chrome .ghost-btn{
   border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50%;
   color:var(--accent);font-size:calc(13px * var(--ui));letter-spacing:.04em;
 }
-/* 舞台内不再重复显示 P6 角标 */
-#p6 .part-tag{display:none;}
+/* 进入 P5 内嵌沙盘后，舞台内的 03 角标让位给屏幕顶部的 04 角标 */
+.deck.is-sandbox #p5 .part-tag{opacity:0!important;transition:none!important;}
 
 /* 没有顶部留白时：紧凑角标贴顶，只压卡片圆角边、不碰文字 */
 .part-badge-out.is-compact{font-size:calc(13px * var(--ui));letter-spacing:.12em;gap:calc(7px * var(--ui));}
@@ -471,5 +471,4 @@ html[data-sec="cream"] body[data-section="06"] .chrome .ghost-btn{
   width:calc(22px * var(--ui));height:calc(22px * var(--ui));font-size:calc(10px * var(--ui));
 }
 
-/* 进入 P6 时，上一页（P5）的 03 角标立即消失，避免压在沙盘标题上 */
-.deck.is-p6 .slide:not(.is-active) .part-tag{opacity:0!important;transition:none!important;}
+

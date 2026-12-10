@@ -297,13 +297,14 @@
     $('#chromePage').textContent = (s.dataset.kind === 'page')
       ? (s.dataset.p || '') + ' / ' + totalPages
       : '转场';
+    if (s.id !== 'p5') sandboxOn = false;
     var deckEl = $('#deck');
-    if (deckEl) deckEl.classList.toggle('is-p6', s.id === 'p6');
+    if (deckEl) deckEl.classList.toggle('is-sandbox', sandboxOn);
     var badge = $('#partBadgeOut');
     if (badge) {
       clearTimeout(badgeTimer);
-      if (s.id === 'p6') {
-        badgeTimer = setTimeout(function () { badge.classList.add('is-on'); }, 380);
+      if (sandboxOn) {
+        badgeTimer = setTimeout(function () { badge.classList.add('is-on'); }, 120);
       } else {
         badge.classList.remove('is-on');
       }
@@ -1558,6 +1559,7 @@
   /* ---------- 导航 ---------- */
   var pauseTimer = 0;
   var badgeTimer = 0;
+  var sandboxOn = false;
   function go(i, direct) {
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (p34.running) {
@@ -1664,6 +1666,28 @@
 
   // 给 3D 页 iframe 内部用：翻页暗门（Ctrl+←/→）
   window.__deckNav = function (dir) { go(idx + dir); };
+
+  // 供应链页（P5）进入内嵌沙盘：角标切到屏幕顶部并改成「04 第四部分 · 推演场」
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    var badge = $('#partBadgeOut');
+    var deckEl = $('#deck');
+    if (d.type === 'supply:enter-sandbox') {
+      sandboxOn = true;
+      if (deckEl) deckEl.classList.add('is-sandbox');
+      if (badge) {
+        clearTimeout(badgeTimer);
+        badgeTimer = setTimeout(function () { badge.classList.add('is-on'); }, 120);
+      }
+    } else if (d.type === 'supply:exit-sandbox') {
+      sandboxOn = false;
+      if (deckEl) deckEl.classList.remove('is-sandbox');
+      if (badge) {
+        clearTimeout(badgeTimer);
+        badge.classList.remove('is-on');
+      }
+    }
+  });
 
   /* ---------- 启动 ---------- */
   // 首页在 HTML 里不预置 is-active：避免直接跳页时 P1 先激活再取消，
