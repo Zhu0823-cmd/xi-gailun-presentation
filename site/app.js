@@ -255,6 +255,12 @@
     // Start the hidden frame after this slide has updated, without waiting for its model.
     setTimeout(function () { loadEmbed(target); }, 0);
   }
+  window.__ensureCurtainLoaded = function () {
+    if (!curtain || location.protocol === 'file:') return null;
+    pendingPreloads.add(curtain);
+    loadEmbed(curtain);
+    return curtain;
+  };
 
   function reduceCurtainMotion() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
@@ -410,9 +416,8 @@
     var s = slides[i];
     previous.classList.remove('is-active');
     idx = i;
-    var arrival = entrance && entrance();
-    s.classList.add('is-active');
-    /* 暂停非当前页的 3D iframe（rAF/WebGL 在后台仍会持续渲染，拖慢转场） */
+    /* 暂停非当前页的 3D iframe（rAF/WebGL 在后台仍会持续渲染，拖慢转场）；
+       放在 entrance() 之前确保切入 #p18 时先恢复再启动入场动画，避免首帧被 pause 吃掉 */
     slides.forEach(function (sl) {
       var f = sl.querySelector('iframe');
       if (!f || !f.contentWindow) return;
@@ -420,6 +425,8 @@
         f.contentWindow.postMessage({ type: sl === s ? 'deck:resume' : 'deck:pause' }, '*');
       } catch (err) { /* ignore */ }
     });
+    var arrival = entrance && entrance();
+    s.classList.add('is-active');
     try { document.dispatchEvent(new CustomEvent('deck:slide', { detail: { id: s.id } })); } catch (err) { /* ignore */ }
 
     if (window.__contour) {
@@ -1836,6 +1843,7 @@
   loadEmbed(slides[idx]);
   runCounters(slides[idx]);
   preloadEmbeds(slides[idx]);
+  if (curtain && location.protocol !== 'file:') window.__ensureCurtainLoaded();
   if (slides[idx].id === 'p3') preloadP4Soon();
   window.addEventListener('hashchange', function () {
     if (curtain && location.hash.toLowerCase() === '#p18') go(slides.indexOf(curtain), true);

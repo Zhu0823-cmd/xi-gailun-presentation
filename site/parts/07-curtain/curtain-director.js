@@ -122,20 +122,82 @@
     };
   }
 
-  /* ---------- 视频可用性监听（放入 assets/video/curtain-flight.mp4 后自动启用） ---------- */
+  /* ---------- 视频可用性监听与开场 Blob 预载复用（彻底消除首次打开等待） ---------- */
   let videoAvailable = false;
-  if (videoEl) {
-    const markReady = () => {
-      if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+  let videoBoundSrc = '';
+  let videoFallbackRequested = false;
+
+  function markVideoReady() {
+    if (!videoEl) return;
+    if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+      if (!videoAvailable) {
         videoAvailable = true;
+        window.dispatchEvent(new CustomEvent('curtain:video-ready'));
       }
-    };
-    videoEl.addEventListener('loadeddata', markReady);
-    videoEl.addEventListener('canplay', markReady);
+    }
+  }
+
+  function applyVideoSrc(url) {
+    if (!videoEl || !url || videoBoundSrc === url) return;
+    videoBoundSrc = url;
+    videoEl.src = url;
+    try { videoEl.load(); } catch {}
+    markVideoReady();
+  }
+
+  window.__curtainVideoReady = () => {
+    markVideoReady();
+    return videoAvailable;
+  };
+  window.__bindCurtainVideoBlob = (blobUrl) => {
+    if (blobUrl) applyVideoSrc(blobUrl);
+  };
+
+  if (videoEl) {
+    const rawSrc = videoEl.getAttribute('src') || videoEl.dataset.src || 'assets/video/curtain-flight.mp4';
+    videoEl.addEventListener('loadeddata', markVideoReady);
+    videoEl.addEventListener('canplay', markVideoReady);
+    videoEl.addEventListener('canplaythrough', markVideoReady);
     videoEl.addEventListener('error', () => {
+      // 若 blob URL 异常，安全回退一次到原始路径
+      if (!videoFallbackRequested && videoBoundSrc && videoBoundSrc !== rawSrc) {
+        videoFallbackRequested = true;
+        applyVideoSrc(rawSrc);
+        return;
+      }
       videoAvailable = false;
     });
-    markReady();
+
+    // 优先复用外层首屏预加载完成的完整内存 Blob URL（0 重复下载、0 缓冲等待）
+    let topWin = null;
+    try {
+      if (window.top && window.top !== window && window.top.location.origin === window.location.origin) {
+        topWin = window.top;
+      }
+    } catch {}
+
+    if (topWin && topWin.__curtainVideoBlobUrl) {
+      applyVideoSrc(topWin.__curtainVideoBlobUrl);
+    } else if (topWin && topWin.__curtainVideoPromise && typeof topWin.__curtainVideoPromise.then === 'function') {
+      topWin.__curtainVideoPromise.then((blobUrl) => {
+        applyVideoSrc(blobUrl || rawSrc);
+      }).catch(() => {
+        applyVideoSrc(rawSrc);
+      });
+    } else if (location.protocol !== 'file:' && typeof fetch === 'function') {
+      // 独立打开 curtain-call.html 时同样将视频预载入内存 Blob，确保首次播放顺滑无等待
+      fetch(rawSrc).then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.blob();
+      }).then((blob) => {
+        applyVideoSrc(URL.createObjectURL(blob));
+      }).catch(() => {
+        applyVideoSrc(rawSrc);
+      });
+    } else {
+      applyVideoSrc(rawSrc);
+    }
+    markVideoReady();
   }
 
   /* ---------- 预渲染柔和云团 Sprite（用于未放视频时的兜底穿云及高空微风） ---------- */
@@ -400,8 +462,10 @@
     if (swapped) return;
     swapped = true;
 
+    markVideoReady();
     if (window.SFX) SFX.play('takeoff');
-    if (videoEl && videoAvailable) {
+    if (videoEl && (videoAvailable || videoEl.readyState >= 2)) {
+      videoAvailable = true;
       usingVideo = true;
       // 立即设置片头拉平速率（无需依赖 HTTP Range seek，任何服务器下首帧即保持流畅掠门速度）
       videoEl.playbackRate = 2.75;
@@ -713,13 +777,26 @@
   /* ---------- 与 curtain-webgl.js 生命周期联动 ---------- */
   let pendingEntranceMs = null;
 
+  function isParentBooting() {
+    try {
+      const loader = window.top && window.top !== window && window.top.document.getElementById('bootLoader');
+      return Boolean(loader && !loader.classList.contains('is-done'));
+    } catch {
+      return false;
+    }
+  }
+
   window.addEventListener('curtain:entrance', (ev) => {
+    window.__curtainPaused = false;
     const dur = ev.detail?.duration || 1850;
     if (root.dataset.status === 'ready') startSequence(dur);
     else pendingEntranceMs = dur;
   });
 
   window.addEventListener('curtain:active', () => {
+    window.__curtainPaused = false;
+    // 若直达 #p18 时外层首屏加载遮罩尚未淡出，等 boot:done 再从头起播，避免遮罩后空跑
+    if (isParentBooting()) return;
     // 若已由 curtain:entrance 启动了本轮运镜（例如转场结束移除 is-curtain-incoming 再次触发 MutationObserver），绝不重置打断
     if (running) return;
     if (root.dataset.status === 'ready') startSequence(0);
@@ -735,10 +812,21 @@
       const d = pendingEntranceMs;
       pendingEntranceMs = null;
       startSequence(d);
-    } else if (window.__curtain3D?.isActive()) {
+    } else if (window.__curtain3D?.isActive() && !isParentBooting()) {
       startSequence(0);
     }
   });
+
+  try {
+    if (window.top && window.top !== window && window.top.location.origin === window.location.origin) {
+      window.top.addEventListener('boot:done', () => {
+        if (root.dataset.status === 'ready' && window.__curtain3D?.isActive() && !running) {
+          window.__curtainPaused = false;
+          startSequence(0);
+        }
+      });
+    }
+  } catch {}
 
   reduceMotionQuery.addEventListener('change', () => {
     if (root.dataset.status !== 'ready') return;
@@ -746,7 +834,7 @@
     else if (window.__curtain3D?.isActive()) startSequence(0);
   });
 
-  if (root.dataset.status === 'ready' && window.__curtain3D?.isActive()) {
+  if (root.dataset.status === 'ready' && window.__curtain3D?.isActive() && !isParentBooting()) {
     startSequence(0);
   }
 })();
