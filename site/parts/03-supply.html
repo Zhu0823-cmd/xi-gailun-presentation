@@ -2695,6 +2695,7 @@ var UI = (function () {
   var last = performance.now();
 
   function frame(now) {
+    if (window.__supplyPaused) { last = now; requestAnimationFrame(frame); return; }
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     var t = now / 1000;

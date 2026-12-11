@@ -237,6 +237,11 @@
     frame.addEventListener('load', function () {
       wrap.classList.add('is-loaded');
       skinEmbed(frame, src, s);
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: slides[idx] === s ? 'deck:resume' : 'deck:pause' }, '*');
+        }
+      } catch (err) { /* ignore */ }
     }, { once: true });
     frame.src = src;
   }
@@ -446,7 +451,15 @@
     } else {
       updateChrome();
     }
-    loadEmbed(s);
+    if (s.id === 'p5' && p5NeedsReset) {
+      clearSandboxMaskNow();
+      resetP5Embed();
+    } else {
+      loadEmbed(s);
+    }
+    if (previous.id === 'p5' && s.id !== 'p5' && p5NeedsReset && !sandboxDark) {
+      scheduleP5BackgroundReset(450);
+    }
     runCounters(s);
     preloadEmbeds(s);
     if (s.id === 'p3') preloadP4Soon();
@@ -1713,10 +1726,14 @@
   window.__deckNav = function (dir) { go(idx + dir); };
 
 
-  /* ---------- 沙盘结束：遮罩 → 隐藏 P5 → 落到 P7，不让 P5 的 iframe/角标叠在 P7 上 ---------- */
+  /* ---------- 沙盘结束：遮罩 → 隐藏 P5 → 落到 P7，并自动复位 P5 防止再次进入黑屏 ---------- */
   var sandboxExiting = false;
   var sandboxDark = false;
   var sandboxMask = null;
+  var sandboxDarkFadeTimer = 0;
+  var sandboxDarkHideTimer = 0;
+  var p5NeedsReset = false;
+  var p5ResetTimer = 0;
 
   function ensureSandboxMask() {
     if (sandboxMask) return sandboxMask;
@@ -1728,12 +1745,66 @@
     return sandboxMask;
   }
 
+  function clearSandboxMaskNow() {
+    clearTimeout(sandboxDarkFadeTimer);
+    clearTimeout(sandboxDarkHideTimer);
+    sandboxDark = false;
+    if (!sandboxMask) return;
+    sandboxMask.style.transition = 'none';
+    sandboxMask.style.opacity = '0';
+    sandboxMask.style.visibility = 'hidden';
+    sandboxMask.style.pointerEvents = 'none';
+  }
+
+  function resetP5Embed() {
+    clearTimeout(p5ResetTimer);
+    p5NeedsReset = false;
+    sandboxOn = false;
+    var p5 = $('#p5');
+    if (!p5) return;
+    var deckEl = $('#deck');
+    if (deckEl) deckEl.classList.remove('is-sandbox');
+    if (app) app.classList.remove('is-sandbox');
+    var badge = $('#partBadgeOut');
+    if (badge) {
+      clearTimeout(badgeTimer);
+      badge.classList.remove('is-on');
+      badge.style.opacity = '';
+    }
+    var tag = p5.querySelector('.part-tag');
+    if (tag) tag.style.opacity = '';
+
+    var wrap = $('[data-embed]', p5);
+    if (!wrap) return;
+    var oldFrame = $('iframe', wrap);
+    var title = (oldFrame && oldFrame.getAttribute('title')) || '产业链协同演示';
+    if (oldFrame) {
+      try { oldFrame.src = 'about:blank'; } catch (err) {}
+      oldFrame.remove();
+    }
+    wrap.classList.remove('is-loaded');
+    var fresh = document.createElement('iframe');
+    fresh.title = title;
+    wrap.appendChild(fresh);
+    loadEmbed(p5);
+  }
+
+  function scheduleP5BackgroundReset(delayMs) {
+    clearTimeout(p5ResetTimer);
+    p5ResetTimer = setTimeout(function () {
+      if (!p5NeedsReset) return;
+      if (slides[idx] && slides[idx].id === 'p5') return;
+      resetP5Embed();
+    }, delayMs);
+  }
+
   function enterSandboxDarkToP7() {
     if (sandboxDark) return;
     if (!slides[idx] || slides[idx].id !== 'p5') return;
     var p7Index = slides.findIndex(function (s) { return s.id === 'p7'; });
     if (p7Index < 0) return;
 
+    p5NeedsReset = true;
     sandboxDark = true;
     var mask = ensureSandboxMask();
     mask.style.background = '#000';
@@ -1761,13 +1832,16 @@
     }
     commitSlideSwitch(p7Index);
 
-    setTimeout(function () {
+    clearTimeout(sandboxDarkFadeTimer);
+    clearTimeout(sandboxDarkHideTimer);
+    sandboxDarkFadeTimer = setTimeout(function () {
       mask.style.transition = 'opacity 1.7s ease';
       requestAnimationFrame(function () { mask.style.opacity = '0'; });
-      setTimeout(function () {
+      sandboxDarkHideTimer = setTimeout(function () {
         mask.style.visibility = 'hidden';
         mask.style.pointerEvents = 'none';
         sandboxDark = false;
+        scheduleP5BackgroundReset(150);
       }, 1900);
     }, 420);
   }
@@ -1778,6 +1852,7 @@
     var p7Index = slides.findIndex(function (s) { return s.id === 'p7'; });
     if (p7Index < 0) return;
 
+    p5NeedsReset = true;
     sandboxExiting = true;
     var p5 = $('#p5');
     if (p5) {
@@ -1798,6 +1873,7 @@
     }
     commitSlideSwitch(p7Index);
     sandboxExiting = false;
+    scheduleP5BackgroundReset(450);
   }
 
   // 供应链页（P5）进入内嵌沙盘：角标切到屏幕顶部并改成「04 第四部分 · 推演场」
@@ -1806,18 +1882,22 @@
     var badge = $('#partBadgeOut');
     var deckEl = $('#deck');
     if (d.type === 'supply:sandbox-ending') {
+      p5NeedsReset = true;
       var p5tEnding = $('#p5 .part-tag');
       if (p5tEnding) p5tEnding.style.opacity = '0';
       if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); badge.style.opacity = '0'; }
     } else if (d.type === 'supply:sandbox-dark') {
+      p5NeedsReset = true;
       enterSandboxDarkToP7();
     } else if (d.type === 'supply:enter-sandbox') {
+      p5NeedsReset = true;
       sandboxOn = true;
       if (deckEl) deckEl.classList.add('is-sandbox');
       if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); }
       var p5t = $('#p5 .part-tag');
       if (p5t) p5t.style.opacity = '0';
     } else if (d.type === 'supply:exit-sandbox') {
+      p5NeedsReset = true;
       sandboxOn = false;
       if (deckEl) deckEl.classList.remove('is-sandbox');
       if (badge) { clearTimeout(badgeTimer); badge.classList.remove('is-on'); }
