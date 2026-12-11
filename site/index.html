@@ -14,8 +14,23 @@
 <link rel="stylesheet" href="curtain-transition.css">
 <link rel="stylesheet" href="transition-p34.css">
 <script src="sfx.js"></script>
+<link rel="stylesheet" href="loading.css">
 </head>
 <body>
+<div id="bootLoader" aria-live="polite" aria-busy="true">
+  <div class="bl-inner">
+    <p class="bl-kicker">习近平新时代中国特色社会主义思想概论 · 课程展示</p>
+    <h1 class="bl-title">正在准备演示</h1>
+    <div class="bl-bar"><div class="bl-fill" id="bootFill"></div></div>
+    <div class="bl-meta">
+      <span class="bl-item" id="bootItem">正在加载：封面素材</span>
+      <span class="bl-pct" id="bootPct">0%</span>
+    </div>
+    <button class="bl-skip" id="bootSkip" type="button">跳过加载，直接进入</button>
+    <p class="bl-hint">首次打开会预载 3D 模型与视频；全部就绪后自动进入第一页。</p>
+  </div>
+</div>
+<div id="bootWarm" aria-hidden="true"></div>
 <canvas id="contourField" aria-hidden="true"></canvas>
 <div id="backdrop" aria-hidden="true">
     <div class="bg-video">
@@ -581,6 +596,7 @@
 <script src="video.js"></script>
 <script src="bg-contour.js"></script>
 <script src="curtain-transition.js"></script>
+<script src="loading.js"></script>
 <script src="app.js"></script>
 <script src="p1-video.js"></script>
 <script src="p2-module.js"></script>

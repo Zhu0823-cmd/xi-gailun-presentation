@@ -1,0 +1,51 @@
+/* 首屏加载页：深色底 + 金色进度 + 当前加载项 */
+#bootLoader{
+  position:fixed;inset:0;z-index:99999;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(120% 90% at 78% 18%, rgba(28,48,66,.55) 0%, rgba(8,15,26,0) 60%),
+    linear-gradient(160deg,#071120 0%,#0a1826 55%,#050c16 100%);
+  color:#eaf2f8;
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  transition:opacity .5s ease, visibility .5s ease;
+}
+#bootLoader.is-done{opacity:0;visibility:hidden;pointer-events:none;}
+.bl-inner{width:min(680px,78vw);}
+.bl-kicker{
+  font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);
+  font-size:12px;letter-spacing:.28em;color:rgba(160,180,200,.72);
+  text-transform:uppercase;margin:0 0 18px;
+}
+.bl-title{
+  font-size:clamp(28px,2.6vw,40px);font-weight:600;letter-spacing:.02em;
+  margin:0 0 30px;color:#f3f8fc;
+}
+.bl-bar{
+  position:relative;height:3px;border-radius:2px;
+  background:rgba(255,255,255,.10);overflow:hidden;
+}
+.bl-fill{
+  position:absolute;left:0;top:0;bottom:0;width:0%;
+  background:linear-gradient(90deg,#d79a2b,#f2b84b 60%,#ffd98a);
+  box-shadow:0 0 18px rgba(242,184,75,.45);
+  transition:width .35s ease;
+}
+.bl-meta{
+  display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+  margin-top:16px;
+  font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);
+  font-size:12.5px;letter-spacing:.10em;color:rgba(170,188,206,.78);
+}
+.bl-pct{color:#f2b84b;font-size:13px;letter-spacing:.06em;}
+.bl-item{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bl-skip{
+  margin-top:34px;
+  appearance:none;border:1px solid rgba(148,168,188,.32);
+  background:rgba(255,255,255,.03);color:rgba(214,228,240,.82);
+  font:inherit;font-size:12.5px;letter-spacing:.08em;
+  padding:8px 18px;border-radius:999px;cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.bl-skip:hover{border-color:rgba(242,184,75,.55);color:#ffd98a;background:rgba(242,184,75,.06);}
+.bl-hint{margin-top:12px;font-size:11.5px;color:rgba(140,158,176,.62);letter-spacing:.06em;}
+#bootWarm{position:fixed;left:-12000px;top:0;width:1920px;height:1080px;overflow:hidden;pointer-events:none;visibility:hidden;}
