@@ -412,12 +412,23 @@
     idx = i;
     var arrival = entrance && entrance();
     s.classList.add('is-active');
+    /* 暂停非当前页的 3D iframe（rAF/WebGL 在后台仍会持续渲染，拖慢转场） */
+    slides.forEach(function (sl) {
+      var f = sl.querySelector('iframe');
+      if (!f || !f.contentWindow) return;
+      try {
+        f.contentWindow.postMessage({ type: sl === s ? 'deck:resume' : 'deck:pause' }, '*');
+      } catch (err) { /* ignore */ }
+    });
     try { document.dispatchEvent(new CustomEvent('deck:slide', { detail: { id: s.id } })); } catch (err) { /* ignore */ }
 
     if (window.__contour) {
       window.__contour.pause();
       clearTimeout(pauseTimer);
-      pauseTimer = setTimeout(function () { window.__contour.resume(); }, 420);
+      pauseTimer = setTimeout(function () {
+        /* morph 期间等高线一直暂停，避免和转场抢帧；由 morphDone 负责恢复 */
+        if (!morphRunning) window.__contour.resume();
+      }, 420);
     }
 
     if (arrival) {
@@ -693,6 +704,7 @@
       ctx.bd.style.opacity = '';
       ctx.bd.style.transform = '';
       morphRunning = false;
+      if (window.__contour) window.__contour.resume();
       locked = false;
       nextTurnAt = performance.now() + 60;
       /* 平滑落定后再跑数字增长，避免和 morph 打架 */

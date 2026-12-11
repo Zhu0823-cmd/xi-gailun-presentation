@@ -10353,8 +10353,15 @@ rebuildLabels();
 var clock = new T.Clock();
 var tElapsed = 0;
 
+window.__teardownPaused = false;
+window.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type === 'deck:pause') window.__teardownPaused = true;
+  else if (d.type === 'deck:resume') window.__teardownPaused = false;
+});
 function loop() {
   requestAnimationFrame(loop);
+  if (window.__teardownPaused) { clock.getDelta(); return; }
   var dt = Math.min(clock.getDelta(), 0.05);
   tElapsed += dt;
   window.__dtSum = (window.__dtSum || 0) + dt;

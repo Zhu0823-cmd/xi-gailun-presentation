@@ -1681,8 +1681,15 @@ function setFocus(k) { citySandbox.setFocus(k); }
 function handleSandboxClick(x, y) { citySandbox.handleSandboxClick(x, y); }
 
 let lastTime = performance.now();
+window.__sandboxPaused = false;
+window.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type === 'deck:pause' || d.type === 'sandbox:pause') window.__sandboxPaused = true;
+  else if (d.type === 'deck:resume' || d.type === 'sandbox:resume') window.__sandboxPaused = false;
+});
 function animate(now) {
   requestAnimationFrame(animate);
+  if (window.__sandboxPaused) { lastTime = now; return; }
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   citySandbox.update(dt);

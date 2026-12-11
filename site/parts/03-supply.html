@@ -2767,6 +2767,18 @@ var UI = (function () {
   var btnDive = document.getElementById('btn-xa-dive');
   var cloudFlash = document.getElementById('xa-cloud-flash');
   var sandboxFrame = document.getElementById('xa-sandbox-frame');
+
+  window.__supplyPaused = false;
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.type === 'deck:pause') {
+      window.__supplyPaused = true;
+      try { if (sandboxFrame && sandboxFrame.contentWindow) sandboxFrame.contentWindow.postMessage({ type: 'sandbox:pause' }, '*'); } catch (err) {}
+    } else if (d.type === 'deck:resume') {
+      window.__supplyPaused = false;
+      try { if (sandboxFrame && sandboxFrame.contentWindow) sandboxFrame.contentWindow.postMessage({ type: 'sandbox:resume' }, '*'); } catch (err) {}
+    }
+  });
   var phase = 'supply'; // 'supply' -> 'morphing' -> 'ready' -> 'diving' -> 'sandbox'
   var diveStartTime = 0, diveCamStart = null, diveLookStart = null, diveCamEnd = null, diveLookEnd = null;
   var activeCam = null, activeXaPos = null;
@@ -3000,6 +3012,7 @@ var UI = (function () {
     var SWEEP_DUR = 3200;
 
     function tick(now){
+      if (window.__supplyPaused) { requestAnimationFrame(tick); return; }
       var el = now - t0;
       var tSec = el * 0.001;
       realEarthMat.uniforms.uTime.value = tSec;

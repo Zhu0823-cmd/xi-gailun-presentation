@@ -554,8 +554,21 @@
     headingEl.style.setProperty('--py', shiftY.toFixed(2) + 'px');
   }
 
+  window.__curtainPaused = false;
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.type === 'deck:pause') {
+      window.__curtainPaused = true;
+      try { videoEl.pause(); } catch (err) {}
+    } else if (d.type === 'deck:resume') {
+      window.__curtainPaused = false;
+      try { if (usingVideo && videoEl.src) videoEl.play(); } catch (err) {}
+    }
+  });
+
   function tick(now) {
     if (!running) return;
+    if (window.__curtainPaused) { rafId = requestAnimationFrame(tick); return; }
     if (document.hidden) {
       rafId = requestAnimationFrame(tick);
       return;
